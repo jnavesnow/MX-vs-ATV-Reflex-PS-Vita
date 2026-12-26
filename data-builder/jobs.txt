@@ -1,0 +1,765 @@
+game	60	game	slim
+base	2	ui.pack	ui_bake
+base	25	bodies.pack	bodies
+base	40	parts.pack	parts
+base	5	lot.pack	bake UI_Compound FreeRide
+track	6	tracks/FMX_BuenaVista-Freestyle.pack	bake FMX_BuenaVista Freestyle
+track	6	tracks/FMX_BuenaVistaB-Freestyle.pack	bake FMX_BuenaVistaB Freestyle
+track	6	tracks/FMX_DLC03_FunFactory-Freestyle.pack	bake FMX_DLC03_FunFactory Freestyle
+track	6	tracks/FMX_DLC04_FunFactoryB-Freestyle.pack	bake FMX_DLC04_FunFactoryB Freestyle
+track	6	tracks/FMX_Dover-Freestyle.pack	bake FMX_Dover Freestyle
+track	6	tracks/FMX_DoverB-Freestyle.pack	bake FMX_DoverB Freestyle
+track	6	tracks/FMX_Springfield-Freestyle.pack	bake FMX_Springfield Freestyle
+track	6	tracks/FMX_SpringfieldB-Freestyle.pack	bake FMX_SpringfieldB Freestyle
+track	6	tracks/FR_Alpine-FreeRide.pack	bake FR_Alpine FreeRide
+track	6	tracks/FR_Alpine-WaypointRace.pack	bake FR_Alpine WaypointRace
+track	6	tracks/FR_Cheyenne-FreeRide.pack	bake FR_Cheyenne FreeRide
+track	6	tracks/FR_Cheyenne-WaypointRace.pack	bake FR_Cheyenne WaypointRace
+track	6	tracks/FR_Gibson-FreeRide.pack	bake FR_Gibson FreeRide
+track	6	tracks/FR_Gibson-WaypointRace.pack	bake FR_Gibson WaypointRace
+track	6	tracks/NAT_Bedford-National.pack	bake NAT_Bedford National
+track	6	tracks/NAT_BedfordB-National.pack	bake NAT_BedfordB National
+track	6	tracks/NAT_Concord-National.pack	bake NAT_Concord National
+track	6	tracks/NAT_ConcordB-National.pack	bake NAT_ConcordB National
+track	6	tracks/NAT_ConcordB-SectionRace.pack	bake NAT_ConcordB SectionRace
+track	6	tracks/NAT_DLC05_Dalton-National.pack	bake NAT_DLC05_Dalton National
+track	6	tracks/NAT_DLC06_DaltonB-National.pack	bake NAT_DLC06_DaltonB National
+track	6	tracks/NAT_Renne-National.pack	bake NAT_Renne National
+track	6	tracks/NAT_Renne-SectionRace.pack	bake NAT_Renne SectionRace
+track	6	tracks/NAT_RenneB-National.pack	bake NAT_RenneB National
+track	6	tracks/NAT_Stillwater-National.pack	bake NAT_Stillwater National
+track	6	tracks/NAT_StillwaterB-National.pack	bake NAT_StillwaterB National
+track	6	tracks/PX_Laguna-Powercross.pack	bake PX_Laguna Powercross
+track	6	tracks/PX_Laguna-SectionRace.pack	bake PX_Laguna SectionRace
+track	6	tracks/PX_LagunaB-Powercross.pack	bake PX_LagunaB Powercross
+track	6	tracks/PX_LagunaB_BW-Powercross.pack	bake PX_LagunaB_BW Powercross
+track	6	tracks/PX_Laguna_BW-Powercross.pack	bake PX_Laguna_BW Powercross
+track	6	tracks/SX_DLC01_FreightYard-Supercross.pack	bake SX_DLC01_FreightYard Supercross
+track	6	tracks/SX_DLC02_FreightYardB-Supercross.pack	bake SX_DLC02_FreightYardB Supercross
+track	6	tracks/SX_FortDodge-Supercross.pack	bake SX_FortDodge Supercross
+track	6	tracks/SX_FortDodgeB-Supercross.pack	bake SX_FortDodgeB Supercross
+track	6	tracks/SX_Kingston-Supercross.pack	bake SX_Kingston Supercross
+track	6	tracks/SX_KingstonB-Supercross.pack	bake SX_KingstonB Supercross
+track	6	tracks/SX_Manchester-SectionRace.pack	bake SX_Manchester SectionRace
+track	6	tracks/SX_Manchester-Supercross.pack	bake SX_Manchester Supercross
+track	6	tracks/SX_ManchesterB-Supercross.pack	bake SX_ManchesterB Supercross
+track	6	tracks/SX_Springfield-SectionRace.pack	bake SX_Springfield SectionRace
+track	6	tracks/SX_Springfield-Supercross.pack	bake SX_Springfield Supercross
+track	6	tracks/SX_SpringfieldB-Supercross.pack	bake SX_SpringfieldB Supercross
+track	6	tracks/TRX_Halifax-Terracross.pack	bake TRX_Halifax Terracross
+track	6	tracks/TRX_HalifaxBW-Terracross.pack	bake TRX_HalifaxBW Terracross
+track	6	tracks/TRX_Lynchburg-Terracross.pack	bake TRX_Lynchburg Terracross
+track	6	tracks/TRX_LynchburgBW-Terracross.pack	bake TRX_LynchburgBW Terracross
+track	6	tracks/TRX_Verde-Terracross.pack	bake TRX_Verde Terracross
+track	6	tracks/TRX_VerdeBW-Terracross.pack	bake TRX_VerdeBW Terracross
+sound0	90	sound/common.dat	snd_bake common
+sound	4	sound/music/MUS_INGAME_01.adp	snd_bake song MUS_INGAME_01
+sound	4	sound/music/MUS_INGAME_02.adp	snd_bake song MUS_INGAME_02
+sound	4	sound/music/MUS_INGAME_03.adp	snd_bake song MUS_INGAME_03
+sound	4	sound/music/MUS_INGAME_04.adp	snd_bake song MUS_INGAME_04
+sound	4	sound/music/MUS_INGAME_05.adp	snd_bake song MUS_INGAME_05
+sound	4	sound/music/MUS_INGAME_06.adp	snd_bake song MUS_INGAME_06
+sound	4	sound/music/MUS_INGAME_07.adp	snd_bake song MUS_INGAME_07
+sound	4	sound/music/MUS_INGAME_08.adp	snd_bake song MUS_INGAME_08
+sound	4	sound/music/MUS_INGAME_09.adp	snd_bake song MUS_INGAME_09
+sound	4	sound/music/MUS_INGAME_10.adp	snd_bake song MUS_INGAME_10
+sound	4	sound/music/MUS_INGAME_11.adp	snd_bake song MUS_INGAME_11
+sound	4	sound/music/MUS_INGAME_16.adp	snd_bake song MUS_INGAME_16
+sound	4	sound/music/MUS_INGAME_17.adp	snd_bake song MUS_INGAME_17
+sound	4	sound/music/MUS_INGAME_18.adp	snd_bake song MUS_INGAME_18
+sound	4	sound/music/MUS_INGAME_19.adp	snd_bake song MUS_INGAME_19
+sound	4	sound/music/MUS_INGAME_20.adp	snd_bake song MUS_INGAME_20
+sound	4	sound/music/MUS_INGAME_21.adp	snd_bake song MUS_INGAME_21
+sound	4	sound/music/MUS_INGAME_22.adp	snd_bake song MUS_INGAME_22
+sound	4	sound/music/MUS_INGAME_23.adp	snd_bake song MUS_INGAME_23
+sound	4	sound/music/MUS_INGAME_24.adp	snd_bake song MUS_INGAME_24
+sound	4	sound/music/MUS_INGAME_25.adp	snd_bake song MUS_INGAME_25
+sound	4	sound/music/MUS_INGAME_26.adp	snd_bake song MUS_INGAME_26
+sound	4	sound/music/MUS_INGAME_28.adp	snd_bake song MUS_INGAME_28
+sound	4	sound/music/MUS_INGAME_29.adp	snd_bake song MUS_INGAME_29
+sound	4	sound/music/MUS_SCORE_01.adp	snd_bake song MUS_SCORE_01
+sound	4	sound/music/MUS_SCORE_02.adp	snd_bake song MUS_SCORE_02
+sound	4	sound/music/MUS_SCORE_03.adp	snd_bake song MUS_SCORE_03
+sound	4	sound/music/MUS_SCORE_04.adp	snd_bake song MUS_SCORE_04
+sound	4	sound/music/MUS_SCORE_05.adp	snd_bake song MUS_SCORE_05
+sound	4	sound/music/MUS_SCORE_06.adp	snd_bake song MUS_SCORE_06
+sound	4	sound/music/MUS_SCORE_07.adp	snd_bake song MUS_SCORE_07
+sound	4	sound/music/MUS_SCORE_08.adp	snd_bake song MUS_SCORE_08
+sound	4	sound/music/MUS_SCORE_09.adp	snd_bake song MUS_SCORE_09
+sound	4	sound/music/MUS_SCORE_10.adp	snd_bake song MUS_SCORE_10
+sound	4	sound/music/MUS_SCORE_11.adp	snd_bake song MUS_SCORE_11
+sound	4	sound/music/UI_MUS_bank00.adp	snd_bake song UI_MUS_bank00
+sound	4	sound/music/UI_MUS_bank01.adp	snd_bake song UI_MUS_bank01
+sound	4	sound/music/UI_MUS_bank02.adp	snd_bake song UI_MUS_bank02
+sound	10	sound/FMX_BuenaVista.lvl	snd_bake level FMX_BuenaVista
+sound	10	sound/FMX_BuenaVistaB.lvl	snd_bake level FMX_BuenaVistaB
+sound	10	sound/FMX_DLC03_FunFactory.lvl	snd_bake level FMX_DLC03_FunFactory
+sound	10	sound/FMX_DLC04_FunFactoryB.lvl	snd_bake level FMX_DLC04_FunFactoryB
+sound	10	sound/FMX_Dover.lvl	snd_bake level FMX_Dover
+sound	10	sound/FMX_DoverB.lvl	snd_bake level FMX_DoverB
+sound	10	sound/FMX_Springfield.lvl	snd_bake level FMX_Springfield
+sound	10	sound/FMX_SpringfieldB.lvl	snd_bake level FMX_SpringfieldB
+sound	10	sound/FR_Alpine.lvl	snd_bake level FR_Alpine
+sound	10	sound/FR_Cheyenne.lvl	snd_bake level FR_Cheyenne
+sound	10	sound/FR_Gibson.lvl	snd_bake level FR_Gibson
+sound	10	sound/NAT_Bedford.lvl	snd_bake level NAT_Bedford
+sound	10	sound/NAT_BedfordB.lvl	snd_bake level NAT_BedfordB
+sound	10	sound/NAT_Concord.lvl	snd_bake level NAT_Concord
+sound	10	sound/NAT_ConcordB.lvl	snd_bake level NAT_ConcordB
+sound	10	sound/NAT_DLC05_Dalton.lvl	snd_bake level NAT_DLC05_Dalton
+sound	10	sound/NAT_DLC06_DaltonB.lvl	snd_bake level NAT_DLC06_DaltonB
+sound	10	sound/NAT_Renne.lvl	snd_bake level NAT_Renne
+sound	10	sound/NAT_RenneB.lvl	snd_bake level NAT_RenneB
+sound	10	sound/NAT_Stillwater.lvl	snd_bake level NAT_Stillwater
+sound	10	sound/NAT_StillwaterB.lvl	snd_bake level NAT_StillwaterB
+sound	10	sound/PX_Laguna.lvl	snd_bake level PX_Laguna
+sound	10	sound/PX_LagunaB.lvl	snd_bake level PX_LagunaB
+sound	10	sound/PX_LagunaB_BW.lvl	snd_bake level PX_LagunaB_BW
+sound	10	sound/PX_Laguna_BW.lvl	snd_bake level PX_Laguna_BW
+sound	10	sound/SX_DLC01_FreightYard.lvl	snd_bake level SX_DLC01_FreightYard
+sound	10	sound/SX_DLC02_FreightYardB.lvl	snd_bake level SX_DLC02_FreightYardB
+sound	10	sound/SX_FortDodge.lvl	snd_bake level SX_FortDodge
+sound	10	sound/SX_FortDodgeB.lvl	snd_bake level SX_FortDodgeB
+sound	10	sound/SX_Kingston.lvl	snd_bake level SX_Kingston
+sound	10	sound/SX_KingstonB.lvl	snd_bake level SX_KingstonB
+sound	10	sound/SX_Manchester.lvl	snd_bake level SX_Manchester
+sound	10	sound/SX_ManchesterB.lvl	snd_bake level SX_ManchesterB
+sound	10	sound/SX_Springfield.lvl	snd_bake level SX_Springfield
+sound	10	sound/SX_SpringfieldB.lvl	snd_bake level SX_SpringfieldB
+sound	10	sound/TRX_Halifax.lvl	snd_bake level TRX_Halifax
+sound	10	sound/TRX_HalifaxBW.lvl	snd_bake level TRX_HalifaxBW
+sound	10	sound/TRX_Lynchburg.lvl	snd_bake level TRX_Lynchburg
+sound	10	sound/TRX_LynchburgBW.lvl	snd_bake level TRX_LynchburgBW
+sound	10	sound/TRX_Verde.lvl	snd_bake level TRX_Verde
+sound	10	sound/TRX_VerdeBW.lvl	snd_bake level TRX_VerdeBW
+sound	10	sound/UI_Compound.lvl	snd_bake level UI_Compound
+career	137	ai/C-National-NAT_Bedford-0-c1-3a.ai	record National/NAT_Bedford/0 95 11 1 3 RX_SEED=5826
+career	113	ai/C-National-NAT_Bedford-0-c2-3a.ai	record National/NAT_Bedford/0 95 11 2 3 RX_SEED=5826
+career	113	ai/C-National-NAT_Bedford-0-c3-3a.ai	record National/NAT_Bedford/0 95 11 3 3 RX_SEED=5826
+career	185	ai/C-National-NAT_BedfordB-0-c1-3a.ai	record National/NAT_BedfordB/0 95 11 1 3 RX_SEED=401
+career	185	ai/C-National-NAT_BedfordB-0-c1-3m.ai	record National/NAT_BedfordB/0 95 11 1 3 RX_SEED=401 RX_SEED_RACE=77
+career	149	ai/C-National-NAT_BedfordB-0-c2-3a.ai	record National/NAT_BedfordB/0 95 11 2 3 RX_SEED=401
+career	137	ai/C-National-NAT_BedfordB-0-c2-3m.ai	record National/NAT_BedfordB/0 95 11 2 3 RX_SEED=401 RX_SEED_RACE=77
+career	149	ai/C-National-NAT_BedfordB-0-c3-3a.ai	record National/NAT_BedfordB/0 95 11 3 3 RX_SEED=401
+career	89	ai/C-National-NAT_Concord-0-c1-3a.ai	record National/NAT_Concord/0 95 11 1 3 RX_SEED=1362
+career	89	ai/C-National-NAT_Concord-0-c2-3a.ai	record National/NAT_Concord/0 95 11 2 3 RX_SEED=1362
+career	77	ai/C-National-NAT_Concord-0-c3-3a.ai	record National/NAT_Concord/0 95 11 3 3 RX_SEED=1362
+career	173	ai/C-National-NAT_ConcordB-0-c1-3a.ai	record National/NAT_ConcordB/0 95 11 1 3 RX_SEED=5387
+career	161	ai/C-National-NAT_ConcordB-0-c1-3m.ai	record National/NAT_ConcordB/0 95 11 1 3 RX_SEED=5387 RX_SEED_RACE=77
+career	137	ai/C-National-NAT_ConcordB-0-c2-3a.ai	record National/NAT_ConcordB/0 95 11 2 3 RX_SEED=5387
+career	137	ai/C-National-NAT_ConcordB-0-c2-3m.ai	record National/NAT_ConcordB/0 95 11 2 3 RX_SEED=5387 RX_SEED_RACE=77
+career	137	ai/C-National-NAT_ConcordB-0-c3-3a.ai	record National/NAT_ConcordB/0 95 11 3 3 RX_SEED=5387
+career	161	ai/C-National-NAT_Renne-0-c1-3a.ai	record National/NAT_Renne/0 95 11 1 3 RX_SEED=2648
+career	173	ai/C-National-NAT_Renne-0-c1-3m.ai	record National/NAT_Renne/0 95 11 1 3 RX_SEED=2648 RX_SEED_RACE=77
+career	125	ai/C-National-NAT_Renne-0-c2-3a.ai	record National/NAT_Renne/0 95 11 2 3 RX_SEED=2648
+career	125	ai/C-National-NAT_Renne-0-c2-3m.ai	record National/NAT_Renne/0 95 11 2 3 RX_SEED=2648 RX_SEED_RACE=77
+career	125	ai/C-National-NAT_Renne-0-c3-3a.ai	record National/NAT_Renne/0 95 11 3 3 RX_SEED=2648
+career	185	ai/C-National-NAT_RenneB-0-c1-3a.ai	record National/NAT_RenneB/0 95 11 1 3 RX_SEED=1464
+career	197	ai/C-National-NAT_RenneB-0-c1-3m.ai	record National/NAT_RenneB/0 95 11 1 3 RX_SEED=1464 RX_SEED_RACE=77
+career	149	ai/C-National-NAT_RenneB-0-c2-3a.ai	record National/NAT_RenneB/0 95 11 2 3 RX_SEED=1464
+career	149	ai/C-National-NAT_RenneB-0-c2-3m.ai	record National/NAT_RenneB/0 95 11 2 3 RX_SEED=1464 RX_SEED_RACE=77
+career	161	ai/C-National-NAT_Stillwater-0-c1-3a.ai	record National/NAT_Stillwater/0 95 11 1 3 RX_SEED=6213
+career	149	ai/C-National-NAT_Stillwater-0-c1-3m.ai	record National/NAT_Stillwater/0 95 11 1 3 RX_SEED=6213 RX_SEED_RACE=77
+career	125	ai/C-National-NAT_Stillwater-0-c2-3a.ai	record National/NAT_Stillwater/0 95 11 2 3 RX_SEED=6213
+career	113	ai/C-National-NAT_Stillwater-0-c2-3m.ai	record National/NAT_Stillwater/0 95 11 2 3 RX_SEED=6213 RX_SEED_RACE=77
+career	113	ai/C-National-NAT_Stillwater-0-c3-3a.ai	record National/NAT_Stillwater/0 95 11 3 3 RX_SEED=6213
+career	221	ai/C-National-NAT_StillwaterB-0-c1-3a.ai	record National/NAT_StillwaterB/0 95 11 1 3 RX_SEED=8331
+career	221	ai/C-National-NAT_StillwaterB-0-c1-3m.ai	record National/NAT_StillwaterB/0 95 11 1 3 RX_SEED=8331 RX_SEED_RACE=77
+career	173	ai/C-National-NAT_StillwaterB-0-c2-3a.ai	record National/NAT_StillwaterB/0 95 11 2 3 RX_SEED=8331
+career	173	ai/C-National-NAT_StillwaterB-0-c2-3m.ai	record National/NAT_StillwaterB/0 95 11 2 3 RX_SEED=8331 RX_SEED_RACE=77
+career	113	ai/C-Powercross-PX_Laguna-0-c19-3a.ai	record Powercross/PX_Laguna/0 95 11 19 3 RX_SEED=5112
+career	125	ai/C-Powercross-PX_Laguna-0-c21-3a.ai	record Powercross/PX_Laguna/0 95 11 21 3 RX_SEED=5112
+career	113	ai/C-Powercross-PX_Laguna-0-c22-3a.ai	record Powercross/PX_Laguna/0 95 11 22 3 RX_SEED=5112
+career	113	ai/C-Powercross-PX_Laguna-0-c27-3a.ai	record Powercross/PX_Laguna/0 95 11 27 3 RX_SEED=5112
+career	173	ai/C-Powercross-PX_Laguna-0-c19-5a.ai	record Powercross/PX_Laguna/0 95 11 19 5 RX_SEED=5112
+career	185	ai/C-Powercross-PX_Laguna-0-c27-5a.ai	record Powercross/PX_Laguna/0 95 11 27 5 RX_SEED=5112
+career	137	ai/C-Powercross-PX_LagunaB-0-c19-3a.ai	record Powercross/PX_LagunaB/0 95 11 19 3 RX_SEED=1566
+career	137	ai/C-Powercross-PX_LagunaB-0-c21-3a.ai	record Powercross/PX_LagunaB/0 95 11 21 3 RX_SEED=1566
+career	137	ai/C-Powercross-PX_LagunaB-0-c22-3a.ai	record Powercross/PX_LagunaB/0 95 11 22 3 RX_SEED=1566
+career	125	ai/C-Powercross-PX_LagunaB-0-c27-3a.ai	record Powercross/PX_LagunaB/0 95 11 27 3 RX_SEED=1566
+career	221	ai/C-Powercross-PX_LagunaB-0-c19-5a.ai	record Powercross/PX_LagunaB/0 95 11 19 5 RX_SEED=1566
+career	197	ai/C-Powercross-PX_LagunaB-0-c27-5a.ai	record Powercross/PX_LagunaB/0 95 11 27 5 RX_SEED=1566
+career	125	ai/C-Powercross-PX_LagunaB_BW-0-c19-3a.ai	record Powercross/PX_LagunaB_BW/0 95 11 19 3 RX_SEED=4061
+career	137	ai/C-Powercross-PX_LagunaB_BW-0-c21-3a.ai	record Powercross/PX_LagunaB_BW/0 95 11 21 3 RX_SEED=4061
+career	125	ai/C-Powercross-PX_LagunaB_BW-0-c22-3a.ai	record Powercross/PX_LagunaB_BW/0 95 11 22 3 RX_SEED=4061
+career	137	ai/C-Powercross-PX_LagunaB_BW-0-c27-3a.ai	record Powercross/PX_LagunaB_BW/0 95 11 27 3 RX_SEED=4061
+career	197	ai/C-Powercross-PX_LagunaB_BW-0-c19-5a.ai	record Powercross/PX_LagunaB_BW/0 95 11 19 5 RX_SEED=4061
+career	209	ai/C-Powercross-PX_LagunaB_BW-0-c27-5a.ai	record Powercross/PX_LagunaB_BW/0 95 11 27 5 RX_SEED=4061
+career	113	ai/C-Powercross-PX_Laguna_BW-0-c19-3a.ai	record Powercross/PX_Laguna_BW/0 95 11 19 3 RX_SEED=3533
+career	125	ai/C-Powercross-PX_Laguna_BW-0-c21-3a.ai	record Powercross/PX_Laguna_BW/0 95 11 21 3 RX_SEED=3533
+career	113	ai/C-Powercross-PX_Laguna_BW-0-c22-3a.ai	record Powercross/PX_Laguna_BW/0 95 11 22 3 RX_SEED=3533
+career	113	ai/C-Powercross-PX_Laguna_BW-0-c27-3a.ai	record Powercross/PX_Laguna_BW/0 95 11 27 3 RX_SEED=3533
+career	173	ai/C-Powercross-PX_Laguna_BW-0-c19-5a.ai	record Powercross/PX_Laguna_BW/0 95 11 19 5 RX_SEED=3533
+career	185	ai/C-Powercross-PX_Laguna_BW-0-c27-5a.ai	record Powercross/PX_Laguna_BW/0 95 11 27 5 RX_SEED=3533
+career	137	ai/C-Supercross-SX_FortDodge-0-c1-3a.ai	record Supercross/SX_FortDodge/0 95 11 1 3 RX_SEED=3888
+career	137	ai/C-Supercross-SX_FortDodge-0-c1-3b.ai	record Supercross/SX_FortDodge/0 95 11 1 3 RX_SEED=13888
+career	137	ai/C-Supercross-SX_FortDodge-0-c1-3c.ai	record Supercross/SX_FortDodge/0 95 11 1 3 RX_SEED=23888
+career	113	ai/C-Supercross-SX_FortDodge-0-c2-3a.ai	record Supercross/SX_FortDodge/0 95 11 2 3 RX_SEED=3888
+career	113	ai/C-Supercross-SX_FortDodge-0-c2-3b.ai	record Supercross/SX_FortDodge/0 95 11 2 3 RX_SEED=13888
+career	113	ai/C-Supercross-SX_FortDodge-0-c2-3c.ai	record Supercross/SX_FortDodge/0 95 11 2 3 RX_SEED=23888
+career	113	ai/C-Supercross-SX_FortDodge-0-c3-3a.ai	record Supercross/SX_FortDodge/0 95 11 3 3 RX_SEED=3888
+career	173	ai/C-Supercross-SX_FortDodgeB-0-c1-3a.ai	record Supercross/SX_FortDodgeB/0 95 11 1 3 RX_SEED=8148
+career	173	ai/C-Supercross-SX_FortDodgeB-0-c1-3b.ai	record Supercross/SX_FortDodgeB/0 95 11 1 3 RX_SEED=18148
+career	173	ai/C-Supercross-SX_FortDodgeB-0-c1-3c.ai	record Supercross/SX_FortDodgeB/0 95 11 1 3 RX_SEED=28148
+career	137	ai/C-Supercross-SX_FortDodgeB-0-c2-3a.ai	record Supercross/SX_FortDodgeB/0 95 11 2 3 RX_SEED=8148
+career	137	ai/C-Supercross-SX_FortDodgeB-0-c2-3b.ai	record Supercross/SX_FortDodgeB/0 95 11 2 3 RX_SEED=18148
+career	125	ai/C-Supercross-SX_FortDodgeB-0-c2-3c.ai	record Supercross/SX_FortDodgeB/0 95 11 2 3 RX_SEED=28148
+career	137	ai/C-Supercross-SX_FortDodgeB-0-c3-3a.ai	record Supercross/SX_FortDodgeB/0 95 11 3 3 RX_SEED=8148
+career	185	ai/C-Supercross-SX_Kingston-0-c1-3a.ai	record Supercross/SX_Kingston/0 95 11 1 3 RX_SEED=3412
+career	197	ai/C-Supercross-SX_Kingston-0-c1-3b.ai	record Supercross/SX_Kingston/0 95 11 1 3 RX_SEED=13412
+career	185	ai/C-Supercross-SX_Kingston-0-c1-3c.ai	record Supercross/SX_Kingston/0 95 11 1 3 RX_SEED=23412
+career	161	ai/C-Supercross-SX_Kingston-0-c2-3a.ai	record Supercross/SX_Kingston/0 95 11 2 3 RX_SEED=3412
+career	149	ai/C-Supercross-SX_Kingston-0-c2-3b.ai	record Supercross/SX_Kingston/0 95 11 2 3 RX_SEED=13412
+career	149	ai/C-Supercross-SX_Kingston-0-c2-3c.ai	record Supercross/SX_Kingston/0 95 11 2 3 RX_SEED=23412
+career	173	ai/C-Supercross-SX_Kingston-0-c3-3a.ai	record Supercross/SX_Kingston/0 95 11 3 3 RX_SEED=3412
+career	209	ai/C-Supercross-SX_KingstonB-0-c1-3a.ai	record Supercross/SX_KingstonB/0 95 11 1 3 RX_SEED=2936
+career	221	ai/C-Supercross-SX_KingstonB-0-c1-3b.ai	record Supercross/SX_KingstonB/0 95 11 1 3 RX_SEED=12936
+career	197	ai/C-Supercross-SX_KingstonB-0-c1-3c.ai	record Supercross/SX_KingstonB/0 95 11 1 3 RX_SEED=22936
+career	161	ai/C-Supercross-SX_KingstonB-0-c2-3a.ai	record Supercross/SX_KingstonB/0 95 11 2 3 RX_SEED=2936
+career	161	ai/C-Supercross-SX_KingstonB-0-c2-3b.ai	record Supercross/SX_KingstonB/0 95 11 2 3 RX_SEED=12936
+career	161	ai/C-Supercross-SX_KingstonB-0-c2-3c.ai	record Supercross/SX_KingstonB/0 95 11 2 3 RX_SEED=22936
+career	89	ai/C-Supercross-SX_Manchester-0-c1-3a.ai	record Supercross/SX_Manchester/0 95 11 1 3 RX_SEED=5187
+career	77	ai/C-Supercross-SX_Manchester-0-c2-3a.ai	record Supercross/SX_Manchester/0 95 11 2 3 RX_SEED=5187
+career	77	ai/C-Supercross-SX_Manchester-0-c3-3a.ai	record Supercross/SX_Manchester/0 95 11 3 3 RX_SEED=5187
+career	125	ai/C-Supercross-SX_ManchesterB-0-c1-3a.ai	record Supercross/SX_ManchesterB/0 95 11 1 3 RX_SEED=3722
+career	113	ai/C-Supercross-SX_ManchesterB-0-c1-3b.ai	record Supercross/SX_ManchesterB/0 95 11 1 3 RX_SEED=13722
+career	125	ai/C-Supercross-SX_ManchesterB-0-c1-3c.ai	record Supercross/SX_ManchesterB/0 95 11 1 3 RX_SEED=23722
+career	101	ai/C-Supercross-SX_ManchesterB-0-c2-3a.ai	record Supercross/SX_ManchesterB/0 95 11 2 3 RX_SEED=3722
+career	101	ai/C-Supercross-SX_ManchesterB-0-c2-3b.ai	record Supercross/SX_ManchesterB/0 95 11 2 3 RX_SEED=13722
+career	101	ai/C-Supercross-SX_ManchesterB-0-c2-3c.ai	record Supercross/SX_ManchesterB/0 95 11 2 3 RX_SEED=23722
+career	89	ai/C-Supercross-SX_ManchesterB-0-c3-3a.ai	record Supercross/SX_ManchesterB/0 95 11 3 3 RX_SEED=3722
+career	125	ai/C-Supercross-SX_Springfield-0-c1-3a.ai	record Supercross/SX_Springfield/0 95 11 1 3 RX_SEED=7658
+career	89	ai/C-Supercross-SX_Springfield-0-c2-3a.ai	record Supercross/SX_Springfield/0 95 11 2 3 RX_SEED=7658
+career	101	ai/C-Supercross-SX_Springfield-0-c3-3a.ai	record Supercross/SX_Springfield/0 95 11 3 3 RX_SEED=7658
+career	125	ai/C-Supercross-SX_SpringfieldB-0-c1-3a.ai	record Supercross/SX_SpringfieldB/0 95 11 1 3 RX_SEED=3565
+career	137	ai/C-Supercross-SX_SpringfieldB-0-c1-3b.ai	record Supercross/SX_SpringfieldB/0 95 11 1 3 RX_SEED=13565
+career	125	ai/C-Supercross-SX_SpringfieldB-0-c1-3c.ai	record Supercross/SX_SpringfieldB/0 95 11 1 3 RX_SEED=23565
+career	89	ai/C-Supercross-SX_SpringfieldB-0-c2-3a.ai	record Supercross/SX_SpringfieldB/0 95 11 2 3 RX_SEED=3565
+career	101	ai/C-Supercross-SX_SpringfieldB-0-c2-3b.ai	record Supercross/SX_SpringfieldB/0 95 11 2 3 RX_SEED=13565
+career	89	ai/C-Supercross-SX_SpringfieldB-0-c2-3c.ai	record Supercross/SX_SpringfieldB/0 95 11 2 3 RX_SEED=23565
+career	173	ai/C-Terracross-TRX_Halifax-0-c17-2a.ai	record Terracross/TRX_Halifax/0 95 11 17 2 RX_SEED=6696
+career	413	ai/C-Terracross-TRX_Halifax-0-c17-5a.ai	record Terracross/TRX_Halifax/0 95 11 17 5 RX_SEED=6696
+career	161	ai/C-Terracross-TRX_HalifaxBW-0-c17-2a.ai	record Terracross/TRX_HalifaxBW/0 95 11 17 2 RX_SEED=5064
+career	389	ai/C-Terracross-TRX_HalifaxBW-0-c17-5a.ai	record Terracross/TRX_HalifaxBW/0 95 11 17 5 RX_SEED=5064
+career	173	ai/C-Terracross-TRX_Lynchburg-0-c17-2a.ai	record Terracross/TRX_Lynchburg/0 95 11 17 2 RX_SEED=1491
+career	425	ai/C-Terracross-TRX_Lynchburg-0-c17-5a.ai	record Terracross/TRX_Lynchburg/0 95 11 17 5 RX_SEED=1491
+career	221	ai/C-Terracross-TRX_LynchburgBW-0-c17-2a.ai	record Terracross/TRX_LynchburgBW/0 95 11 17 2 RX_SEED=6215
+career	461	ai/C-Terracross-TRX_LynchburgBW-0-c17-5a.ai	record Terracross/TRX_LynchburgBW/0 95 11 17 5 RX_SEED=6215
+career	173	ai/C-Terracross-TRX_Verde-0-c17-2a.ai	record Terracross/TRX_Verde/0 95 11 17 2 RX_SEED=6878
+career	425	ai/C-Terracross-TRX_Verde-0-c17-5a.ai	record Terracross/TRX_Verde/0 95 11 17 5 RX_SEED=6878
+career	173	ai/C-Terracross-TRX_VerdeBW-0-c17-2a.ai	record Terracross/TRX_VerdeBW/0 95 11 17 2 RX_SEED=6782
+career	401	ai/C-Terracross-TRX_VerdeBW-0-c17-5a.ai	record Terracross/TRX_VerdeBW/0 95 11 17 5 RX_SEED=6782
+career	65	ai/C-WaypointRace-FR_Alpine-0-c1-1a.ai	record WaypointRace/FR_Alpine/0 95 11 1 1 RX_SEED=2895
+career	41	ai/C-WaypointRace-FR_Alpine-0-c2-1a.ai	record WaypointRace/FR_Alpine/0 95 11 2 1 RX_SEED=2895
+career	41	ai/C-WaypointRace-FR_Alpine-0-c3-1a.ai	record WaypointRace/FR_Alpine/0 95 11 3 1 RX_SEED=2895
+career	65	ai/C-WaypointRace-FR_Alpine-1-c1-1a.ai	record WaypointRace/FR_Alpine/1 95 11 1 1 RX_SEED=3496
+career	41	ai/C-WaypointRace-FR_Alpine-1-c2-1a.ai	record WaypointRace/FR_Alpine/1 95 11 2 1 RX_SEED=3496
+career	41	ai/C-WaypointRace-FR_Alpine-1-c3-1a.ai	record WaypointRace/FR_Alpine/1 95 11 3 1 RX_SEED=3496
+career	77	ai/C-WaypointRace-FR_Cheyenne-0-c17-1a.ai	record WaypointRace/FR_Cheyenne/0 95 11 17 1 RX_SEED=6984
+career	77	ai/C-WaypointRace-FR_Cheyenne-1-c17-1a.ai	record WaypointRace/FR_Cheyenne/1 95 11 17 1 RX_SEED=1351
+career	65	ai/C-WaypointRace-FR_Gibson-0-c15-1a.ai	record WaypointRace/FR_Gibson/0 95 11 15 1 RX_SEED=6573
+career	137	ai/C-WaypointRace-FR_Gibson-1-c15-1a.ai	record WaypointRace/FR_Gibson/1 95 11 15 1 RX_SEED=5882
+career	41	ai/C-National-NAT_Concord-0-c1-3e4.ai	record National/NAT_Concord/0 95 3 1 3 RX_SEED=3167 RX_MODE=0 RX_RIVAL=0
+career	29	ai/C-National-NAT_Concord-0-c2-3e4.ai	record National/NAT_Concord/0 95 3 2 3 RX_SEED=4712 RX_MODE=0 RX_RIVAL=0
+career	29	ai/C-National-NAT_Concord-0-c3-3e4.ai	record National/NAT_Concord/0 95 3 3 3 RX_SEED=7269 RX_MODE=0 RX_RIVAL=0
+career	41	ai/C-SectionRace-PX_Laguna-0-c19-3s.ai	record SectionRace/PX_Laguna/0 95 5 19 3 RX_SEED=5673 RX_MODE=0 RX_RIVAL=0
+career	53	ai/C-SectionRace-PX_Laguna-0-c21-3s.ai	record SectionRace/PX_Laguna/0 95 5 21 3 RX_SEED=6348 RX_MODE=0 RX_RIVAL=0
+career	41	ai/C-SectionRace-PX_Laguna-0-c22-3s.ai	record SectionRace/PX_Laguna/0 95 5 22 3 RX_SEED=8602 RX_MODE=0 RX_RIVAL=0
+career	53	ai/C-SectionRace-PX_Laguna-0-c27-3s.ai	record SectionRace/PX_Laguna/0 95 5 27 3 RX_SEED=2552 RX_MODE=0 RX_RIVAL=0
+career	29	ai/C-National-NAT_Bedford-0-c1-2f.ai	record National/NAT_Bedford/0 95 1 1 2 RX_SEED=8987 RX_MODE=0 RX_RIVAL=2
+career	17	ai/C-National-NAT_Bedford-0-c2-2f.ai	record National/NAT_Bedford/0 95 1 2 2 RX_SEED=2869 RX_MODE=0 RX_RIVAL=2
+career	101	ai/C-Supercross-SX_Kingston-0-c1-3o.ai	record Supercross/SX_Kingston/0 95 5 1 3 RX_SEED=3827 RX_MODE=6 RX_RIVAL=0
+career	77	ai/C-Supercross-SX_Kingston-0-c2-3o.ai	record Supercross/SX_Kingston/0 95 5 2 3 RX_SEED=3933 RX_MODE=6 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_BuenaVista-0-c2-2x.ai	record Freestyle/FMX_BuenaVista/0 95 11 2 2 RX_SEED=6463 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_BuenaVista-0-c2-2y.ai	record Freestyle/FMX_BuenaVista/0 95 11 2 2 RX_SEED=3928 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_BuenaVista-0-c2-2z.ai	record Freestyle/FMX_BuenaVista/0 95 11 2 2 RX_SEED=5849 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_Springfield-0-c2-2x.ai	record Freestyle/FMX_Springfield/0 95 11 2 2 RX_SEED=55 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_Springfield-0-c2-2y.ai	record Freestyle/FMX_Springfield/0 95 11 2 2 RX_SEED=4464 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_Springfield-0-c2-2z.ai	record Freestyle/FMX_Springfield/0 95 11 2 2 RX_SEED=3593 RX_MODE=0 RX_RIVAL=0
+career	41	ai/C-WaypointRace-FR_Alpine-1-c1-1r.ai	record WaypointRace/FR_Alpine/1 95 5 1 1 RX_SEED=7784 RX_MODE=0 RX_RIVAL=0
+career	29	ai/C-WaypointRace-FR_Alpine-1-c3-1r.ai	record WaypointRace/FR_Alpine/1 95 5 3 1 RX_SEED=393 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_BuenaVistaB-0-c1-2x.ai	record Freestyle/FMX_BuenaVistaB/0 95 11 1 2 RX_SEED=5230 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_BuenaVistaB-0-c1-2y.ai	record Freestyle/FMX_BuenaVistaB/0 95 11 1 2 RX_SEED=649 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_BuenaVistaB-0-c1-2z.ai	record Freestyle/FMX_BuenaVistaB/0 95 11 1 2 RX_SEED=2568 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_BuenaVistaB-0-c2-2x.ai	record Freestyle/FMX_BuenaVistaB/0 95 11 2 2 RX_SEED=6200 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_BuenaVistaB-0-c2-2y.ai	record Freestyle/FMX_BuenaVistaB/0 95 11 2 2 RX_SEED=3311 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_BuenaVistaB-0-c2-2z.ai	record Freestyle/FMX_BuenaVistaB/0 95 11 2 2 RX_SEED=8726 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_DoverB-0-c1-2x.ai	record Freestyle/FMX_DoverB/0 95 11 1 2 RX_SEED=7586 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_DoverB-0-c1-2y.ai	record Freestyle/FMX_DoverB/0 95 11 1 2 RX_SEED=8021 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_DoverB-0-c1-2z.ai	record Freestyle/FMX_DoverB/0 95 11 1 2 RX_SEED=124 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_DoverB-0-c2-2x.ai	record Freestyle/FMX_DoverB/0 95 11 2 2 RX_SEED=5492 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_DoverB-0-c2-2y.ai	record Freestyle/FMX_DoverB/0 95 11 2 2 RX_SEED=1531 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_DoverB-0-c2-2z.ai	record Freestyle/FMX_DoverB/0 95 11 2 2 RX_SEED=1282 RX_MODE=0 RX_RIVAL=0
+career	77	ai/C-National-NAT_BedfordB-0-c1-2o.ai	record National/NAT_BedfordB/0 95 5 1 2 RX_SEED=5319 RX_MODE=6 RX_RIVAL=0
+career	53	ai/C-National-NAT_BedfordB-0-c2-2o.ai	record National/NAT_BedfordB/0 95 5 2 2 RX_SEED=2729 RX_MODE=6 RX_RIVAL=0
+career	53	ai/C-National-NAT_BedfordB-0-c3-2o.ai	record National/NAT_BedfordB/0 95 5 3 2 RX_SEED=278 RX_MODE=6 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_Springfield-0-c1-2x.ai	record Freestyle/FMX_Springfield/0 95 11 1 2 RX_SEED=8625 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_Springfield-0-c1-2y.ai	record Freestyle/FMX_Springfield/0 95 11 1 2 RX_SEED=7742 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_Springfield-0-c1-2z.ai	record Freestyle/FMX_Springfield/0 95 11 1 2 RX_SEED=6735 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_BuenaVista-0-c1-2x.ai	record Freestyle/FMX_BuenaVista/0 95 11 1 2 RX_SEED=3105 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_BuenaVista-0-c1-2y.ai	record Freestyle/FMX_BuenaVista/0 95 11 1 2 RX_SEED=5886 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_BuenaVista-0-c1-2z.ai	record Freestyle/FMX_BuenaVista/0 95 11 1 2 RX_SEED=5183 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_SpringfieldB-0-c1-2x.ai	record Freestyle/FMX_SpringfieldB/0 95 11 1 2 RX_SEED=5702 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_SpringfieldB-0-c1-2y.ai	record Freestyle/FMX_SpringfieldB/0 95 11 1 2 RX_SEED=1497 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_SpringfieldB-0-c1-2z.ai	record Freestyle/FMX_SpringfieldB/0 95 11 1 2 RX_SEED=8944 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_SpringfieldB-0-c2-2x.ai	record Freestyle/FMX_SpringfieldB/0 95 11 2 2 RX_SEED=6472 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_SpringfieldB-0-c2-2y.ai	record Freestyle/FMX_SpringfieldB/0 95 11 2 2 RX_SEED=2439 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_SpringfieldB-0-c2-2z.ai	record Freestyle/FMX_SpringfieldB/0 95 11 2 2 RX_SEED=4990 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_Dover-0-c1-2x.ai	record Freestyle/FMX_Dover/0 95 11 1 2 RX_SEED=6816 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_Dover-0-c1-2y.ai	record Freestyle/FMX_Dover/0 95 11 1 2 RX_SEED=2407 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_Dover-0-c1-2z.ai	record Freestyle/FMX_Dover/0 95 11 1 2 RX_SEED=7414 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_Dover-0-c2-2x.ai	record Freestyle/FMX_Dover/0 95 11 2 2 RX_SEED=4558 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_Dover-0-c2-2y.ai	record Freestyle/FMX_Dover/0 95 11 2 2 RX_SEED=5441 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Freestyle-FMX_Dover-0-c2-2z.ai	record Freestyle/FMX_Dover/0 95 11 2 2 RX_SEED=1584 RX_MODE=0 RX_RIVAL=0
+career	41	ai/C-Supercross-SX_ManchesterB-0-c1-3e4.ai	record Supercross/SX_ManchesterB/0 95 3 1 3 RX_SEED=8165 RX_MODE=0 RX_RIVAL=0
+career	41	ai/C-Supercross-SX_ManchesterB-0-c2-3e4.ai	record Supercross/SX_ManchesterB/0 95 3 2 3 RX_SEED=8786 RX_MODE=0 RX_RIVAL=0
+career	41	ai/C-Supercross-SX_ManchesterB-0-c3-3e4.ai	record Supercross/SX_ManchesterB/0 95 3 3 3 RX_SEED=4943 RX_MODE=0 RX_RIVAL=0
+career	41	ai/C-Powercross-PX_Laguna_BW-0-c19-3r.ai	record Powercross/PX_Laguna_BW/0 95 3 19 3 RX_SEED=346 RX_MODE=0 RX_RIVAL=0
+career	41	ai/C-Powercross-PX_Laguna_BW-0-c27-3r.ai	record Powercross/PX_Laguna_BW/0 95 3 27 3 RX_SEED=6019 RX_MODE=0 RX_RIVAL=0
+career	89	ai/C-Terracross-TRX_Halifax-0-c16-3e4.ai	record Terracross/TRX_Halifax/0 95 3 16 3 RX_SEED=387 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Supercross-SX_Springfield-0-c1-2f.ai	record Supercross/SX_Springfield/0 95 1 1 2 RX_SEED=678 RX_MODE=0 RX_RIVAL=3
+career	17	ai/C-Supercross-SX_Springfield-0-c2-2f.ai	record Supercross/SX_Springfield/0 95 1 2 2 RX_SEED=1624 RX_MODE=0 RX_RIVAL=3
+career	125	ai/C-Terracross-TRX_Verde-0-c1-3o.ai	record Terracross/TRX_Verde/0 95 5 1 3 RX_SEED=6560 RX_MODE=6 RX_RIVAL=0
+career	101	ai/C-Terracross-TRX_Verde-0-c2-3o.ai	record Terracross/TRX_Verde/0 95 5 2 3 RX_SEED=1990 RX_MODE=6 RX_RIVAL=0
+career	101	ai/C-Terracross-TRX_Verde-0-c3-3o.ai	record Terracross/TRX_Verde/0 95 5 3 3 RX_SEED=3241 RX_MODE=6 RX_RIVAL=0
+career	125	ai/C-Terracross-TRX_Verde-0-c19-3o.ai	record Terracross/TRX_Verde/0 95 5 19 3 RX_SEED=2319 RX_MODE=6 RX_RIVAL=0
+career	137	ai/C-Terracross-TRX_Verde-0-c21-3o.ai	record Terracross/TRX_Verde/0 95 5 21 3 RX_SEED=74 RX_MODE=6 RX_RIVAL=0
+career	137	ai/C-Terracross-TRX_Verde-0-c22-3o.ai	record Terracross/TRX_Verde/0 95 5 22 3 RX_SEED=4060 RX_MODE=6 RX_RIVAL=0
+career	137	ai/C-Terracross-TRX_Verde-0-c27-3o.ai	record Terracross/TRX_Verde/0 95 5 27 3 RX_SEED=7462 RX_MODE=6 RX_RIVAL=0
+career	41	ai/C-SectionRace-SX_Manchester-0-c1-3s.ai	record SectionRace/SX_Manchester/0 95 5 1 3 RX_SEED=5376 RX_MODE=0 RX_RIVAL=0
+career	41	ai/C-SectionRace-SX_Manchester-0-c2-3s.ai	record SectionRace/SX_Manchester/0 95 5 2 3 RX_SEED=494 RX_MODE=0 RX_RIVAL=0
+career	41	ai/C-SectionRace-SX_Manchester-0-c3-3s.ai	record SectionRace/SX_Manchester/0 95 5 3 3 RX_SEED=7217 RX_MODE=0 RX_RIVAL=0
+career	41	ai/C-Terracross-TRX_Lynchburg-0-c1-2f.ai	record Terracross/TRX_Lynchburg/0 95 1 1 2 RX_SEED=7726 RX_MODE=0 RX_RIVAL=4
+career	29	ai/C-Terracross-TRX_Lynchburg-0-c2-2f.ai	record Terracross/TRX_Lynchburg/0 95 1 2 2 RX_SEED=6208 RX_MODE=0 RX_RIVAL=4
+career	29	ai/C-Terracross-TRX_Lynchburg-0-c3-2f.ai	record Terracross/TRX_Lynchburg/0 95 1 3 2 RX_SEED=1023 RX_MODE=0 RX_RIVAL=4
+career	29	ai/C-Terracross-TRX_Lynchburg-0-c19-2f.ai	record Terracross/TRX_Lynchburg/0 95 1 19 2 RX_SEED=6112 RX_MODE=0 RX_RIVAL=4
+career	41	ai/C-Terracross-TRX_Lynchburg-0-c21-2f.ai	record Terracross/TRX_Lynchburg/0 95 1 21 2 RX_SEED=2477 RX_MODE=0 RX_RIVAL=4
+career	41	ai/C-Terracross-TRX_Lynchburg-0-c22-2f.ai	record Terracross/TRX_Lynchburg/0 95 1 22 2 RX_SEED=2611 RX_MODE=0 RX_RIVAL=4
+career	29	ai/C-Terracross-TRX_Lynchburg-0-c27-2f.ai	record Terracross/TRX_Lynchburg/0 95 1 27 2 RX_SEED=8889 RX_MODE=0 RX_RIVAL=4
+career	89	ai/C-Powercross-PX_Laguna-0-c19-5e6.ai	record Powercross/PX_Laguna/0 95 5 19 5 RX_SEED=7347 RX_MODE=0 RX_RIVAL=0
+career	101	ai/C-Powercross-PX_Laguna-0-c21-5e6.ai	record Powercross/PX_Laguna/0 95 5 21 5 RX_SEED=4557 RX_MODE=0 RX_RIVAL=0
+career	89	ai/C-Powercross-PX_Laguna-0-c22-5e6.ai	record Powercross/PX_Laguna/0 95 5 22 5 RX_SEED=5730 RX_MODE=0 RX_RIVAL=0
+career	89	ai/C-Powercross-PX_Laguna-0-c27-5e6.ai	record Powercross/PX_Laguna/0 95 5 27 5 RX_SEED=6300 RX_MODE=0 RX_RIVAL=0
+career	53	ai/C-Supercross-SX_FortDodge-0-c1-3r.ai	record Supercross/SX_FortDodge/0 95 3 1 3 RX_SEED=1599 RX_MODE=0 RX_RIVAL=0
+career	41	ai/C-Supercross-SX_FortDodge-0-c2-3r.ai	record Supercross/SX_FortDodge/0 95 3 2 3 RX_SEED=4737 RX_MODE=0 RX_RIVAL=0
+career	41	ai/C-SectionRace-NAT_ConcordB-0-c1-3s.ai	record SectionRace/NAT_ConcordB/0 95 5 1 3 RX_SEED=4041 RX_MODE=0 RX_RIVAL=0
+career	41	ai/C-SectionRace-NAT_ConcordB-0-c2-3s.ai	record SectionRace/NAT_ConcordB/0 95 5 2 3 RX_SEED=3615 RX_MODE=0 RX_RIVAL=0
+career	41	ai/C-SectionRace-NAT_ConcordB-0-c3-3s.ai	record SectionRace/NAT_ConcordB/0 95 5 3 3 RX_SEED=2088 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-Powercross-PX_LagunaB-0-c19-2f.ai	record Powercross/PX_LagunaB/0 95 1 19 2 RX_SEED=5502 RX_MODE=0 RX_RIVAL=5
+career	17	ai/C-Powercross-PX_LagunaB-0-c27-2f.ai	record Powercross/PX_LagunaB/0 95 1 27 2 RX_SEED=6503 RX_MODE=0 RX_RIVAL=5
+career	77	ai/C-SectionRace-NAT_Renne-0-c1-3s.ai	record SectionRace/NAT_Renne/0 95 11 1 3 RX_SEED=5116 RX_MODE=0 RX_RIVAL=0
+career	65	ai/C-SectionRace-NAT_Renne-0-c2-3s.ai	record SectionRace/NAT_Renne/0 95 11 2 3 RX_SEED=1074 RX_MODE=0 RX_RIVAL=0
+career	65	ai/C-SectionRace-NAT_Renne-0-c3-3s.ai	record SectionRace/NAT_Renne/0 95 11 3 3 RX_SEED=581 RX_MODE=0 RX_RIVAL=0
+career	29	ai/C-Powercross-PX_LagunaB_BW-0-c19-3o.ai	record Powercross/PX_LagunaB_BW/0 95 5 19 3 RX_SEED=3377 RX_MODE=6 RX_RIVAL=1
+career	29	ai/C-Powercross-PX_LagunaB_BW-0-c21-3o.ai	record Powercross/PX_LagunaB_BW/0 95 5 21 3 RX_SEED=3012 RX_MODE=6 RX_RIVAL=1
+career	29	ai/C-Powercross-PX_LagunaB_BW-0-c22-3o.ai	record Powercross/PX_LagunaB_BW/0 95 5 22 3 RX_SEED=4178 RX_MODE=6 RX_RIVAL=1
+career	29	ai/C-Powercross-PX_LagunaB_BW-0-c27-3o.ai	record Powercross/PX_LagunaB_BW/0 95 5 27 3 RX_SEED=4408 RX_MODE=6 RX_RIVAL=1
+career	17	ai/C-National-NAT_Concord-0-c1-2e3.ai	record National/NAT_Concord/0 95 2 1 2 RX_SEED=4954 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-National-NAT_Concord-0-c2-2e3.ai	record National/NAT_Concord/0 95 2 2 2 RX_SEED=2437 RX_MODE=0 RX_RIVAL=0
+career	17	ai/C-National-NAT_Concord-0-c3-2e3.ai	record National/NAT_Concord/0 95 2 3 2 RX_SEED=96 RX_MODE=0 RX_RIVAL=0
+career	65	ai/C-WaypointRace-FR_Alpine-0-c1-1r.ai	record WaypointRace/FR_Alpine/0 95 11 1 1 RX_SEED=1653 RX_MODE=0 RX_RIVAL=0
+career	41	ai/C-WaypointRace-FR_Alpine-0-c3-1r.ai	record WaypointRace/FR_Alpine/0 95 11 3 1 RX_SEED=8116 RX_MODE=0 RX_RIVAL=0
+career	41	ai/C-SectionRace-SX_Springfield-0-c1-3s.ai	record SectionRace/SX_Springfield/0 95 5 1 3 RX_SEED=3016 RX_MODE=0 RX_RIVAL=0
+career	41	ai/C-SectionRace-SX_Springfield-0-c2-3s.ai	record SectionRace/SX_Springfield/0 95 5 2 3 RX_SEED=4614 RX_MODE=0 RX_RIVAL=0
+career	41	ai/C-SectionRace-SX_Springfield-0-c3-3s.ai	record SectionRace/SX_Springfield/0 95 5 3 3 RX_SEED=7001 RX_MODE=0 RX_RIVAL=0
+career	161	ai/C-Terracross-TRX_Lynchburg-0-c17-3o.ai	record Terracross/TRX_Lynchburg/0 95 5 17 3 RX_SEED=6409 RX_MODE=6 RX_RIVAL=0
+arcade	32	ai/National-NAT_Bedford-0-c1-105.ai	record National/NAT_Bedford/0 105 3 1
+arcade	32	ai/National-NAT_Bedford-0-c1-120.ai	record National/NAT_Bedford/0 120 3 1
+arcade	32	ai/National-NAT_Bedford-0-c1-80.ai	record National/NAT_Bedford/0 80 3 1
+arcade	32	ai/National-NAT_Bedford-0-c1-95.ai	record National/NAT_Bedford/0 95 3 1
+arcade	22	ai/National-NAT_Bedford-0-c2-105.ai	record National/NAT_Bedford/0 105 3 2
+arcade	22	ai/National-NAT_Bedford-0-c2-120.ai	record National/NAT_Bedford/0 120 3 2
+arcade	27	ai/National-NAT_Bedford-0-c2-80.ai	record National/NAT_Bedford/0 80 3 2
+arcade	27	ai/National-NAT_Bedford-0-c2-95.ai	record National/NAT_Bedford/0 95 3 2
+arcade	22	ai/National-NAT_Bedford-0-c3-105.ai	record National/NAT_Bedford/0 105 3 3
+arcade	22	ai/National-NAT_Bedford-0-c3-120.ai	record National/NAT_Bedford/0 120 3 3
+arcade	27	ai/National-NAT_Bedford-0-c3-80.ai	record National/NAT_Bedford/0 80 3 3
+arcade	27	ai/National-NAT_Bedford-0-c3-95.ai	record National/NAT_Bedford/0 95 3 3
+arcade	37	ai/National-NAT_BedfordB-0-c1-105.ai	record National/NAT_BedfordB/0 105 3 1
+arcade	42	ai/National-NAT_BedfordB-0-c1-120.ai	record National/NAT_BedfordB/0 120 3 1
+arcade	42	ai/National-NAT_BedfordB-0-c1-80.ai	record National/NAT_BedfordB/0 80 3 1
+arcade	37	ai/National-NAT_BedfordB-0-c1-95.ai	record National/NAT_BedfordB/0 95 3 1
+arcade	27	ai/National-NAT_BedfordB-0-c2-105.ai	record National/NAT_BedfordB/0 105 3 2
+arcade	27	ai/National-NAT_BedfordB-0-c2-120.ai	record National/NAT_BedfordB/0 120 3 2
+arcade	32	ai/National-NAT_BedfordB-0-c2-80.ai	record National/NAT_BedfordB/0 80 3 2
+arcade	32	ai/National-NAT_BedfordB-0-c2-95.ai	record National/NAT_BedfordB/0 95 3 2
+arcade	27	ai/National-NAT_BedfordB-0-c3-105.ai	record National/NAT_BedfordB/0 105 3 3
+arcade	27	ai/National-NAT_BedfordB-0-c3-120.ai	record National/NAT_BedfordB/0 120 3 3
+arcade	32	ai/National-NAT_BedfordB-0-c3-80.ai	record National/NAT_BedfordB/0 80 3 3
+arcade	32	ai/National-NAT_BedfordB-0-c3-95.ai	record National/NAT_BedfordB/0 95 3 3
+arcade	22	ai/National-NAT_Concord-0-c1-105.ai	record National/NAT_Concord/0 105 3 1
+arcade	22	ai/National-NAT_Concord-0-c1-120.ai	record National/NAT_Concord/0 120 3 1
+arcade	22	ai/National-NAT_Concord-0-c1-80.ai	record National/NAT_Concord/0 80 3 1
+arcade	22	ai/National-NAT_Concord-0-c1-95.ai	record National/NAT_Concord/0 95 3 1
+arcade	17	ai/National-NAT_Concord-0-c2-105.ai	record National/NAT_Concord/0 105 3 2
+arcade	17	ai/National-NAT_Concord-0-c2-120.ai	record National/NAT_Concord/0 120 3 2
+arcade	17	ai/National-NAT_Concord-0-c2-80.ai	record National/NAT_Concord/0 80 3 2
+arcade	17	ai/National-NAT_Concord-0-c2-95.ai	record National/NAT_Concord/0 95 3 2
+arcade	17	ai/National-NAT_Concord-0-c3-105.ai	record National/NAT_Concord/0 105 3 3
+arcade	17	ai/National-NAT_Concord-0-c3-120.ai	record National/NAT_Concord/0 120 3 3
+arcade	17	ai/National-NAT_Concord-0-c3-80.ai	record National/NAT_Concord/0 80 3 3
+arcade	17	ai/National-NAT_Concord-0-c3-95.ai	record National/NAT_Concord/0 95 3 3
+arcade	37	ai/National-NAT_ConcordB-0-c1-105.ai	record National/NAT_ConcordB/0 105 3 1
+arcade	37	ai/National-NAT_ConcordB-0-c1-120.ai	record National/NAT_ConcordB/0 120 3 1
+arcade	37	ai/National-NAT_ConcordB-0-c1-80.ai	record National/NAT_ConcordB/0 80 3 1
+arcade	37	ai/National-NAT_ConcordB-0-c1-95.ai	record National/NAT_ConcordB/0 95 3 1
+arcade	27	ai/National-NAT_ConcordB-0-c2-105.ai	record National/NAT_ConcordB/0 105 3 2
+arcade	27	ai/National-NAT_ConcordB-0-c2-120.ai	record National/NAT_ConcordB/0 120 3 2
+arcade	27	ai/National-NAT_ConcordB-0-c2-80.ai	record National/NAT_ConcordB/0 80 3 2
+arcade	27	ai/National-NAT_ConcordB-0-c2-95.ai	record National/NAT_ConcordB/0 95 3 2
+arcade	27	ai/National-NAT_ConcordB-0-c3-105.ai	record National/NAT_ConcordB/0 105 3 3
+arcade	27	ai/National-NAT_ConcordB-0-c3-120.ai	record National/NAT_ConcordB/0 120 3 3
+arcade	27	ai/National-NAT_ConcordB-0-c3-80.ai	record National/NAT_ConcordB/0 80 3 3
+arcade	27	ai/National-NAT_ConcordB-0-c3-95.ai	record National/NAT_ConcordB/0 95 3 3
+arcade	42	ai/National-NAT_DLC05_Dalton-0-c1-105.ai	record National/NAT_DLC05_Dalton/0 105 3 1
+arcade	42	ai/National-NAT_DLC05_Dalton-0-c1-120.ai	record National/NAT_DLC05_Dalton/0 120 3 1
+arcade	42	ai/National-NAT_DLC05_Dalton-0-c1-80.ai	record National/NAT_DLC05_Dalton/0 80 3 1
+arcade	42	ai/National-NAT_DLC05_Dalton-0-c1-95.ai	record National/NAT_DLC05_Dalton/0 95 3 1
+arcade	27	ai/National-NAT_DLC05_Dalton-0-c2-105.ai	record National/NAT_DLC05_Dalton/0 105 3 2
+arcade	27	ai/National-NAT_DLC05_Dalton-0-c2-120.ai	record National/NAT_DLC05_Dalton/0 120 3 2
+arcade	32	ai/National-NAT_DLC05_Dalton-0-c2-80.ai	record National/NAT_DLC05_Dalton/0 80 3 2
+arcade	32	ai/National-NAT_DLC05_Dalton-0-c2-95.ai	record National/NAT_DLC05_Dalton/0 95 3 2
+arcade	27	ai/National-NAT_DLC05_Dalton-0-c3-105.ai	record National/NAT_DLC05_Dalton/0 105 3 3
+arcade	27	ai/National-NAT_DLC05_Dalton-0-c3-120.ai	record National/NAT_DLC05_Dalton/0 120 3 3
+arcade	27	ai/National-NAT_DLC05_Dalton-0-c3-80.ai	record National/NAT_DLC05_Dalton/0 80 3 3
+arcade	32	ai/National-NAT_DLC05_Dalton-0-c3-95.ai	record National/NAT_DLC05_Dalton/0 95 3 3
+arcade	37	ai/National-NAT_DLC06_DaltonB-0-c1-105.ai	record National/NAT_DLC06_DaltonB/0 105 3 1
+arcade	37	ai/National-NAT_DLC06_DaltonB-0-c1-120.ai	record National/NAT_DLC06_DaltonB/0 120 3 1
+arcade	37	ai/National-NAT_DLC06_DaltonB-0-c1-80.ai	record National/NAT_DLC06_DaltonB/0 80 3 1
+arcade	37	ai/National-NAT_DLC06_DaltonB-0-c1-95.ai	record National/NAT_DLC06_DaltonB/0 95 3 1
+arcade	27	ai/National-NAT_DLC06_DaltonB-0-c2-105.ai	record National/NAT_DLC06_DaltonB/0 105 3 2
+arcade	27	ai/National-NAT_DLC06_DaltonB-0-c2-120.ai	record National/NAT_DLC06_DaltonB/0 120 3 2
+arcade	27	ai/National-NAT_DLC06_DaltonB-0-c2-80.ai	record National/NAT_DLC06_DaltonB/0 80 3 2
+arcade	27	ai/National-NAT_DLC06_DaltonB-0-c2-95.ai	record National/NAT_DLC06_DaltonB/0 95 3 2
+arcade	27	ai/National-NAT_DLC06_DaltonB-0-c3-105.ai	record National/NAT_DLC06_DaltonB/0 105 3 3
+arcade	27	ai/National-NAT_DLC06_DaltonB-0-c3-120.ai	record National/NAT_DLC06_DaltonB/0 120 3 3
+arcade	27	ai/National-NAT_DLC06_DaltonB-0-c3-80.ai	record National/NAT_DLC06_DaltonB/0 80 3 3
+arcade	27	ai/National-NAT_DLC06_DaltonB-0-c3-95.ai	record National/NAT_DLC06_DaltonB/0 95 3 3
+arcade	37	ai/National-NAT_Renne-0-c1-105.ai	record National/NAT_Renne/0 105 3 1
+arcade	37	ai/National-NAT_Renne-0-c1-120.ai	record National/NAT_Renne/0 120 3 1
+arcade	37	ai/National-NAT_Renne-0-c1-80.ai	record National/NAT_Renne/0 80 3 1
+arcade	37	ai/National-NAT_Renne-0-c1-95.ai	record National/NAT_Renne/0 95 3 1
+arcade	27	ai/National-NAT_Renne-0-c2-105.ai	record National/NAT_Renne/0 105 3 2
+arcade	27	ai/National-NAT_Renne-0-c2-120.ai	record National/NAT_Renne/0 120 3 2
+arcade	27	ai/National-NAT_Renne-0-c2-80.ai	record National/NAT_Renne/0 80 3 2
+arcade	27	ai/National-NAT_Renne-0-c2-95.ai	record National/NAT_Renne/0 95 3 2
+arcade	27	ai/National-NAT_Renne-0-c3-105.ai	record National/NAT_Renne/0 105 3 3
+arcade	27	ai/National-NAT_Renne-0-c3-120.ai	record National/NAT_Renne/0 120 3 3
+arcade	27	ai/National-NAT_Renne-0-c3-80.ai	record National/NAT_Renne/0 80 3 3
+arcade	27	ai/National-NAT_Renne-0-c3-95.ai	record National/NAT_Renne/0 95 3 3
+arcade	42	ai/National-NAT_RenneB-0-c1-105.ai	record National/NAT_RenneB/0 105 3 1
+arcade	42	ai/National-NAT_RenneB-0-c1-120.ai	record National/NAT_RenneB/0 120 3 1
+arcade	42	ai/National-NAT_RenneB-0-c1-80.ai	record National/NAT_RenneB/0 80 3 1
+arcade	42	ai/National-NAT_RenneB-0-c1-95.ai	record National/NAT_RenneB/0 95 3 1
+arcade	32	ai/National-NAT_RenneB-0-c2-105.ai	record National/NAT_RenneB/0 105 3 2
+arcade	32	ai/National-NAT_RenneB-0-c2-120.ai	record National/NAT_RenneB/0 120 3 2
+arcade	32	ai/National-NAT_RenneB-0-c2-80.ai	record National/NAT_RenneB/0 80 3 2
+arcade	32	ai/National-NAT_RenneB-0-c2-95.ai	record National/NAT_RenneB/0 95 3 2
+arcade	32	ai/National-NAT_RenneB-0-c3-105.ai	record National/NAT_RenneB/0 105 3 3
+arcade	32	ai/National-NAT_RenneB-0-c3-120.ai	record National/NAT_RenneB/0 120 3 3
+arcade	32	ai/National-NAT_RenneB-0-c3-80.ai	record National/NAT_RenneB/0 80 3 3
+arcade	32	ai/National-NAT_RenneB-0-c3-95.ai	record National/NAT_RenneB/0 95 3 3
+arcade	32	ai/National-NAT_Stillwater-0-c1-105.ai	record National/NAT_Stillwater/0 105 3 1
+arcade	32	ai/National-NAT_Stillwater-0-c1-120.ai	record National/NAT_Stillwater/0 120 3 1
+arcade	32	ai/National-NAT_Stillwater-0-c1-80.ai	record National/NAT_Stillwater/0 80 3 1
+arcade	32	ai/National-NAT_Stillwater-0-c1-95.ai	record National/NAT_Stillwater/0 95 3 1
+arcade	22	ai/National-NAT_Stillwater-0-c2-105.ai	record National/NAT_Stillwater/0 105 3 2
+arcade	22	ai/National-NAT_Stillwater-0-c2-120.ai	record National/NAT_Stillwater/0 120 3 2
+arcade	27	ai/National-NAT_Stillwater-0-c2-80.ai	record National/NAT_Stillwater/0 80 3 2
+arcade	27	ai/National-NAT_Stillwater-0-c2-95.ai	record National/NAT_Stillwater/0 95 3 2
+arcade	22	ai/National-NAT_Stillwater-0-c3-105.ai	record National/NAT_Stillwater/0 105 3 3
+arcade	22	ai/National-NAT_Stillwater-0-c3-120.ai	record National/NAT_Stillwater/0 120 3 3
+arcade	27	ai/National-NAT_Stillwater-0-c3-80.ai	record National/NAT_Stillwater/0 80 3 3
+arcade	27	ai/National-NAT_Stillwater-0-c3-95.ai	record National/NAT_Stillwater/0 95 3 3
+arcade	47	ai/National-NAT_StillwaterB-0-c1-105.ai	record National/NAT_StillwaterB/0 105 3 1
+arcade	47	ai/National-NAT_StillwaterB-0-c1-120.ai	record National/NAT_StillwaterB/0 120 3 1
+arcade	47	ai/National-NAT_StillwaterB-0-c1-80.ai	record National/NAT_StillwaterB/0 80 3 1
+arcade	47	ai/National-NAT_StillwaterB-0-c1-95.ai	record National/NAT_StillwaterB/0 95 3 1
+arcade	37	ai/National-NAT_StillwaterB-0-c2-105.ai	record National/NAT_StillwaterB/0 105 3 2
+arcade	32	ai/National-NAT_StillwaterB-0-c2-120.ai	record National/NAT_StillwaterB/0 120 3 2
+arcade	37	ai/National-NAT_StillwaterB-0-c2-80.ai	record National/NAT_StillwaterB/0 80 3 2
+arcade	37	ai/National-NAT_StillwaterB-0-c2-95.ai	record National/NAT_StillwaterB/0 95 3 2
+arcade	32	ai/National-NAT_StillwaterB-0-c3-105.ai	record National/NAT_StillwaterB/0 105 3 3
+arcade	32	ai/National-NAT_StillwaterB-0-c3-120.ai	record National/NAT_StillwaterB/0 120 3 3
+arcade	37	ai/National-NAT_StillwaterB-0-c3-80.ai	record National/NAT_StillwaterB/0 80 3 3
+arcade	37	ai/National-NAT_StillwaterB-0-c3-95.ai	record National/NAT_StillwaterB/0 95 3 3
+arcade	17	ai/Powercross-PX_Laguna-0-c-1-105.ai	record Powercross/PX_Laguna/0 105 3 -1
+arcade	22	ai/Powercross-PX_Laguna-0-c-1-120.ai	record Powercross/PX_Laguna/0 120 3 -1
+arcade	22	ai/Powercross-PX_Laguna-0-c-1-80.ai	record Powercross/PX_Laguna/0 80 3 -1
+arcade	17	ai/Powercross-PX_Laguna-0-c-1-95.ai	record Powercross/PX_Laguna/0 95 3 -1
+arcade	22	ai/Powercross-PX_LagunaB-0-c-1-105.ai	record Powercross/PX_LagunaB/0 105 3 -1
+arcade	27	ai/Powercross-PX_LagunaB-0-c-1-120.ai	record Powercross/PX_LagunaB/0 120 3 -1
+arcade	27	ai/Powercross-PX_LagunaB-0-c-1-80.ai	record Powercross/PX_LagunaB/0 80 3 -1
+arcade	22	ai/Powercross-PX_LagunaB-0-c-1-95.ai	record Powercross/PX_LagunaB/0 95 3 -1
+arcade	22	ai/Powercross-PX_LagunaB_BW-0-c-1-105.ai	record Powercross/PX_LagunaB_BW/0 105 3 -1
+arcade	27	ai/Powercross-PX_LagunaB_BW-0-c-1-120.ai	record Powercross/PX_LagunaB_BW/0 120 3 -1
+arcade	27	ai/Powercross-PX_LagunaB_BW-0-c-1-80.ai	record Powercross/PX_LagunaB_BW/0 80 3 -1
+arcade	22	ai/Powercross-PX_LagunaB_BW-0-c-1-95.ai	record Powercross/PX_LagunaB_BW/0 95 3 -1
+arcade	17	ai/Powercross-PX_Laguna_BW-0-c-1-105.ai	record Powercross/PX_Laguna_BW/0 105 3 -1
+arcade	22	ai/Powercross-PX_Laguna_BW-0-c-1-120.ai	record Powercross/PX_Laguna_BW/0 120 3 -1
+arcade	22	ai/Powercross-PX_Laguna_BW-0-c-1-80.ai	record Powercross/PX_Laguna_BW/0 80 3 -1
+arcade	22	ai/Powercross-PX_Laguna_BW-0-c-1-95.ai	record Powercross/PX_Laguna_BW/0 95 3 -1
+arcade	32	ai/Supercross-SX_DLC01_FreightYard-0-c1-105.ai	record Supercross/SX_DLC01_FreightYard/0 105 3 1
+arcade	32	ai/Supercross-SX_DLC01_FreightYard-0-c1-120.ai	record Supercross/SX_DLC01_FreightYard/0 120 3 1
+arcade	32	ai/Supercross-SX_DLC01_FreightYard-0-c1-80.ai	record Supercross/SX_DLC01_FreightYard/0 80 3 1
+arcade	32	ai/Supercross-SX_DLC01_FreightYard-0-c1-95.ai	record Supercross/SX_DLC01_FreightYard/0 95 3 1
+arcade	22	ai/Supercross-SX_DLC01_FreightYard-0-c2-105.ai	record Supercross/SX_DLC01_FreightYard/0 105 3 2
+arcade	22	ai/Supercross-SX_DLC01_FreightYard-0-c2-120.ai	record Supercross/SX_DLC01_FreightYard/0 120 3 2
+arcade	22	ai/Supercross-SX_DLC01_FreightYard-0-c2-80.ai	record Supercross/SX_DLC01_FreightYard/0 80 3 2
+arcade	22	ai/Supercross-SX_DLC01_FreightYard-0-c2-95.ai	record Supercross/SX_DLC01_FreightYard/0 95 3 2
+arcade	22	ai/Supercross-SX_DLC01_FreightYard-0-c3-105.ai	record Supercross/SX_DLC01_FreightYard/0 105 3 3
+arcade	22	ai/Supercross-SX_DLC01_FreightYard-0-c3-120.ai	record Supercross/SX_DLC01_FreightYard/0 120 3 3
+arcade	22	ai/Supercross-SX_DLC01_FreightYard-0-c3-80.ai	record Supercross/SX_DLC01_FreightYard/0 80 3 3
+arcade	22	ai/Supercross-SX_DLC01_FreightYard-0-c3-95.ai	record Supercross/SX_DLC01_FreightYard/0 95 3 3
+arcade	27	ai/Supercross-SX_DLC02_FreightYardB-0-c1-105.ai	record Supercross/SX_DLC02_FreightYardB/0 105 3 1
+arcade	27	ai/Supercross-SX_DLC02_FreightYardB-0-c1-120.ai	record Supercross/SX_DLC02_FreightYardB/0 120 3 1
+arcade	27	ai/Supercross-SX_DLC02_FreightYardB-0-c1-80.ai	record Supercross/SX_DLC02_FreightYardB/0 80 3 1
+arcade	27	ai/Supercross-SX_DLC02_FreightYardB-0-c1-95.ai	record Supercross/SX_DLC02_FreightYardB/0 95 3 1
+arcade	22	ai/Supercross-SX_DLC02_FreightYardB-0-c2-105.ai	record Supercross/SX_DLC02_FreightYardB/0 105 3 2
+arcade	22	ai/Supercross-SX_DLC02_FreightYardB-0-c2-120.ai	record Supercross/SX_DLC02_FreightYardB/0 120 3 2
+arcade	22	ai/Supercross-SX_DLC02_FreightYardB-0-c2-80.ai	record Supercross/SX_DLC02_FreightYardB/0 80 3 2
+arcade	22	ai/Supercross-SX_DLC02_FreightYardB-0-c2-95.ai	record Supercross/SX_DLC02_FreightYardB/0 95 3 2
+arcade	22	ai/Supercross-SX_DLC02_FreightYardB-0-c3-105.ai	record Supercross/SX_DLC02_FreightYardB/0 105 3 3
+arcade	22	ai/Supercross-SX_DLC02_FreightYardB-0-c3-120.ai	record Supercross/SX_DLC02_FreightYardB/0 120 3 3
+arcade	22	ai/Supercross-SX_DLC02_FreightYardB-0-c3-80.ai	record Supercross/SX_DLC02_FreightYardB/0 80 3 3
+arcade	22	ai/Supercross-SX_DLC02_FreightYardB-0-c3-95.ai	record Supercross/SX_DLC02_FreightYardB/0 95 3 3
+arcade	32	ai/Supercross-SX_FortDodge-0-c1-105.ai	record Supercross/SX_FortDodge/0 105 3 1
+arcade	32	ai/Supercross-SX_FortDodge-0-c1-120.ai	record Supercross/SX_FortDodge/0 120 3 1
+arcade	32	ai/Supercross-SX_FortDodge-0-c1-80.ai	record Supercross/SX_FortDodge/0 80 3 1
+arcade	32	ai/Supercross-SX_FortDodge-0-c1-95.ai	record Supercross/SX_FortDodge/0 95 3 1
+arcade	22	ai/Supercross-SX_FortDodge-0-c2-105.ai	record Supercross/SX_FortDodge/0 105 3 2
+arcade	22	ai/Supercross-SX_FortDodge-0-c2-120.ai	record Supercross/SX_FortDodge/0 120 3 2
+arcade	27	ai/Supercross-SX_FortDodge-0-c2-80.ai	record Supercross/SX_FortDodge/0 80 3 2
+arcade	27	ai/Supercross-SX_FortDodge-0-c2-95.ai	record Supercross/SX_FortDodge/0 95 3 2
+arcade	22	ai/Supercross-SX_FortDodge-0-c3-105.ai	record Supercross/SX_FortDodge/0 105 3 3
+arcade	22	ai/Supercross-SX_FortDodge-0-c3-120.ai	record Supercross/SX_FortDodge/0 120 3 3
+arcade	22	ai/Supercross-SX_FortDodge-0-c3-80.ai	record Supercross/SX_FortDodge/0 80 3 3
+arcade	22	ai/Supercross-SX_FortDodge-0-c3-95.ai	record Supercross/SX_FortDodge/0 95 3 3
+arcade	37	ai/Supercross-SX_FortDodgeB-0-c1-105.ai	record Supercross/SX_FortDodgeB/0 105 3 1
+arcade	37	ai/Supercross-SX_FortDodgeB-0-c1-120.ai	record Supercross/SX_FortDodgeB/0 120 3 1
+arcade	37	ai/Supercross-SX_FortDodgeB-0-c1-80.ai	record Supercross/SX_FortDodgeB/0 80 3 1
+arcade	37	ai/Supercross-SX_FortDodgeB-0-c1-95.ai	record Supercross/SX_FortDodgeB/0 95 3 1
+arcade	27	ai/Supercross-SX_FortDodgeB-0-c2-105.ai	record Supercross/SX_FortDodgeB/0 105 3 2
+arcade	27	ai/Supercross-SX_FortDodgeB-0-c2-120.ai	record Supercross/SX_FortDodgeB/0 120 3 2
+arcade	32	ai/Supercross-SX_FortDodgeB-0-c2-80.ai	record Supercross/SX_FortDodgeB/0 80 3 2
+arcade	27	ai/Supercross-SX_FortDodgeB-0-c2-95.ai	record Supercross/SX_FortDodgeB/0 95 3 2
+arcade	27	ai/Supercross-SX_FortDodgeB-0-c3-105.ai	record Supercross/SX_FortDodgeB/0 105 3 3
+arcade	27	ai/Supercross-SX_FortDodgeB-0-c3-120.ai	record Supercross/SX_FortDodgeB/0 120 3 3
+arcade	32	ai/Supercross-SX_FortDodgeB-0-c3-80.ai	record Supercross/SX_FortDodgeB/0 80 3 3
+arcade	27	ai/Supercross-SX_FortDodgeB-0-c3-95.ai	record Supercross/SX_FortDodgeB/0 95 3 3
+arcade	42	ai/Supercross-SX_Kingston-0-c1-105.ai	record Supercross/SX_Kingston/0 105 3 1
+arcade	42	ai/Supercross-SX_Kingston-0-c1-120.ai	record Supercross/SX_Kingston/0 120 3 1
+arcade	37	ai/Supercross-SX_Kingston-0-c1-80.ai	record Supercross/SX_Kingston/0 80 3 1
+arcade	42	ai/Supercross-SX_Kingston-0-c1-95.ai	record Supercross/SX_Kingston/0 95 3 1
+arcade	27	ai/Supercross-SX_Kingston-0-c2-105.ai	record Supercross/SX_Kingston/0 105 3 2
+arcade	27	ai/Supercross-SX_Kingston-0-c2-120.ai	record Supercross/SX_Kingston/0 120 3 2
+arcade	32	ai/Supercross-SX_Kingston-0-c2-80.ai	record Supercross/SX_Kingston/0 80 3 2
+arcade	32	ai/Supercross-SX_Kingston-0-c2-95.ai	record Supercross/SX_Kingston/0 95 3 2
+arcade	27	ai/Supercross-SX_Kingston-0-c3-105.ai	record Supercross/SX_Kingston/0 105 3 3
+arcade	27	ai/Supercross-SX_Kingston-0-c3-120.ai	record Supercross/SX_Kingston/0 120 3 3
+arcade	32	ai/Supercross-SX_Kingston-0-c3-80.ai	record Supercross/SX_Kingston/0 80 3 3
+arcade	32	ai/Supercross-SX_Kingston-0-c3-95.ai	record Supercross/SX_Kingston/0 95 3 3
+arcade	42	ai/Supercross-SX_KingstonB-0-c1-105.ai	record Supercross/SX_KingstonB/0 105 3 1
+arcade	47	ai/Supercross-SX_KingstonB-0-c1-120.ai	record Supercross/SX_KingstonB/0 120 3 1
+arcade	42	ai/Supercross-SX_KingstonB-0-c1-80.ai	record Supercross/SX_KingstonB/0 80 3 1
+arcade	47	ai/Supercross-SX_KingstonB-0-c1-95.ai	record Supercross/SX_KingstonB/0 95 3 1
+arcade	32	ai/Supercross-SX_KingstonB-0-c2-105.ai	record Supercross/SX_KingstonB/0 105 3 2
+arcade	32	ai/Supercross-SX_KingstonB-0-c2-120.ai	record Supercross/SX_KingstonB/0 120 3 2
+arcade	37	ai/Supercross-SX_KingstonB-0-c2-80.ai	record Supercross/SX_KingstonB/0 80 3 2
+arcade	32	ai/Supercross-SX_KingstonB-0-c2-95.ai	record Supercross/SX_KingstonB/0 95 3 2
+arcade	32	ai/Supercross-SX_KingstonB-0-c3-105.ai	record Supercross/SX_KingstonB/0 105 3 3
+arcade	32	ai/Supercross-SX_KingstonB-0-c3-120.ai	record Supercross/SX_KingstonB/0 120 3 3
+arcade	37	ai/Supercross-SX_KingstonB-0-c3-80.ai	record Supercross/SX_KingstonB/0 80 3 3
+arcade	32	ai/Supercross-SX_KingstonB-0-c3-95.ai	record Supercross/SX_KingstonB/0 95 3 3
+arcade	22	ai/Supercross-SX_Manchester-0-c1-105.ai	record Supercross/SX_Manchester/0 105 3 1
+arcade	22	ai/Supercross-SX_Manchester-0-c1-120.ai	record Supercross/SX_Manchester/0 120 3 1
+arcade	27	ai/Supercross-SX_Manchester-0-c1-80.ai	record Supercross/SX_Manchester/0 80 3 1
+arcade	22	ai/Supercross-SX_Manchester-0-c1-95.ai	record Supercross/SX_Manchester/0 95 3 1
+arcade	17	ai/Supercross-SX_Manchester-0-c2-105.ai	record Supercross/SX_Manchester/0 105 3 2
+arcade	17	ai/Supercross-SX_Manchester-0-c2-120.ai	record Supercross/SX_Manchester/0 120 3 2
+arcade	17	ai/Supercross-SX_Manchester-0-c2-80.ai	record Supercross/SX_Manchester/0 80 3 2
+arcade	17	ai/Supercross-SX_Manchester-0-c2-95.ai	record Supercross/SX_Manchester/0 95 3 2
+arcade	17	ai/Supercross-SX_Manchester-0-c3-105.ai	record Supercross/SX_Manchester/0 105 3 3
+arcade	17	ai/Supercross-SX_Manchester-0-c3-120.ai	record Supercross/SX_Manchester/0 120 3 3
+arcade	17	ai/Supercross-SX_Manchester-0-c3-80.ai	record Supercross/SX_Manchester/0 80 3 3
+arcade	17	ai/Supercross-SX_Manchester-0-c3-95.ai	record Supercross/SX_Manchester/0 95 3 3
+arcade	27	ai/Supercross-SX_ManchesterB-0-c1-105.ai	record Supercross/SX_ManchesterB/0 105 3 1
+arcade	27	ai/Supercross-SX_ManchesterB-0-c1-120.ai	record Supercross/SX_ManchesterB/0 120 3 1
+arcade	27	ai/Supercross-SX_ManchesterB-0-c1-80.ai	record Supercross/SX_ManchesterB/0 80 3 1
+arcade	27	ai/Supercross-SX_ManchesterB-0-c1-95.ai	record Supercross/SX_ManchesterB/0 95 3 1
+arcade	22	ai/Supercross-SX_ManchesterB-0-c2-105.ai	record Supercross/SX_ManchesterB/0 105 3 2
+arcade	22	ai/Supercross-SX_ManchesterB-0-c2-120.ai	record Supercross/SX_ManchesterB/0 120 3 2
+arcade	22	ai/Supercross-SX_ManchesterB-0-c2-80.ai	record Supercross/SX_ManchesterB/0 80 3 2
+arcade	22	ai/Supercross-SX_ManchesterB-0-c2-95.ai	record Supercross/SX_ManchesterB/0 95 3 2
+arcade	22	ai/Supercross-SX_ManchesterB-0-c3-105.ai	record Supercross/SX_ManchesterB/0 105 3 3
+arcade	22	ai/Supercross-SX_ManchesterB-0-c3-120.ai	record Supercross/SX_ManchesterB/0 120 3 3
+arcade	22	ai/Supercross-SX_ManchesterB-0-c3-80.ai	record Supercross/SX_ManchesterB/0 80 3 3
+arcade	22	ai/Supercross-SX_ManchesterB-0-c3-95.ai	record Supercross/SX_ManchesterB/0 95 3 3
+arcade	27	ai/Supercross-SX_Springfield-0-c1-105.ai	record Supercross/SX_Springfield/0 105 3 1
+arcade	27	ai/Supercross-SX_Springfield-0-c1-120.ai	record Supercross/SX_Springfield/0 120 3 1
+arcade	27	ai/Supercross-SX_Springfield-0-c1-80.ai	record Supercross/SX_Springfield/0 80 3 1
+arcade	27	ai/Supercross-SX_Springfield-0-c1-95.ai	record Supercross/SX_Springfield/0 95 3 1
+arcade	17	ai/Supercross-SX_Springfield-0-c2-105.ai	record Supercross/SX_Springfield/0 105 3 2
+arcade	17	ai/Supercross-SX_Springfield-0-c2-120.ai	record Supercross/SX_Springfield/0 120 3 2
+arcade	22	ai/Supercross-SX_Springfield-0-c2-80.ai	record Supercross/SX_Springfield/0 80 3 2
+arcade	22	ai/Supercross-SX_Springfield-0-c2-95.ai	record Supercross/SX_Springfield/0 95 3 2
+arcade	17	ai/Supercross-SX_Springfield-0-c3-105.ai	record Supercross/SX_Springfield/0 105 3 3
+arcade	17	ai/Supercross-SX_Springfield-0-c3-120.ai	record Supercross/SX_Springfield/0 120 3 3
+arcade	22	ai/Supercross-SX_Springfield-0-c3-80.ai	record Supercross/SX_Springfield/0 80 3 3
+arcade	22	ai/Supercross-SX_Springfield-0-c3-95.ai	record Supercross/SX_Springfield/0 95 3 3
+arcade	27	ai/Supercross-SX_SpringfieldB-0-c1-105.ai	record Supercross/SX_SpringfieldB/0 105 3 1
+arcade	27	ai/Supercross-SX_SpringfieldB-0-c1-120.ai	record Supercross/SX_SpringfieldB/0 120 3 1
+arcade	27	ai/Supercross-SX_SpringfieldB-0-c1-80.ai	record Supercross/SX_SpringfieldB/0 80 3 1
+arcade	27	ai/Supercross-SX_SpringfieldB-0-c1-95.ai	record Supercross/SX_SpringfieldB/0 95 3 1
+arcade	17	ai/Supercross-SX_SpringfieldB-0-c2-105.ai	record Supercross/SX_SpringfieldB/0 105 3 2
+arcade	17	ai/Supercross-SX_SpringfieldB-0-c2-120.ai	record Supercross/SX_SpringfieldB/0 120 3 2
+arcade	22	ai/Supercross-SX_SpringfieldB-0-c2-80.ai	record Supercross/SX_SpringfieldB/0 80 3 2
+arcade	17	ai/Supercross-SX_SpringfieldB-0-c2-95.ai	record Supercross/SX_SpringfieldB/0 95 3 2
+arcade	22	ai/Supercross-SX_SpringfieldB-0-c3-105.ai	record Supercross/SX_SpringfieldB/0 105 3 3
+arcade	22	ai/Supercross-SX_SpringfieldB-0-c3-120.ai	record Supercross/SX_SpringfieldB/0 120 3 3
+arcade	22	ai/Supercross-SX_SpringfieldB-0-c3-80.ai	record Supercross/SX_SpringfieldB/0 80 3 3
+arcade	22	ai/Supercross-SX_SpringfieldB-0-c3-95.ai	record Supercross/SX_SpringfieldB/0 95 3 3
+arcade	52	ai/Terracross-TRX_Halifax-0-c1-105.ai	record Terracross/TRX_Halifax/0 105 3 1
+arcade	52	ai/Terracross-TRX_Halifax-0-c1-120.ai	record Terracross/TRX_Halifax/0 120 3 1
+arcade	52	ai/Terracross-TRX_Halifax-0-c1-80.ai	record Terracross/TRX_Halifax/0 80 3 1
+arcade	52	ai/Terracross-TRX_Halifax-0-c1-95.ai	record Terracross/TRX_Halifax/0 95 3 1
+arcade	42	ai/Terracross-TRX_Halifax-0-c2-105.ai	record Terracross/TRX_Halifax/0 105 3 2
+arcade	42	ai/Terracross-TRX_Halifax-0-c2-120.ai	record Terracross/TRX_Halifax/0 120 3 2
+arcade	42	ai/Terracross-TRX_Halifax-0-c2-80.ai	record Terracross/TRX_Halifax/0 80 3 2
+arcade	42	ai/Terracross-TRX_Halifax-0-c2-95.ai	record Terracross/TRX_Halifax/0 95 3 2
+arcade	42	ai/Terracross-TRX_Halifax-0-c3-105.ai	record Terracross/TRX_Halifax/0 105 3 3
+arcade	37	ai/Terracross-TRX_Halifax-0-c3-120.ai	record Terracross/TRX_Halifax/0 120 3 3
+arcade	42	ai/Terracross-TRX_Halifax-0-c3-80.ai	record Terracross/TRX_Halifax/0 80 3 3
+arcade	42	ai/Terracross-TRX_Halifax-0-c3-95.ai	record Terracross/TRX_Halifax/0 95 3 3
+arcade	52	ai/Terracross-TRX_HalifaxBW-0-c1-105.ai	record Terracross/TRX_HalifaxBW/0 105 3 1
+arcade	52	ai/Terracross-TRX_HalifaxBW-0-c1-120.ai	record Terracross/TRX_HalifaxBW/0 120 3 1
+arcade	52	ai/Terracross-TRX_HalifaxBW-0-c1-80.ai	record Terracross/TRX_HalifaxBW/0 80 3 1
+arcade	52	ai/Terracross-TRX_HalifaxBW-0-c1-95.ai	record Terracross/TRX_HalifaxBW/0 95 3 1
+arcade	42	ai/Terracross-TRX_HalifaxBW-0-c2-105.ai	record Terracross/TRX_HalifaxBW/0 105 3 2
+arcade	37	ai/Terracross-TRX_HalifaxBW-0-c2-120.ai	record Terracross/TRX_HalifaxBW/0 120 3 2
+arcade	42	ai/Terracross-TRX_HalifaxBW-0-c2-80.ai	record Terracross/TRX_HalifaxBW/0 80 3 2
+arcade	42	ai/Terracross-TRX_HalifaxBW-0-c2-95.ai	record Terracross/TRX_HalifaxBW/0 95 3 2
+arcade	42	ai/Terracross-TRX_HalifaxBW-0-c3-105.ai	record Terracross/TRX_HalifaxBW/0 105 3 3
+arcade	37	ai/Terracross-TRX_HalifaxBW-0-c3-120.ai	record Terracross/TRX_HalifaxBW/0 120 3 3
+arcade	42	ai/Terracross-TRX_HalifaxBW-0-c3-80.ai	record Terracross/TRX_HalifaxBW/0 80 3 3
+arcade	42	ai/Terracross-TRX_HalifaxBW-0-c3-95.ai	record Terracross/TRX_HalifaxBW/0 95 3 3
+arcade	57	ai/Terracross-TRX_Lynchburg-0-c1-105.ai	record Terracross/TRX_Lynchburg/0 105 3 1
+arcade	57	ai/Terracross-TRX_Lynchburg-0-c1-120.ai	record Terracross/TRX_Lynchburg/0 120 3 1
+arcade	57	ai/Terracross-TRX_Lynchburg-0-c1-80.ai	record Terracross/TRX_Lynchburg/0 80 3 1
+arcade	57	ai/Terracross-TRX_Lynchburg-0-c1-95.ai	record Terracross/TRX_Lynchburg/0 95 3 1
+arcade	37	ai/Terracross-TRX_Lynchburg-0-c2-105.ai	record Terracross/TRX_Lynchburg/0 105 3 2
+arcade	37	ai/Terracross-TRX_Lynchburg-0-c2-120.ai	record Terracross/TRX_Lynchburg/0 120 3 2
+arcade	37	ai/Terracross-TRX_Lynchburg-0-c2-80.ai	record Terracross/TRX_Lynchburg/0 80 3 2
+arcade	42	ai/Terracross-TRX_Lynchburg-0-c2-95.ai	record Terracross/TRX_Lynchburg/0 95 3 2
+arcade	37	ai/Terracross-TRX_Lynchburg-0-c3-105.ai	record Terracross/TRX_Lynchburg/0 105 3 3
+arcade	37	ai/Terracross-TRX_Lynchburg-0-c3-120.ai	record Terracross/TRX_Lynchburg/0 120 3 3
+arcade	37	ai/Terracross-TRX_Lynchburg-0-c3-80.ai	record Terracross/TRX_Lynchburg/0 80 3 3
+arcade	42	ai/Terracross-TRX_Lynchburg-0-c3-95.ai	record Terracross/TRX_Lynchburg/0 95 3 3
+arcade	52	ai/Terracross-TRX_LynchburgBW-0-c1-105.ai	record Terracross/TRX_LynchburgBW/0 105 3 1
+arcade	52	ai/Terracross-TRX_LynchburgBW-0-c1-120.ai	record Terracross/TRX_LynchburgBW/0 120 3 1
+arcade	57	ai/Terracross-TRX_LynchburgBW-0-c1-80.ai	record Terracross/TRX_LynchburgBW/0 80 3 1
+arcade	57	ai/Terracross-TRX_LynchburgBW-0-c1-95.ai	record Terracross/TRX_LynchburgBW/0 95 3 1
+arcade	37	ai/Terracross-TRX_LynchburgBW-0-c2-105.ai	record Terracross/TRX_LynchburgBW/0 105 3 2
+arcade	37	ai/Terracross-TRX_LynchburgBW-0-c2-120.ai	record Terracross/TRX_LynchburgBW/0 120 3 2
+arcade	42	ai/Terracross-TRX_LynchburgBW-0-c2-80.ai	record Terracross/TRX_LynchburgBW/0 80 3 2
+arcade	37	ai/Terracross-TRX_LynchburgBW-0-c2-95.ai	record Terracross/TRX_LynchburgBW/0 95 3 2
+arcade	37	ai/Terracross-TRX_LynchburgBW-0-c3-105.ai	record Terracross/TRX_LynchburgBW/0 105 3 3
+arcade	37	ai/Terracross-TRX_LynchburgBW-0-c3-120.ai	record Terracross/TRX_LynchburgBW/0 120 3 3
+arcade	37	ai/Terracross-TRX_LynchburgBW-0-c3-80.ai	record Terracross/TRX_LynchburgBW/0 80 3 3
+arcade	37	ai/Terracross-TRX_LynchburgBW-0-c3-95.ai	record Terracross/TRX_LynchburgBW/0 95 3 3
+arcade	52	ai/Terracross-TRX_Verde-0-c1-105.ai	record Terracross/TRX_Verde/0 105 3 1
+arcade	52	ai/Terracross-TRX_Verde-0-c1-120.ai	record Terracross/TRX_Verde/0 120 3 1
+arcade	52	ai/Terracross-TRX_Verde-0-c1-80.ai	record Terracross/TRX_Verde/0 80 3 1
+arcade	52	ai/Terracross-TRX_Verde-0-c1-95.ai	record Terracross/TRX_Verde/0 95 3 1
+arcade	42	ai/Terracross-TRX_Verde-0-c2-105.ai	record Terracross/TRX_Verde/0 105 3 2
+arcade	42	ai/Terracross-TRX_Verde-0-c2-120.ai	record Terracross/TRX_Verde/0 120 3 2
+arcade	42	ai/Terracross-TRX_Verde-0-c2-80.ai	record Terracross/TRX_Verde/0 80 3 2
+arcade	42	ai/Terracross-TRX_Verde-0-c2-95.ai	record Terracross/TRX_Verde/0 95 3 2
+arcade	42	ai/Terracross-TRX_Verde-0-c3-105.ai	record Terracross/TRX_Verde/0 105 3 3
+arcade	37	ai/Terracross-TRX_Verde-0-c3-120.ai	record Terracross/TRX_Verde/0 120 3 3
+arcade	42	ai/Terracross-TRX_Verde-0-c3-80.ai	record Terracross/TRX_Verde/0 80 3 3
+arcade	42	ai/Terracross-TRX_Verde-0-c3-95.ai	record Terracross/TRX_Verde/0 95 3 3
+arcade	52	ai/Terracross-TRX_VerdeBW-0-c1-105.ai	record Terracross/TRX_VerdeBW/0 105 3 1
+arcade	47	ai/Terracross-TRX_VerdeBW-0-c1-120.ai	record Terracross/TRX_VerdeBW/0 120 3 1
+arcade	52	ai/Terracross-TRX_VerdeBW-0-c1-80.ai	record Terracross/TRX_VerdeBW/0 80 3 1
+arcade	52	ai/Terracross-TRX_VerdeBW-0-c1-95.ai	record Terracross/TRX_VerdeBW/0 95 3 1
+arcade	42	ai/Terracross-TRX_VerdeBW-0-c2-105.ai	record Terracross/TRX_VerdeBW/0 105 3 2
+arcade	37	ai/Terracross-TRX_VerdeBW-0-c2-120.ai	record Terracross/TRX_VerdeBW/0 120 3 2
+arcade	42	ai/Terracross-TRX_VerdeBW-0-c2-80.ai	record Terracross/TRX_VerdeBW/0 80 3 2
+arcade	42	ai/Terracross-TRX_VerdeBW-0-c2-95.ai	record Terracross/TRX_VerdeBW/0 95 3 2
+arcade	42	ai/Terracross-TRX_VerdeBW-0-c3-105.ai	record Terracross/TRX_VerdeBW/0 105 3 3
+arcade	37	ai/Terracross-TRX_VerdeBW-0-c3-120.ai	record Terracross/TRX_VerdeBW/0 120 3 3
+arcade	42	ai/Terracross-TRX_VerdeBW-0-c3-80.ai	record Terracross/TRX_VerdeBW/0 80 3 3
+arcade	42	ai/Terracross-TRX_VerdeBW-0-c3-95.ai	record Terracross/TRX_VerdeBW/0 95 3 3
+arcade	12	ai/WaypointRace-FR_Alpine-0-c1-105.ai	record WaypointRace/FR_Alpine/0 105 3 1
+arcade	12	ai/WaypointRace-FR_Alpine-0-c1-120.ai	record WaypointRace/FR_Alpine/0 120 3 1
+arcade	17	ai/WaypointRace-FR_Alpine-0-c1-80.ai	record WaypointRace/FR_Alpine/0 80 3 1
+arcade	12	ai/WaypointRace-FR_Alpine-0-c1-95.ai	record WaypointRace/FR_Alpine/0 95 3 1
+arcade	12	ai/WaypointRace-FR_Alpine-0-c2-105.ai	record WaypointRace/FR_Alpine/0 105 3 2
+arcade	12	ai/WaypointRace-FR_Alpine-0-c2-120.ai	record WaypointRace/FR_Alpine/0 120 3 2
+arcade	12	ai/WaypointRace-FR_Alpine-0-c2-80.ai	record WaypointRace/FR_Alpine/0 80 3 2
+arcade	12	ai/WaypointRace-FR_Alpine-0-c2-95.ai	record WaypointRace/FR_Alpine/0 95 3 2
+arcade	12	ai/WaypointRace-FR_Alpine-0-c3-105.ai	record WaypointRace/FR_Alpine/0 105 3 3
+arcade	12	ai/WaypointRace-FR_Alpine-0-c3-120.ai	record WaypointRace/FR_Alpine/0 120 3 3
+arcade	12	ai/WaypointRace-FR_Alpine-0-c3-80.ai	record WaypointRace/FR_Alpine/0 80 3 3
+arcade	12	ai/WaypointRace-FR_Alpine-0-c3-95.ai	record WaypointRace/FR_Alpine/0 95 3 3
+arcade	17	ai/WaypointRace-FR_Alpine-1-c1-105.ai	record WaypointRace/FR_Alpine/1 105 3 1
+arcade	12	ai/WaypointRace-FR_Alpine-1-c1-120.ai	record WaypointRace/FR_Alpine/1 120 3 1
+arcade	12	ai/WaypointRace-FR_Alpine-1-c1-80.ai	record WaypointRace/FR_Alpine/1 80 3 1
+arcade	17	ai/WaypointRace-FR_Alpine-1-c1-95.ai	record WaypointRace/FR_Alpine/1 95 3 1
+arcade	12	ai/WaypointRace-FR_Alpine-1-c2-105.ai	record WaypointRace/FR_Alpine/1 105 3 2
+arcade	12	ai/WaypointRace-FR_Alpine-1-c2-120.ai	record WaypointRace/FR_Alpine/1 120 3 2
+arcade	12	ai/WaypointRace-FR_Alpine-1-c2-80.ai	record WaypointRace/FR_Alpine/1 80 3 2
+arcade	12	ai/WaypointRace-FR_Alpine-1-c2-95.ai	record WaypointRace/FR_Alpine/1 95 3 2
+arcade	12	ai/WaypointRace-FR_Alpine-1-c3-105.ai	record WaypointRace/FR_Alpine/1 105 3 3
+arcade	12	ai/WaypointRace-FR_Alpine-1-c3-120.ai	record WaypointRace/FR_Alpine/1 120 3 3
+arcade	12	ai/WaypointRace-FR_Alpine-1-c3-80.ai	record WaypointRace/FR_Alpine/1 80 3 3
+arcade	12	ai/WaypointRace-FR_Alpine-1-c3-95.ai	record WaypointRace/FR_Alpine/1 95 3 3
+arcade	22	ai/WaypointRace-FR_Cheyenne-0-c1-105.ai	record WaypointRace/FR_Cheyenne/0 105 3 1
+arcade	17	ai/WaypointRace-FR_Cheyenne-0-c1-120.ai	record WaypointRace/FR_Cheyenne/0 120 3 1
+arcade	17	ai/WaypointRace-FR_Cheyenne-0-c1-80.ai	record WaypointRace/FR_Cheyenne/0 80 3 1
+arcade	17	ai/WaypointRace-FR_Cheyenne-0-c1-95.ai	record WaypointRace/FR_Cheyenne/0 95 3 1
+arcade	12	ai/WaypointRace-FR_Cheyenne-0-c2-105.ai	record WaypointRace/FR_Cheyenne/0 105 3 2
+arcade	12	ai/WaypointRace-FR_Cheyenne-0-c2-120.ai	record WaypointRace/FR_Cheyenne/0 120 3 2
+arcade	12	ai/WaypointRace-FR_Cheyenne-0-c2-80.ai	record WaypointRace/FR_Cheyenne/0 80 3 2
+arcade	12	ai/WaypointRace-FR_Cheyenne-0-c2-95.ai	record WaypointRace/FR_Cheyenne/0 95 3 2
+arcade	12	ai/WaypointRace-FR_Cheyenne-0-c3-105.ai	record WaypointRace/FR_Cheyenne/0 105 3 3
+arcade	12	ai/WaypointRace-FR_Cheyenne-0-c3-120.ai	record WaypointRace/FR_Cheyenne/0 120 3 3
+arcade	12	ai/WaypointRace-FR_Cheyenne-0-c3-80.ai	record WaypointRace/FR_Cheyenne/0 80 3 3
+arcade	12	ai/WaypointRace-FR_Cheyenne-0-c3-95.ai	record WaypointRace/FR_Cheyenne/0 95 3 3
+arcade	17	ai/WaypointRace-FR_Cheyenne-1-c1-105.ai	record WaypointRace/FR_Cheyenne/1 105 3 1
+arcade	17	ai/WaypointRace-FR_Cheyenne-1-c1-120.ai	record WaypointRace/FR_Cheyenne/1 120 3 1
+arcade	17	ai/WaypointRace-FR_Cheyenne-1-c1-80.ai	record WaypointRace/FR_Cheyenne/1 80 3 1
+arcade	17	ai/WaypointRace-FR_Cheyenne-1-c1-95.ai	record WaypointRace/FR_Cheyenne/1 95 3 1
+arcade	12	ai/WaypointRace-FR_Cheyenne-1-c2-105.ai	record WaypointRace/FR_Cheyenne/1 105 3 2
+arcade	12	ai/WaypointRace-FR_Cheyenne-1-c2-120.ai	record WaypointRace/FR_Cheyenne/1 120 3 2
+arcade	12	ai/WaypointRace-FR_Cheyenne-1-c2-80.ai	record WaypointRace/FR_Cheyenne/1 80 3 2
+arcade	12	ai/WaypointRace-FR_Cheyenne-1-c2-95.ai	record WaypointRace/FR_Cheyenne/1 95 3 2
+arcade	12	ai/WaypointRace-FR_Cheyenne-1-c3-105.ai	record WaypointRace/FR_Cheyenne/1 105 3 3
+arcade	12	ai/WaypointRace-FR_Cheyenne-1-c3-120.ai	record WaypointRace/FR_Cheyenne/1 120 3 3
+arcade	12	ai/WaypointRace-FR_Cheyenne-1-c3-80.ai	record WaypointRace/FR_Cheyenne/1 80 3 3
+arcade	12	ai/WaypointRace-FR_Cheyenne-1-c3-95.ai	record WaypointRace/FR_Cheyenne/1 95 3 3
+arcade	17	ai/WaypointRace-FR_Gibson-0-c1-105.ai	record WaypointRace/FR_Gibson/0 105 3 1
+arcade	17	ai/WaypointRace-FR_Gibson-0-c1-120.ai	record WaypointRace/FR_Gibson/0 120 3 1
+arcade	22	ai/WaypointRace-FR_Gibson-0-c1-80.ai	record WaypointRace/FR_Gibson/0 80 3 1
+arcade	17	ai/WaypointRace-FR_Gibson-0-c1-95.ai	record WaypointRace/FR_Gibson/0 95 3 1
+arcade	12	ai/WaypointRace-FR_Gibson-0-c2-105.ai	record WaypointRace/FR_Gibson/0 105 3 2
+arcade	12	ai/WaypointRace-FR_Gibson-0-c2-120.ai	record WaypointRace/FR_Gibson/0 120 3 2
+arcade	17	ai/WaypointRace-FR_Gibson-0-c2-80.ai	record WaypointRace/FR_Gibson/0 80 3 2
+arcade	17	ai/WaypointRace-FR_Gibson-0-c2-95.ai	record WaypointRace/FR_Gibson/0 95 3 2
+arcade	12	ai/WaypointRace-FR_Gibson-0-c3-105.ai	record WaypointRace/FR_Gibson/0 105 3 3
+arcade	12	ai/WaypointRace-FR_Gibson-0-c3-120.ai	record WaypointRace/FR_Gibson/0 120 3 3
+arcade	12	ai/WaypointRace-FR_Gibson-0-c3-80.ai	record WaypointRace/FR_Gibson/0 80 3 3
+arcade	12	ai/WaypointRace-FR_Gibson-0-c3-95.ai	record WaypointRace/FR_Gibson/0 95 3 3
+arcade	22	ai/WaypointRace-FR_Gibson-1-c1-105.ai	record WaypointRace/FR_Gibson/1 105 3 1
+arcade	17	ai/WaypointRace-FR_Gibson-1-c1-120.ai	record WaypointRace/FR_Gibson/1 120 3 1
+arcade	22	ai/WaypointRace-FR_Gibson-1-c1-80.ai	record WaypointRace/FR_Gibson/1 80 3 1
+arcade	22	ai/WaypointRace-FR_Gibson-1-c1-95.ai	record WaypointRace/FR_Gibson/1 95 3 1
+arcade	17	ai/WaypointRace-FR_Gibson-1-c2-105.ai	record WaypointRace/FR_Gibson/1 105 3 2
+arcade	12	ai/WaypointRace-FR_Gibson-1-c2-120.ai	record WaypointRace/FR_Gibson/1 120 3 2
+arcade	17	ai/WaypointRace-FR_Gibson-1-c2-80.ai	record WaypointRace/FR_Gibson/1 80 3 2
+arcade	17	ai/WaypointRace-FR_Gibson-1-c2-95.ai	record WaypointRace/FR_Gibson/1 95 3 2
+arcade	17	ai/WaypointRace-FR_Gibson-1-c3-105.ai	record WaypointRace/FR_Gibson/1 105 3 3
+arcade	12	ai/WaypointRace-FR_Gibson-1-c3-120.ai	record WaypointRace/FR_Gibson/1 120 3 3
+arcade	17	ai/WaypointRace-FR_Gibson-1-c3-80.ai	record WaypointRace/FR_Gibson/1 80 3 3
+arcade	17	ai/WaypointRace-FR_Gibson-1-c3-95.ai	record WaypointRace/FR_Gibson/1 95 3 3

@@ -1,4 +1,4 @@
-#include "../../shield-port/android/ground.c"
+#include "ground.c"
 #include "bake.h"
 #include <pthread.h>
 #define T 512

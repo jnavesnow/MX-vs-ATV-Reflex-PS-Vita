@@ -1,5 +1,5 @@
 #define events_parse events_parse_listed
-#include "../../shield-port/android/events.c"
+#include "events.c"
 #undef events_parse
 int events_parse(const char* s, ev_choice* out) { /* Section Race is no arcade event: its own type and places */
     char level[64]; int track = 0; if (sscanf(s, "SectionRace/%63[^/]/%d", level, &track) < 1) return events_parse_listed(s, out);

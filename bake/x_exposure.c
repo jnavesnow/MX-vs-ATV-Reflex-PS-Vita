@@ -1,2 +1,2 @@
-#include "../../shield-port/android/exposure.c"
+#include "exposure.c"
 float export_exposure(void) { return g_gain; }

@@ -1,6 +1,6 @@
 #!/bin/sh
 # needs ../mac.sh's objects; links the SHIELD viewer's loaders with the stand-in OpenGL
-cd "$(dirname "$0")"; B=../build/mac; A=../../shield-port/android; O=../build/bake; mkdir -p $O; rm -f $O/*.o
+cd "$(dirname "$0")"; B=../build/mac; A=../../shield-port/android; [ -d $A ] || A=../shield-port/android; O=../build/bake; mkdir -p $O; rm -f $O/*.o
 D=$(cd ../build; pwd)
 sed 's|^    dress(pc, binding, src, nsrc);|    bake_note(g_nbike, binding); dress(pc, binding, src, nsrc);|' $A/models.c > $O/models_noted.c; grep -q bake_note $O/models_noted.c || exit 1
 python3 -I challenges.py $A/scenery.c $O/scenery_all.c || exit 1

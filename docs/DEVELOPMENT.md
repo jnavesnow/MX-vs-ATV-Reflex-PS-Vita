@@ -50,6 +50,11 @@ While an event loads you ride the original's floodlit lot (`app/lot.inc`, `pract
 - `tools/lotsweep.sh`: every track loaded behind the lot in the emulator -> `build/lotsweep.txt`
 - One resource takes up to 30 MB for a moment while a track loads (`tools/bigread.c`). It comes from the empty far end of the event's own heap (`compat/rx_vita_big.h`): beside the lot malloc has too little.
 
+## The data builder
+`data-builder/` makes everything in `ux0:data/reflex` from a Steam folder, for people with their own copy; no game file is inside. `jobs.sh` writes `jobs.txt` (every step and its settings, from the names in `build/packs`), `files.txt` lists the game's files the core opens, `patch.py` points the bakers at `$RX_GAME`, and `app.py` runs them, several at a time, with a page in the browser. It can be stopped and goes on later (`builder-log/done.txt`).
+- `sh data-builder/build.sh` after `mac.sh`, then `pack-mac.sh`; `build-win.sh` after `replay-app/build-win.sh`, then `pack-win.sh`. `try.py` uses a packed app through its page.
+- On the Mac its files are the same as `build/packs`, byte for byte, except stadium tracks baked before the bakers knew their sky (Springfield, Manchester, Fort Dodge, Kingston B, Dover, Springfield B, Fun Factory). Windows rounds a little differently.
+
 ## Replays
 
 `app/replay.inc` keeps what goes into the core each step (length, pad, bumps, who is out, camera) and puts the same in again; the core then does the same, bit for bit (`tools/replay.c` checks it, `rx_vita_seed` in `challenge.py` fixes the random numbers). Sound calls change nothing, the driving camera does, so it is kept. Every 64 steps the bike's place is compared; a replay that differs is marked and not offered again. The file is described in `app/replay.h`. `app/replay_tape.inc` has the controls and the way back: the race only runs forwards, so poses, camera and display are kept every 0.1 s (6 MB at most, thinned out when full) and going back shows those; forward past them the core runs flat out. The core's camera cannot be changed in a replay (switching it often moved the bike in `tools/replay.c`, mode 16), so the other views are placed by the drawing side from measured averages (`CAMS=1 VEH="4 <id>" CLASS=<type>` with `tools/replay.c`). Count `REPLAY_BUILD` up when the core or its patches change.

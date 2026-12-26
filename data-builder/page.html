@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reflex Data Builder</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f3f1;--card:#fff;--ink:#1c1b1a;--dim:#6a6662;--line:#dedad5;--red:#b3201c;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#171615;--card:#22201f;--ink:#f0eeeb;--dim:#a39e98;--line:#3a3735;--red:#d8433d;--on:#fff}}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}main{max-width:760px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:0 0 4px}p{margin:0}.dim{color:var(--dim)}.err{color:var(--red)}section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px}
+.head,.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.head{justify-content:space-between;align-items:end}.row{margin-top:10px}
+input[type=text]{flex:1 1 300px;min-width:0;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;min-height:36px}
+select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:7px;padding:6px 12px;min-height:36px;max-width:100%}button{cursor:pointer}button:hover:enabled{border-color:var(--dim)}button.main{background:var(--red);border-color:var(--red);color:var(--on)}button:disabled,select:disabled,input:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}progress{width:100%;height:10px;accent-color:var(--red);margin-top:10px}ul{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2px 24px}li{display:flex;justify-content:space-between}li span:last-child{font-variant-numeric:tabular-nums}ol{margin:6px 0 0;padding-left:20px}code{overflow-wrap:anywhere}
+</style></head><body><main>
+<div class="head"><div><h1>Reflex Data Builder</h1><p class="dim">Makes the PS Vita port's data files from your own copy of MX vs. ATV Reflex for PC.</p></div><button id="quit">Quit</button></div>
+<p class="err" id="note" role="alert" style="margin-top:10px"></p>
+<section><h2><label for="game">1. The game's folder</label></h2><p class="dim">In Steam: right-click the game, Manage, Browse local files. It is only read, never changed.</p><form class="row" id="fgame"><input type="text" id="game" spellcheck="false" autocomplete="off"><button type="button" data-pick="/game">Choose folder</button></form><p id="gsay" style="margin-top:6px"></p></section>
+<section><h2><label for="out">2. Where the data files go</label></h2><form class="row" id="fout"><input type="text" id="out" spellcheck="false" autocomplete="off"><button type="button" data-pick="/out">Choose folder</button></form>
+<div class="row"><label for="riders">Computer riders</label><select id="riders"><option value="all">Arcade and Career (takes longest, 9 GB)</option><option value="career">Career only (7 GB)</option><option value="none">None for now (5 GB)</option></select></div><p class="dim" style="margin-top:6px">Their races are ridden on this computer, which can take hours. You can stop at any time, and add them later.</p></section>
+<section><h2><label for="id">3. Photon App ID, for online play</label></h2><p class="dim">Optional. Make a free app of type PUN at photonengine.com and paste its App ID. Everyone who plays together needs the same one. It is saved only in <code>reflex/appid.txt</code> on this computer.</p><form class="row" id="fid"><input type="text" id="id" spellcheck="false" autocomplete="off" placeholder="01234567-89ab-cdef-0123-456789abcdef"><button>Save</button></form><p id="isay" style="margin-top:6px"></p></section>
+<section><h2 id="what">4. Make the files</h2><progress id="bar" max="1" value="0" aria-labelledby="what"></progress><p class="dim" id="say" aria-live="polite" style="margin-top:6px"></p><ul id="kinds"></ul><div class="row"><button class="main" id="go">Start</button><button id="stop">Stop</button><button id="show">Show the files</button></div></section>
+<section id="next"><h2>5. Onto the Vita</h2><ol><li style="display:list-item">Install <code>reflex-vita.vpk</code> with VitaShell.</li><li style="display:list-item">Copy the whole folder <code>reflex</code> to <code>ux0:data/</code>, so that <code>ux0:data/reflex/ui.pack</code> is there. By USB is the quickest.</li></ol></section>
+</main><script>
+const KEY="%KEY%",$=i=>document.getElementById(i);let S=null,busy=false;
+const call=async(p,b)=>{const r=await fetch(p,b===undefined?{headers:{"X-Key":KEY}}:{method:"POST",headers:{"X-Key":KEY},body:JSON.stringify(b)});const j=await r.json();if(!r.ok)throw Error(j.error||"The app did not take that");return j};
+const act=async(p,b)=>{try{await call(p,b||{});$("note").textContent=""}catch(e){$("note").textContent=e.message;await look(true);return false}await look(true);return true};
+const put=(i,v,f)=>{const e=$(i);if(f||document.activeElement!==e)e.value=v};
+for(const i of["game","out"]){$(i).onchange=()=>{if($(i).value.trim())act("/"+i,{path:$(i).value})};$("f"+i).onsubmit=e=>{e.preventDefault();$(i).blur()}}
+document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>act(b.dataset.pick));
+$("riders").onchange=()=>act("/riders",{riders:$("riders").value});
+$("fid").onsubmit=async e=>{e.preventDefault();if(await act("/id",{id:$("id").value}))$("id").value=""};
+$("go").onclick=()=>act("/start");$("stop").onclick=()=>act("/stop");$("show").onclick=()=>act("/show");
+let ended=false;$("quit").onclick=async()=>{if(S&&S.running&&!confirm("Stop the work and quit? It goes on from there next time."))return;await call("/quit",{}).catch(()=>{});ended=true;$("note").textContent="The app has ended. You can close this page."};
+const time=s=>s<90?"about a minute":s<5400?`about ${Math.round(s/60)} minutes`:`about ${(s/3600).toFixed(1)} hours`;
+function draw(f){put("game",S.game,f);put("out",S.out,f);put("riders",S.riders,f);for(const i of["game","out","riders"])$(i).disabled=S.running;document.querySelectorAll("[data-pick]").forEach(b=>b.disabled=S.running);
+ $("gsay").textContent=!S.game?"Not found by itself: choose it.":S.short?`${S.short} files are missing, for example ${S.example}. In Steam: Properties, Installed Files, Verify integrity.`:"Found, and complete.";$("gsay").className=S.game&&!S.short?"dim":"err";
+ $("isay").textContent=S.id?"An App ID is saved. A new one replaces it.":"None saved yet.";$("isay").className="dim";
+ $("bar").value=S.share;$("say").textContent=S.need||(S.running?S.stopping?"Stopping":`${Math.floor(S.share*100)}%${S.left?", "+time(S.left)+" left":""}. ${S.live.slice(0,3).join(", ")}`:S.ready?"Everything is ready.":S.said||(S.share?`${Math.floor(S.share*100)}% is there. Start goes on from there.`:"Nothing made yet."));
+ $("kinds").replaceChildren(...S.kinds.map(k=>{const l=document.createElement("li");for(const t of[k[0],`${k[1]} of ${k[2]}`]){const s=document.createElement("span");s.textContent=t;l.append(s)}return l}));
+ $("go").disabled=S.running||S.ready||!S.game||!!S.short||!!S.need;$("go").textContent=S.share&&!S.ready?"Go on":"Start";$("stop").disabled=!S.running||S.stopping;$("next").hidden=!S.ready}
+async function look(f){if(ended)return;try{S=await call("/state");draw(f)}catch{if(!ended)$("note").textContent="The app has ended. Start it again and reload this page."}}
+look(true);setInterval(look,1000);
+</script></body></html>

@@ -12,17 +12,21 @@ A fan-made port of MX vs. ATV Reflex (2009) to the PlayStation Vita: the game's 
 
 | File | What it is |
 |---|---|
-| [reflex-vita.vpk](downloads/reflex-vita.vpk) | the game's program for the Vita (version 01.16) |
-| [replay-exporter.dmg](downloads/replay-exporter.dmg) | turns replays into films, for Macs with an Apple chip and macOS 26 or newer |
-| [replay-exporter.exe](downloads/replay-exporter.exe) | the same for 64-bit Windows 10 or 11 (so far only tested in Wine) |
+| [reflex-vita.vpk](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/reflex-vita.vpk) | the game's program for the Vita (version 01.16) |
+| [reflex-data-builder.exe](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/reflex-data-builder.exe) | makes the data files from your own Steam copy, for 64-bit Windows 10 or 11 (so far only tested in Wine) |
+| [reflex-data-builder.dmg](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/reflex-data-builder.dmg) | the same for Macs with an Apple chip and macOS 26 or newer |
+| [replay-exporter.dmg](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/replay-exporter.dmg) | turns replays into films, for Macs with an Apple chip and macOS 26 or newer |
+| [replay-exporter.exe](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/replay-exporter.exe) | the same for 64-bit Windows 10 or 11 (so far only tested in Wine) |
 
-`downloads/SHA256SUMS.txt` has the checksums. The two replay programs are not signed by a registered developer, so macOS and Windows warn about them.
+All of them are under [Releases](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases), with their checksums in `SHA256SUMS.txt`. The programs for Windows and Mac are not signed by a registered developer, so macOS and Windows warn about them.
 
 ## Installing
 
 1. Install `reflex-vita.vpk` with VitaShell on a Vita that runs homebrew.
-2. Put the data files made from your own copy of the game into `ux0:data/reflex`. The program does not start a race without them. They are baked on a Mac with the scripts here ([docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)); that step still needs loaders that are not part of this repository. A simple program for it is planned.
-3. For online play, make a free app of type PUN at [Photon](https://www.photonengine.com) and put its App ID, and nothing else, in `ux0:data/reflex/appid.txt`. Everyone who plays together needs the same App ID.
+2. Start the data builder on your computer and choose the folder of your own copy of MX vs. ATV Reflex (in Steam: Manage, Browse local files). It only reads the game.
+3. For online play, make a free app of type PUN at [Photon](https://www.photonengine.com) and paste its App ID into the data builder. Everyone who plays together needs the same App ID. It can also be put into `ux0:data/reflex/appid.txt` by hand.
+4. Press Start. Tracks, menus and sounds take minutes. The computer riders' races are ridden on your computer, which can take hours; you can stop and go on later, or leave them out for now. All of it needs about 9 GB.
+5. Copy the finished folder `reflex` to `ux0:data/` on the Vita.
 
 ## Replays to films
 
@@ -31,12 +35,13 @@ Start the replay exporter and choose the folder with the data files. On the Vita
 ## Known limits
 
 - Online play has been tested between emulators, not yet between two real Vitas.
+- The data builder for Windows was tested in Wine, not on a Windows PC.
 - Sending replays has been tested from Vita3K, not yet from a real Vita.
 
 ## Building
 
-`build.sh` makes the Vita program with [VitaSDK](https://vitasdk.org). It needs OpenReflex beside this folder as `../OpenReflex-main`. The replay exporter is built by `replay-app/build.sh` and `pack-mac.sh`, or `build-win.sh` and `pack-win.sh`. Details: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+`build.sh` makes the Vita program with [VitaSDK](https://vitasdk.org). It needs OpenReflex beside this folder as `../OpenReflex-main`. The replay exporter is built by `replay-app/build.sh` and `pack-mac.sh`, or `build-win.sh` and `pack-win.sh`; the data builder likewise in `data-builder/`. Details: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## License
 
-GNU General Public License version 3 ([LICENSE](LICENSE)), as OpenReflex, whose core is part of the programs. zlib (`replay-app/zlib`) has its own license, in `zlib.h`. The replay exporter contains [FFmpeg](https://ffmpeg.org) 9.1 with x264, under the GPL; its source is at ffmpeg.org and videolan.org.
+GNU General Public License version 3 ([LICENSE](LICENSE)), as OpenReflex, whose core is part of the programs. zlib (`replay-app/zlib`) has its own license, in `zlib.h`. The replay exporter and the data builder contain [FFmpeg](https://ffmpeg.org) 9.1 with x264, under the GPL; its source is at ffmpeg.org and videolan.org.
