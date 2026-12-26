@@ -1,0 +1,5 @@
+#!/bin/sh
+# tools/career.sh [at a time, 4]: the career's races (tools/career.txt: event laps class take, see app/pack.h) with their whole field of 12 at the game's normal skill, 95 -> build/packs/ai/C-*.ai; a line each in build/career.txt. What exists already is kept
+cd "$(dirname "$0")/.." && tools/record.sh && cp build/tools/record build/tools/record.career || exit 1
+while read e l c k; do f=build/packs/ai/C-$(echo $e | tr / -)-c$c-$l$k.ai; h=$(($(echo $e | cksum | cut -d' ' -f1) % 9000)); case $k in b) h=$((h + 10000));; c) h=$((h + 20000));; esac; [ -f $f ] || echo "$e $f $c $l $h $k"; done < tools/career.txt | xargs -P ${1:-4} -L 1 sh -c 'export RX_SEED=$4; [ $5 = m ] && export RX_SEED_RACE=77; for more in 1 2 3 4; do nice -n 15 build/tools/record.career $0 95 11 $1.new $2 $3 2>/dev/null | grep -a "skill\|FAIL" >> build/career.txt; [ -f $1.new ] && mv $1.new $1 && break; RX_SEED=$((RX_SEED + 1)); done'
+ls build/packs/ai | grep -c '^C-'; grep -a "FAIL\| 0 finished" build/career.txt

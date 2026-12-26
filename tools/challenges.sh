@@ -1,0 +1,5 @@
+#!/bin/sh
+# tools/challenges.sh [at a time, 6]: the challenges' rivals (tools/challenges.txt, made by tools/challenges.py) at skill 95 -> build/packs/ai/C-*.ai; a line each in build/challenges.log. What exists already is kept
+cd "$(dirname "$0")/.." && cp build/tools/record build/tools/record.chal || exit 1
+while read e l c k n mode who; do f=build/packs/ai/C-$(echo $e | tr / -)-c$c-$l$k.ai; h=$(($(echo $e$c$k | cksum | cut -d' ' -f1) % 9000)); [ -f $f ] || echo "$e $f $c $l $h $n $mode $who"; done < tools/challenges.txt | xargs -P ${1:-6} -L 1 sh -c 'export RX_SEED=$4 RX_MODE=$6 RX_RIVAL=$7; for more in 1 2 3 4; do nice -n 15 build/tools/record.chal $0 95 $5 $1.new $2 $3 2>/dev/null | grep -a "skill\|FAIL" >> build/challenges.log; [ -f $1.new ] && mv $1.new $1 && break; RX_SEED=$((RX_SEED + 1)); done'
+echo "$(ls build/packs/ai/C-*[xyzrofse].ai build/packs/ai/C-*e[346].ai 2>/dev/null | wc -l) recordings"; grep -a "FAIL\| 0 finished\| 0 riders\|[1-9][0-9]* looks missing" build/challenges.log

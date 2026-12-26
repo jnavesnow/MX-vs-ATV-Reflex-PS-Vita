@@ -1,0 +1,91 @@
+# Reflex on the Vita
+Reflex's own core (`../OpenReflex-main/core`, never edited: copied and patched at build time) with a small sceGxm renderer.
+
+| Command | Does |
+|---|---|
+| `./mac.sh` | the core on the Mac (`build/mac/drive`, `RX_TRIM=<bits>`), prints physics fingerprints |
+| `bake/build.sh`, then `build/bake/bake build/packs/event.pack [level activity]` | bakes an event's art with the SHIELD viewer's loaders (`../shield-port/android`) and a stand-in OpenGL |
+| `./build.sh` | `build/reflex.vpk` |
+| `./run.sh "<event or ->" "<script>" [seconds] [times slower]` | menus or a race driven by a script in Vita3K, prints the logs, window pictures in `build/shots/` |
+| `tools/check.sh` | every event: the whole core on the original files against the Vita's core on the slim ones, ride and ground bit for bit |
+| `tools/vehicles.sh` | the same for every rider's every vehicle (707), five seconds each; run it after `tools/check.sh` |
+| `tools/sweep.sh [list]` | every event in Vita3K: `build/sweep.txt`, a picture each in `build/sweep/` |
+| `build/tools/slim <game> build/packs/game` | the game files without unused texture pixels and films (3.16 -> 1.11 GB); `rx_vita_pixels_read` names the ones kept |
+| `tools/record.sh <class> "<skills>"` | rivals' races ridden on the Mac -> `build/packs/ai/` |
+| `./export.sh <n>` | `export/` for a real Vita |
+| `./play.sh` | opens it in Vita3K to ride |
+
+`trim.py`: stages left out once racing (21 = render sync, scene ticker, walking figures). Riding, bones and camera are bit-identical with them out. The ticker still runs Renne's emitter prop: it draws from the riding's random numbers.
+Vita3K, NAT_Concord, one rider: core step 26.1 -> 7.4 ms (47 before the SHIELD speedups). 
+Two threads: the game on core 1 (the only one that calls the session; hands over poses, props, camera and changed ground after each step), drawing on core 0 from its own 16-bit copy of the ground. Rigid pieces (the whole bike) are moved by the graphics chip; 3.7 k points are bent on the CPU.
+`rx_trim_early` 1 is identical in the intro too; 4 stalls it there.
+
+| | test 1 | test 2 |
+|---|---|---|
+| Vita3K: race step / drawing CPU | 5.8 / 8.0 ms | 5.4-10 (other emulators running) / 2.9 ms |
+| Real Vita | intro 3 fps, race 11-13 | 60 most of the time, drops to 40 in slow motion while riding |
+
+A real Vita looked about 3x slower than Vita3K on this Mac (from test 1's fps), so aim for a step under 5.5 ms and drawing under 11 ms there.
+Memory: core 320 MB heap; textures 46 MB and meshes and buffers 18.5 MB in video memory.
+
+Not in yet: fog, glows and light beams, water, some of the forest, people, animated flags, big-screen films, rivals' engine sounds and echo, the challenges' fireworks.
+
+Test 3: `faster.py` (after `trim.py`): the ruts did ~48 integer divisions a dug point (a Cortex-A9 has no divide instruction), the rider's reach and the ragdoll repeated constant work; results bit-identical (rider, bike, camera, ground; 9000 steps at 1/60 and at mixed steps). It also times each stage into view.txt. When a step runs late the next one covers the time that really passed, as the original does at a lower frame rate: no slow motion down to 15 steps a second.
+`./run.sh ... 3` stretches steps and drawing 3x as a stand-in for a real Vita. It says nothing about the graphics chip.
+
+## Multiplayer
+The socket never waits (`sock_*` in `net/photon.c`, native sceNet, as the author's GTA3 co-op client): the blocking versions of tests 5 to 14 tried every region one by one and hung on a real Vita. The region is fixed (`PH_REGION`), never picked by speed: Vita3K failed all the tries and fell to "eu" while a real Vita got another. `net/pair.sh "<host's script>" "<guest's script>"` runs two builds in two emulators with data of their own against Photon itself. `net/photon.c` is a small client of Photon Cloud's TCP protocol (steps and numbers as PUN 1.66), `net/online.c` the session and the race on top of it, `ui/ui_online.inc` the original's pages. Every Vita simulates only its own rider and sends its pose 10 times a second; the others are drawn as the recorded rivals are.
+- `net/test.sh`: three clients on the stand-in server (`net/standin.py`), then a try at Photon (App ID in `net/appid.txt`, never committed or exported)
+- `net/vita.sh`: the Vita build in the emulator against `net/bot.c`, which rides a recording
+- `tools/intro.sh`: the core's work before the gate drops
+
+Sound: `bake/sound.sh` turns every FMOD project and song into `build/packs/sound` (format: `sound/snd_pack.h`; `nomusic` skips the songs). `sound/mix.c` mixes ADPCM at 44.1 kHz on core 2 and streams songs, `events.c` plays the events by the original's rules, `engine.c` and `sound.c` decide what sounds when. `tools/snd_test.sh [seconds]` rides every event on the Mac with sound; `build/tools/snd_test <Activity/LEVEL/track> <seconds> out.wav` writes one to listen to.
+
+Gates: `rx_vita_zone` (set from the player's number) moves on from the gate the game picked; `tools/gates.sh` prints where each player starts. Contact: `riders_contact` in `app/riders.inc`; whoever notices it takes a push and sends the opposite one (`M_HIT`), sizes come from the joints of both vehicles (`extent_of`). A message can hold `PH_MAX` bytes; a truck's pose needs more than 1024. `net/pair.sh` with `RAM=a|b` makes that side ride at the other. While a `script` file plays, real controls are ignored, as a controller connected to the Mac reaches every emulator.
+
+## The practice lot
+While an event loads you ride the original's floodlit lot (`app/lot.inc`, `practice_lot=0` turns it off). A second copy of the core (`rxlot` in CMakeLists.txt, `-O2`: 5.3 ms a step, `-Os` 8.5; every name with `L_` before it) rides it on core 2 while the first loads on core 1 and core 0 draws. Both start up with the same calls, so the lot's core borrows the first 59 MB from the event's and keeps only what either writes (26.5 MB, `compat/rx_vita_lot.c`; the pieces are in `compat/lot_pieces.h`, made by `tools/trapmap.sh`: run it again when the core or its patches change). That lies in the 26 MB apart that the race's sounds use later.
+- `build/bake/bake build/packs/lot.pack UI_Compound FreeRide`: its art. No ruts are dug there, and the light beams are left out.
+- `tools/lottest.sh`: every track loaded with and without a lot ridden beside it, bit for bit the same race
+- `tools/lotsweep.sh`: every track loaded behind the lot in the emulator -> `build/lotsweep.txt`
+- One resource takes up to 30 MB for a moment while a track loads (`tools/bigread.c`). It comes from the empty far end of the event's own heap (`compat/rx_vita_big.h`): beside the lot malloc has too little.
+
+## Replays
+
+`app/replay.inc` keeps what goes into the core each step (length, pad, bumps, who is out, camera) and puts the same in again; the core then does the same, bit for bit (`tools/replay.c` checks it, `rx_vita_seed` in `challenge.py` fixes the random numbers). Sound calls change nothing, the driving camera does, so it is kept. Every 64 steps the bike's place is compared; a replay that differs is marked and not offered again. The file is described in `app/replay.h`. `app/replay_tape.inc` has the controls and the way back: the race only runs forwards, so poses, camera and display are kept every 0.1 s (6 MB at most, thinned out when full) and going back shows those; forward past them the core runs flat out. The core's camera cannot be changed in a replay (switching it often moved the bike in `tools/replay.c`, mode 16), so the other views are placed by the drawing side from measured averages (`CAMS=1 VEH="4 <id>" CLASS=<type>` with `tools/replay.c`). Count `REPLAY_BUILD` up when the core or its patches change.
+
+`less` in the data folder ("video MB, apart MB") takes memory away, to test what a fuller Vita does: `art_halve` then makes pictures smaller, the farthest ground from the race's line first, up to three times. A third number leaves only so many KB of the heap 20 s into a race (1: none, until something cannot be had).
+Memory limit (`app/guard.inc`, `guard_watch.inc`, `memory_limit` in settings.txt): 3 MB of the heap and 2 MB of graphics memory are held back and given up when an allocation fails (`_malloc_r` is wrapped); while the practice lot is up that reserve goes before the lot does, and is taken again afterwards; under 4 MB free the replay goes, under 2 MB the drawn rivals. Riding itself takes under 0.5 MB.
+Loading: the reserve is held from the start. `_malloc_r`, `_calloc_r`, `_realloc_r`, `_memalign_r` and `abort` are wrapped: a refused block makes the practice lot go and is asked for again; the last three hold the heap's lock, so they wait outside it. An `abort` on the lot's thread ends only the lot; on the event's, the race is started again. The file `loading` counts loadings that never ended (1: no lot, 2: no drawn rivals, smaller pictures). `less` has more numbers: main MB, heap MB before loading, random thread delays (1023, 4095...), 1 = the lot begins whatever is free. The emulator does not enforce the main memory's end (it goes below 0).
+`tools/checked.sh` builds `build/checked.vpk`, which reports misaligned reads, indexes past an array and how much stack each thread uses (`grep CHECKED build/v3k.log`): the emulator forgives these, the Vita does not.
+
+### Replays to films (`replay-app/`)
+
+The computer rides a replay again with the same core, draws it with the app's own drawing code and packs, and ffmpeg makes an mp4. On the Vita: Replays, then Triangle (`net/send.c`).
+- Build: `./mac.sh`, then `sh replay-app/build.sh` (again after any change to the core, `app/`, `ui/` or `sound/`). Needs `brew install ffmpeg` and the packs in `build/packs`.
+- Start: `python3 replay-app/app.py`. Its page opens in the browser. Films go to `~/Movies/Reflex Replays`, the replays into `replays` in there. `--folder`, `--packs`, `--page <port>`, `--no-browser`; one film without the page: `--make FILE.rpl --out X.mp4` (`--size 1920x1088 --camera 0..4 --no-hud --no-sound`).
+- Network: port 47810, UDP to be found and TCP for the file, only from addresses of the local network; the page answers this computer only (47811). The firewall must let Python in. If the Vita does not find the app, put the computer's address in `ux0:data/reflex/pc.txt`.
+- A film is only made if every compared place is the same as in the replay. The Mac has to flush tiny floats to 0 as the Vita does (`as_the_vita` in `replay-app/src/rpl.c`), or another race comes out. `replay-app/build/check build/packs/game FILE.rpl` compares without drawing.
+- As programs: `sh replay-app/pack-mac.sh` (after `build.sh`; `build/venv` with PyInstaller, Homebrew's ffmpeg goes in) gives `build/out-mac/Reflex Replays.dmg`; `ONLY=1 sh replay-app/build-win.sh`, then `sh replay-app/pack-win.sh` gives `build/out-win/Reflex Replays.exe`, made in a Wine folder of its own (`build/wine`, with Windows Python) and with the ffmpeg in `build/dl`. `replay-app/try.py` tests a packed app as the Vita would use it. The game's files are never inside; the page asks for them and `settings.json` keeps the folder.
+- Windows: tested in Wine only; the same places, picture and sound as the Mac's. `replay-app/win/slim.py` gives the core's Windows file code the slim packages. Linux: the window code is written but was never built.
+
+## The garage
+Triangle on the main menu (in the original it is only the career page's Square, which also opens it here). `unlock_everything=1` (off by default) puts all 71 vehicles into My Rides with ids from 1000 on, makes all gear owned and opens the career; none of it is written to `profile.txt`. `tools/vehicles/own.c` rides each of them in the core. Parts and tuning: `build/bake/parts` -> `build/packs/parts.pack`.
+
+What stands in the garage is read by a thread of its own (`body_reader` in `app/body.inc`): `gfx_show` asks, the old model stays until `show_tick` puts up the new one. The bytes of both packs stay in memory (`KEEP_BYTES`, 24 MB, menus only); the races read as before. Lookups in the game's store tables go through sorted columns (`with`, `by` in `ui/events.c`). menu.txt says for each model how much was read.
+
+## The bubble
+`sce_sys/`: `livearea/contents/bg.png` 840x500, `startup.png` 280x158, `pic0.png` 960x544, 8-bit with palette (the Vita takes no others). The Vita keeps the page it has installed: raise `content-rev` in `template.xml` and VERSION in `CMakeLists.txt` with every new picture. `start.pal` is pic0 again (256 colours RGBA, then a byte a pixel), shown by `start_picture` until the title page is ready.
+
+## Career
+Pages: `ui/ui_career.inc` (Race And Ride, a group's series, the rewards), rules and rewards: `ui/events_career.inc`, the steps between a series' races: the end of `app/riders.inc`.
+- `events_career_choice` turns a series into a race (laps, rivals' class, format). The race process works out the place, goes straight on to the next moto, LCQ or main event (`ev.round`), and leaves `career_won` ("series place") for the menus, which pay, unlock and save (`events_career_settle`) and show the rewards page. Only Continue takes the prize.
+- Rivals: `tools/career.sh` records `tools/career.txt` with the field of 12 at skill 95. Six riders keep their movement, all keep their laps and their way along the track. The takes: the original seeds its random numbers from the clock, so `RX_SEED` gives another field and `RX_SEED_RACE` the same riders another race (second motos).
+- `tools/careertest.sh` plays the career on the Mac by winning everything that opens (`ANY=1`: with any vehicle): 84 races, all 19 groups. A twentieth, the Reflex Special Series, is hidden in the original while locked and nothing opens it; `unlock_everything` shows it.
+- In a real heat the LCQ and the main event are filled from both heats; here each has a recorded field of its own.
+
+### Special races and Free Ride's challenges
+- `app/challenge.inc` judges Eliminator, Outrun, Faceoff, Overtake and Section Race against the recorded rivals (`challenge.py` patches the core for them); Freestyle is the core's own.
+- `app/medals.inc`, `ui/ui_challenge.inc`: in a career Free Ride, Start in an activation area starts the challenge there as a fresh event; its end goes back to the ride. The core judges and pays (`rx_challenge_api.h`). Its whole profile goes from ride to ride in `career.bin`; `medals_new` tells the menus to take the money and the medals.
+- `bake/challenges.py`: a Free Ride pack holds the things of all its challenges, marked in `pack_prop.gate` from `PART_FREE` on; the app hides those of the others.
+- `tools/medals.sh <level> <activity>` rides one on the Mac. In `run.sh` scripts `@` waits for an activation area, `*` for the results.

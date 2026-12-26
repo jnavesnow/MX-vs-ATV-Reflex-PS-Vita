@@ -1,0 +1,10 @@
+build/
+export/
+__pycache__/
+.DS_Store
+appid*
+*.pack
+*.snd
+*.ai
+*.rpl
+sce_sys/start.pal
