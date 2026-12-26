@@ -39,7 +39,7 @@ typedef struct __attribute__((packed)) { float clock, at[2][3]; uint16_t laps, a
 typedef struct { net_rider r; net_pose pose[KEEP]; int n; double heard; float ahead; int loaded, known, lot; party_me me; float from[3]; hit_msg hit; int hits; } peer; /* ahead: their clock less our seconds * 60 */
 
 static pthread_mutex_t M = PTHREAD_MUTEX_INITIALIZER; static pthread_t thread; static volatile int running, quit; static void (*say)(const char* f, ...); /* (twice: the Vita's part above needs it) */
-static net_view V; static char id[64], name[32], region[16], server[64], dir[160], race_room[48], join_room[48]; static int in_race, players, slot, host_race, ready, ready_sent, event_sent; static double race_from;
+static net_view V; static char meet[16], id[64], name[32], region[16], server[64], dir[160], race_room[48], join_room[48]; static int in_race, players, slot, host_race, ready, ready_sent, event_sent; static double race_from;
 static enum { DO_NONE, DO_HOST, DO_JOIN, DO_LEAVE, DO_BEGIN } todo; static int suffix, joined, go, told_loaded, loaded, hello_to, finish_to, lot, lot_all, lot_go, lot_ask, told_lot; static double retry, lot_from; /* the practice lot: ours has loaded, everyone's has, begun, Start was pressed here */
 static peer P[NET_RIDERS - 1]; static hello_msg mine; static uint32_t fin_ticks; static float fin_best;
 #define STATE_MOST (sizeof(state_msg) + 192 * 12 + sizeof(party_me) + sizeof(party_state))
@@ -101,7 +101,7 @@ static void got(int from, int code, const uint8_t* d, int n) {
 static void lobby(void) {
     if (ph.state == PH_FAILED && !ph.refused) { const double t = secs(); if (!retry) retry = t + 4; else if (t > retry) { retry = 0; char was[96]; snprintf(was, sizeof was, "%s", ph.error); ph_start(id, VERSION, name, region, server[0] ? server : NULL); snprintf(ph.error, sizeof ph.error, "%s", was); } } /* the page keeps saying what went wrong until we are in */
     if (ph.state == PH_LOBBY && V.state != PH_LOBBY && V.state != PH_ENTERING) ph.error[0] = V.error[0] = 0;
-    V.state = ph.state; V.me = ph.me; V.host = ph_host_id(); snprintf(V.room, sizeof V.room, "%s", ph.room); if (ph.error[0]) snprintf(V.error, sizeof V.error, "%s", ph.error);
+    V.state = ph.state; V.me = ph.me; memcpy(V.meet, meet, sizeof V.meet); V.host = ph_host_id(); snprintf(V.room, sizeof V.room, "%s", ph.room); if (ph.error[0]) snprintf(V.error, sizeof V.error, "%s", ph.error);
     V.nrooms = ph.nrooms; memcpy(V.rooms, ph.rooms, sizeof V.rooms); for (int i = 0; i < V.nrooms; i++) clean(V.rooms[i].name);
     net_player now[NET_RIDERS]; int n = 0, fresh = 0; for (int i = 0; i < ph.nplayers && n < NET_RIDERS; i++) { net_player* q = &now[n++]; q->id = ph.players[i].id; q->ready = 0; snprintf(q->name, sizeof q->name, "%s", ph.players[i].name); clean(q->name); int k = 0; while (k < V.n && V.who[k].id != q->id) k++; if (k < V.n) q->ready = V.who[k].ready; else fresh = 1; if (q->id == ph.me) q->ready = ready; }
     for (int i = 1; i < n; i++) for (int j = i; j && now[j].id < now[j - 1].id; j--) { const net_player t = now[j]; now[j] = now[j - 1]; now[j - 1] = t; } memcpy(V.who, now, sizeof now); V.n = n;
@@ -147,10 +147,13 @@ static void got_locked(int from, int code, const uint8_t* d, int n) { pthread_mu
 
 static int line_in(const char* path, char* o, int max) { FILE* f = fopen(path, "r"); if (!f) return 0; char l[128] = ""; const int k = fgets(l, sizeof l, f) != NULL; fclose(f); char* s = l; while (*s == ' ' || (unsigned char)*s > 126) s++; s[strcspn(s, " \r\n\t")] = 0; snprintf(o, max, "%s", s); return k && s[0]; }
 static int set_up(const char* d, const char* other, const char* srv, void (*log)(const char* f, ...)) {
-    say = log; snprintf(dir, sizeof dir, "%s", d); char p[200]; snprintf(p, sizeof p, "%sappid.txt", d); if (!line_in(p, id, sizeof id) && !(other && line_in(other, id, sizeof id))) return 0;
+    say = log; snprintf(dir, sizeof dir, "%s", d); char p[200]; snprintf(p, sizeof p, "%sappid.txt", d); const int own = line_in(p, id, sizeof id); if (!own && !(other && line_in(other, id, sizeof id))) return 0;
     name[0] = region[0] = 0; snprintf(p, sizeof p, "%sonline.txt", d); FILE* f = fopen(p, "r");
-    if (f) { char l[128]; while (fgets(l, sizeof l, f)) { l[strcspn(l, "\r\n")] = 0; if (!strncmp(l, "name=", 5)) snprintf(name, sizeof name, "%s", l + 5); else if (!strncmp(l, "region=", 7)) snprintf(region, sizeof region, "%s", l + 7); } fclose(f); }
-    if (!name[0]) { snprintf(name, sizeof name, "Player%d", 100 + (int)((unsigned)(time(NULL) * 2654435761u) % 900)); if ((f = fopen(p, "w"))) { fprintf(f, "name=%s\nregion=us\n", name); fclose(f); } } clean(name);
+    if (f) { char l[128]; while (fgets(l, sizeof l, f)) { l[strcspn(l, "\r\n")] = 0; if (!strncmp(l, "name=", 5)) snprintf(name, sizeof name, "%s", l + 5); else if (!strncmp(l, "photon_region=", 14)) snprintf(region, sizeof region, "%s", l + 14); } fclose(f); }
+    if (!name[0]) { snprintf(name, sizeof name, "Player%d", 100 + (int)((unsigned)(time(NULL) * 2654435761u) % 900)); if ((f = fopen(p, "w"))) { fprintf(f, "name=%s\n", name); fclose(f); } } clean(name);
+    /* "region=" is not read: test 16 and older wrote "region=us" there at the first start but went to usw that once, so that two Vitas could end up in different ones */
+    uint32_t h = 2166136261u; for (const char* q = id; *q; q++) h = (h ^ (uint8_t)(*q | 32)) * 16777619u; for (const char* q = VERSION; *q; q++) h = (h ^ (uint8_t)*q) * 16777619u; h ^= h >> 16;
+    snprintf(meet, sizeof meet, "%.6s-%04X", region[0] ? region : PH_REGION, (unsigned)(h & 0xffff)); say("online: we meet those with the code %s; App ID from %s", meet, own ? "reflex/appid.txt" : "Granny's folder");
     snprintf(server, sizeof server, "%s", srv ? srv : ""); if (!srv) { snprintf(p, sizeof p, "%sserver.txt", d); line_in(p, server, sizeof server); } /* testing: net/standin.py */
     ph.got = got_locked; ph.log = log; return 1;
 }

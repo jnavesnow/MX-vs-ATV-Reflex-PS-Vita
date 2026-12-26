@@ -9,8 +9,8 @@
 typedef struct { int32_t type, location, track, duration, vehicle_class; } net_event; /* the game's own ids: each looks them up in its own tables */
 typedef struct { int32_t model, n, part[32]; } net_parts; /* what a vehicle is made of: the others may not know it by its key */
 typedef struct { int id, ready; char name[32]; } net_player;
-typedef struct { int state, me, host, n, nrooms, has_event, begun; char error[96], room[48]; net_player who[NET_RIDERS]; ph_room rooms[PH_ROOMS]; net_event ev; } net_view;
-/* dir: where the App ID (appid.txt) and online.txt (name, region) are; other_id: a second place to look for the App ID, or NULL */
+typedef struct { int state, me, host, n, nrooms, has_event, begun; char error[96], room[48], meet[16]; /* meet: only those with the same one see each other: the region, and four signs made from the App ID and the version */ net_player who[NET_RIDERS]; ph_room rooms[PH_ROOMS]; net_event ev; } net_view;
+/* dir: where the App ID (appid.txt) and online.txt (name; photon_region for tests) are; other_id: a second place to look for the App ID, or NULL */
 int net_start(const char* dir, const char* other_id, const char* server, void (*log)(const char* f, ...)); /* 0: no App ID */
 void net_look(net_view* v);
 void net_host(const net_event* e); void net_join(const char* room); void net_leave(void); void net_ready(int on); void net_begin(void);

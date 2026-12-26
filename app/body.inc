@@ -1,5 +1,5 @@
 /* ---- bikes and riders, from bodies.pack: moved by their bones here, lit as the SHIELD viewer's program does ---- */
-typedef struct { body_piece d; int32_t* node; float (*local)[16]; pack_skin* v; pack_vert* still; int8_t* n; const uint16_t* i; uint32_t first; const SceGxmTexture* tex; int head; } piece; /* still: one bone moves all of it, so the graphics chip does; n: its normals */
+typedef struct { body_piece d; int32_t* node; float (*local)[16]; pack_skin* v; pack_vert* still; int8_t* n; const uint16_t* i; uint32_t first; const SceGxmTexture* tex; int head; uint32_t limbs; } piece; /* limbs: how many of the indices are the rider's arms and legs, which come first */ /* still: one bone moves all of it, so the graphics chip does; n: its normals */
 typedef struct { piece* p; int n; uint32_t skins, stills; pack_vert* out[3]; uint32_t* lit[3]; const body_set* bike; float rider_floor; } body;
 #include "parts.h"
 static struct { FILE *f, *parts; uint32_t ntex, npiece, nset, nlist; body_head h; body_tex* t; body_piece* p; body_set* s; uint32_t* l; SceGxmTexture* gx; uint8_t* have; float rest[96][16]; char name[96][48]; int32_t parent[96]; } B;
@@ -67,11 +67,19 @@ static const SceGxmTexture* body_picture(uint32_t k, pool* where) {
     B.have[k] = 1; return &B.gx[k];
 }
 static const body_set* body_find(uint32_t key, int rider, int level) { for (int made = 0; made < 2; made++) { for (uint32_t i = 0; i < B.nset; i++) if (B.s[i].key == key && B.s[i].rider == rider && B.s[i].level == level) return &B.s[i]; if (rider || !body_make(key)) break; } return NULL; }
+static int on_limb(int i) { for (int n = 0; i >= 0 && i < 96 && n < 96; n++, i = B.parent[i]) if (strstr(B.name[i], "ArmB") || strstr(B.name[i], "LegA")) return 1; return 0; }
+/* the triangles of the arms (from the elbow) and legs to the front: a first person camera that stands further back shows only those of the rider */
+static void limbs_first(piece* p, uint16_t* i) {
+    const uint32_t n = p->d.ni; p->limbs = n; if (!p->d.rider) return; if (p->d.nbones == 1) { p->limbs = on_limb(p->node[0]) ? n : 0; return; }
+    uint16_t* t = malloc(n * 2); if (!t) return; memcpy(t, i, n * 2); uint32_t at = 0; int limb[72]; for (uint32_t j = 0; j < p->d.nbones; j++) limb[j] = on_limb(p->node[j]);
+    for (int pass = 0; pass < 2; pass++) { for (uint32_t k = 0; k + 2 < n; k += 3) { int in = 1; for (int c = 0; c < 3; c++) { const pack_skin* v = &p->v[t[k + c]]; int sum = 0; for (int w = 0; w < 4; w++) if (v->weight[w] && limb[v->bone[w]]) sum += v->weight[w]; in &= sum > 127; } if (in == pass) continue; memcpy(i + at, t + k, 6), at += 3; } if (!pass) p->limbs = at; }
+    free(t);
+}
 static int body_piece_in(body* b, uint32_t k, uint32_t tex, pool* where) {
     piece* p = &b->p[b->n]; memset(p, 0, sizeof *p); p->d = B.p[k]; if (!(p->tex = body_picture(tex != ~0u ? tex : p->d.tex, where))) return 0;
     const uint32_t nb = p->d.nbones, ni = (p->d.ni + (p->d.ni & 1)) * 2; uint16_t* i = gpu(where, ni); p->node = malloc(nb * 4); p->local = malloc(nb * 64); p->v = malloc(p->d.nv * sizeof *p->v); b->n++;
     if (!i || !p->node || !p->local || !p->v || !body_in(p->d.shape, p->v, p->d.nv * sizeof *p->v, i, ni) || !body_in(p->d.bones, p->node, nb * 4, p->local, nb * 64)) return 0;
-    p->i = i; if (nb != 1) { p->first = b->skins; b->skins += p->d.nv; return 1; }
+    p->i = i; limbs_first(p, i); if (nb != 1) { p->first = b->skins; b->skins += p->d.nv; return 1; }
     p->first = b->stills; b->stills += (p->d.nv + 7) & ~7u; p->still = gpu(where, p->d.nv * sizeof *p->still); p->n = calloc((p->d.nv + 7) & ~7u, 4); if (!p->still || !p->n) return 0;
     for (uint32_t j = 0; j < p->d.nv; j++) {
         const pack_skin* v = &p->v[j]; const float l = 127 / (sqrtf(v->n[0] * v->n[0] + v->n[1] * v->n[1] + v->n[2] * v->n[2]) + 1e-6f);
@@ -84,7 +92,7 @@ static void body_free(body* b) { for (int k = 0; k < b->n; k++) { free(b->p[k].n
 static int on_head(const piece* p) {
     if (!p->d.rider) return 0; for (uint32_t j = 0; j < p->d.nbones; j++) { int i = p->node[j], n = 0; while (i >= 0 && i < 96 && n++ < 96 && !strstr(B.name[i], "Head")) i = B.parent[i]; if (i < 0 || i >= 96 || n >= 96) return 0; } return 1;
 }
-static int g_headless;
+static int g_headless; /* 1 without the head, 2 only arms and legs */
 static int body_load(body* b, const body_choice* c, int level, pool* where) {
     memset(b, 0, sizeof *b); if (!bodies_open()) return 0; b->p = malloc(160 * sizeof *b->p); b->rider_floor = 1e9f;
     const body_set* s = b->bike = c->vehicle ? body_find(c->vehicle, 0, level) : NULL; if (c->vehicle && !s) say("no pictures for vehicle %08x", (unsigned)c->vehicle);
@@ -140,7 +148,7 @@ static void body_draw(const body* b, const float (*bike)[16], int nb, const floa
     pack_vert* out = b->out[g_frame % 3]; uint32_t* lit = b->lit[g_frame % 3]; const float g = g_gain * 128; static float at[160][16];
     const float32x4_t lamp = {g_lamp[0], g_lamp[1], g_lamp[2], 0};
     for (int k = 0; k < b->n; k++) {
-        const piece* p = &b->p[k]; const float (*pose)[16] = p->d.rider ? rider : bike; const int n = p->d.rider ? nr : nb; if (!n || (p->head && g_headless)) continue;
+        const piece* p = &b->p[k]; const float (*pose)[16] = p->d.rider ? rider : bike; const int n = p->d.rider ? nr : nb; if (!n || (p->head && g_headless) || (g_headless == 2 && !p->limbs)) continue;
         static float m[72][16]; for (uint32_t j = 0; j < p->d.nbones; j++) mul(p->local[j], pose[p->node[j] < n ? p->node[j] : 0], m[j]);
         if (p->still) { light_still(p, m[0], lit + p->first); mul(m[0], vp, at[k]); continue; }
         pack_vert* o = out + p->first;
@@ -162,11 +170,11 @@ static void body_draw(const body* b, const float (*bike)[16], int nb, const floa
         if (pass == 1) depth(SCE_GXM_DEPTH_FUNC_LESS_EQUAL, 0);
         if (pass < 2) sceGxmSetFragmentProgram(g_ctx, pass ? g_flight : g_fsolid);
         for (int k = 0; k < b->n; k++) {
-            const piece* p = &b->p[k]; if (!(p->d.rider ? nr : nb) || (p->head && g_headless) || (pass == 2) != (p->d.cut != 0)) continue;
+            const piece* p = &b->p[k]; if (!(p->d.rider ? nr : nb) || (p->head && g_headless) || (g_headless == 2 && !p->limbs) || (pass == 2) != (p->d.cut != 0)) continue;
             if (pass == 2) { const float t[4] = {g_gain * 0.85f, g_gain * 0.85f, g_gain * 0.85f, 1}; tinted(g_fcut, t); }
-            if (pass != 1) sceGxmSetFragmentTexture(g_ctx, 0, p->tex);
-            if (p->still) { g_colours = lit + p->first; draw(pass == 1 ? 2 : 0, at[k], p->still, p->i, p->d.ni); }
-            else draw(pass == 1, vp, out + p->first, p->i, p->d.ni);
+            const uint32_t ni = g_headless == 2 ? p->limbs : p->d.ni; if (pass != 1) sceGxmSetFragmentTexture(g_ctx, 0, p->tex);
+            if (p->still) { g_colours = lit + p->first; draw(pass == 1 ? 2 : 0, at[k], p->still, p->i, ni); }
+            else draw(pass == 1, vp, out + p->first, p->i, ni);
         }
     }
     depth(SCE_GXM_DEPTH_FUNC_LESS_EQUAL, 1);

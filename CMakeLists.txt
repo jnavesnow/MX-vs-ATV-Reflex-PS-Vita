@@ -116,7 +116,7 @@ endif()
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/sce_sys/start.pal")
   list(APPEND OWN FILE "${CMAKE_CURRENT_SOURCE_DIR}/sce_sys/start.pal" start.pal)
 endif()
-vita_create_vpk(reflex.vpk RXVW00001 reflex.self VERSION "01.16" NAME "Reflex"
+vita_create_vpk(reflex.vpk RXVW00001 reflex.self VERSION "01.17" NAME "Reflex"
   ${OWN}
   FILE "${CMAKE_CURRENT_SOURCE_DIR}/sce_sys/icon0.png" sce_sys/icon0.png
   FILE "${CMAKE_CURRENT_SOURCE_DIR}/sce_sys/pic0.png" sce_sys/pic0.png

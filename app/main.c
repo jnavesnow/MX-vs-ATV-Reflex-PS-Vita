@@ -594,12 +594,23 @@ static void self_ride(struct rx_session* s, rx_pad* pad, int tick) {
     }
     pad->lx = steer; pad->right_trigger = gas; if (resetting) resetting--, pad->buttons |= 0x20;
 }
+/* Options' first person view and camera distance; the picture only: the race and what it hears keep the original camera */
+static rx_camera inside_eye(const shot* o) {
+    rx_camera c = o->cam; if (!o->inside) return c;
+    if (g_set.inside_view) c.fov = fminf(fmaxf(c.fov + g_set.inside_view * 0.01745329f, 0.5f), 2.1f);
+    if (g_set.rigid) { /* up is up: no leaning to the side. Straight up or down there is no side, so it goes back to the original's there; upside down it stays upside down */
+        const float *f = c.forward, h = sqrtf(f[0] * f[0] + f[2] * f[2]); float r[3] = {f[2], 0, -f[0]}, w = fminf(fmaxf((h - 0.1f) * 5, 0), 1), n = 0; if (h > 1e-4f) { const float s = (r[0] * c.right[0] + r[2] * c.right[2] < 0 ? -1 : 1) / h; for (int i = 0; i < 3; i++) r[i] = r[i] * s * w + c.right[i] * (1 - w), n += r[i] * r[i]; n = sqrtf(n); }
+        if (n > 0.01f) { const float a[3] = {f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]}, s = (a[0] * c.up[0] + a[1] * c.up[1] + a[2] * c.up[2] < 0 ? -1 : 1) / n; for (int i = 0; i < 3; i++) c.right[i] = r[i] / n, c.up[i] = a[i] * s; }
+    }
+    for (int i = 0; i < 3; i++) c.position[i] -= c.forward[i] * g_set.inside_back * 0.1f;
+    return c;
+}
 #include "lot.inc"
 /* Options' driving camera: the setting into the race, and back when the camera button has changed it */
 static void camera_choice(struct rx_session* s, int tick) {
     static int now = -1; const int want = g_set.camera, state = rx_session_get_state(s); if (tick % 15 || (state != RX_SESSION_RACING && (state != RX_SESSION_COUNTDOWN || g_in_intro))) return;
     if (want != now) { if (!rx_session_set_driving_camera(s, want)) { now = want; RP.camera = want + 1; say("driving camera %d at step %d, state %d", want, tick, state); } return; }
-    int32_t v; if (!rx_session_ui_setting(s, "DrivingCamera", 0, 0, &v) && v != now && v >= 0 && v < 4) g_set.camera = now = v;
+    int32_t v; if (!rx_session_ui_setting(s, "DrivingCamera", 0, 0, &v) && v != now && v >= 0 && v < 4) g_set.camera = now = v, say("driving camera %d at step %d, state %d: the camera button", now, tick, state);
 }
 static void* game(void* unused) {
     g_loader = 1;
@@ -722,10 +733,10 @@ int main(void) {
         if (g_failed) goto stop;
         if (__atomic_load_n(&g_wait, __ATOMIC_ACQUIRE) & 4) mine = __atomic_exchange_n(&g_wait, mine, __ATOMIC_ACQ_REL) & 3;
         shot* o = &g_shot[mine]; if (RP.on == 2) o = tape_show(o); const int timed = n_pics == 5; if (timed) vita2d_wait_rendering_done(); /* one picture every 2 seconds is timed on the graphics chip */
-        const double t1 = now_ms(); memcpy(g_eye, o->cam.position, 12); float vp[16]; view_projection(&o->cam, vp); g_draws = g_tris = 0;
+        const double t1 = now_ms(); float vp[16]; const rx_camera eye = inside_eye(o); memcpy(g_eye, eye.position, 12); view_projection(&eye, vp); g_draws = g_tris = 0;
         online_load(); guard_watch(); begin_picture();
         { static int shots; if (shots != g_shots) { shots = g_shots; say("  at the shot: state %d, %d + %d bones, bike %.0f %.0f %.0f, rider %.0f %.0f %.0f, wrecked %d", o->state, o->nb, o->nr, o->bike[0][12], o->bike[0][13], o->bike[0][14], o->rider[0][12], o->rider[0][13], o->rider[0][14], o->wrecked); for (int i = 0; i < A.n; i++) say("  rider %d at %.0f %.0f %.0f, drawn %d", i, A.v[i].bike[12], A.v[i].bike[13], A.v[i].bike[14], A.v[i].shown); } }
-        const double t2 = now_ms(); ground_draw(vp, g_eye); const double t3 = now_ms(); g_headless = o->inside; body_draw(&g_me, o->bike, o->nb, o->rider, o->nr, vp); g_headless = 0; const double tr = now_ms(); static int nr; nr = 0; if (g_online || o->state == RX_SESSION_COUNTDOWN || o->state == RX_SESSION_RACING) riders_pose(o, vp), nr = riders_draw(vp); const double t4 = now_ms(); n_riders += t4 - tr; party_who(o); party_props(o); party_lay(); scenery_draw(o->live, o->nl, vp);
+        const double t2 = now_ms(); ground_draw(vp, g_eye); const double t3 = now_ms(); g_headless = o->inside ? g_set.inside_back ? 2 : 1 : 0; body_draw(&g_me, o->bike, o->nb, o->rider, o->nr, vp); g_headless = 0; const double tr = now_ms(); static int nr; nr = 0; if (g_online || o->state == RX_SESSION_COUNTDOWN || o->state == RX_SESSION_RACING) riders_pose(o, vp), nr = riders_draw(vp); const double t4 = now_ms(); n_riders += t4 - tr; party_who(o); party_props(o); party_lay(); scenery_draw(o->live, o->nl, vp);
         if (o->nb) { static double at; const double now = now_ms(); extras_draw(o->bike[0], o->b.velocity, o->roost, fminf(at ? (now - at) / 1000 : 0, 0.1f), vp); at = now; n_extra += now_ms() - now; }
         riders_shade(vp); see_through_draw(); party_draw_art(o, vp);
         const double tu = now_ms(); const int asked = race_ui(o); if (g_online && net_go() == NET_WAIT) ui_waiting("STR_WAITING_FOR_PLAYERS"); n_ui += now_ms() - tu; brightness();

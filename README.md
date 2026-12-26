@@ -12,7 +12,7 @@ A fan-made port of MX vs. ATV Reflex (2009) to the PlayStation Vita: the game's 
 
 | File | What it is |
 |---|---|
-| [reflex-vita.vpk](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/reflex-vita.vpk) | the game's program for the Vita (version 01.16) |
+| [reflex-vita.vpk](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/reflex-vita.vpk) | the game's program for the Vita (version 01.17) |
 | [reflex-data-builder.exe](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/reflex-data-builder.exe) | makes the data files from your own Steam copy, for 64-bit Windows 10 or 11 (so far only tested in Wine) |
 | [reflex-data-builder.dmg](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/reflex-data-builder.dmg) | the same for Macs with an Apple chip and macOS 26 or newer |
 | [replay-exporter.dmg](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/replay-exporter.dmg) | turns replays into films, for Macs with an Apple chip and macOS 26 or newer |
@@ -24,7 +24,7 @@ All of them are under [Releases](https://github.com/jnavesnow/MX-vs-ATV-Reflex-P
 
 1. Install `reflex-vita.vpk` with VitaShell on a Vita that runs homebrew.
 2. Start the data builder on your computer and choose the folder of your own copy of MX vs. ATV Reflex (in Steam: Manage, Browse local files). It only reads the game.
-3. For online play, make a free app of type PUN at [Photon](https://www.photonengine.com) and paste its App ID into the data builder. Everyone who plays together needs the same App ID. It can also be put into `ux0:data/reflex/appid.txt` by hand.
+3. For online play, make a free app of type PUN at [Photon](https://www.photonengine.com) and paste its App ID into the data builder. Everyone who plays together needs the same App ID and the same version. The Online page shows a code such as `usw-12AB`: it has to be equal on every Vita that wants to meet. It can also be put into `ux0:data/reflex/appid.txt` by hand.
 4. Press Start. Tracks, menus and sounds take minutes. The computer riders' races are ridden on your computer, which can take hours; you can stop and go on later, or leave them out for now. All of it needs about 9 GB.
 5. Copy the finished folder `reflex` to `ux0:data/` on the Vita.
 

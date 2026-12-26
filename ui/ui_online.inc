@@ -24,7 +24,8 @@ static void sessions_format(void) {
     if (g_session_i < g_session_top) g_session_top = g_session_i; if (g_session_i < count && g_session_i >= g_session_top + rows) g_session_top = g_session_i - rows + 1; if (g_session_top > count - rows) g_session_top = count - rows; if (g_session_top < 0) g_session_top = 0;
     both->list_index = g_session_i == count; list->list_index = g_session_i - g_session_top;
     for (int i = 0; i < rows; i++) {
-        node* k = list->kids[i]; const int d = g_session_top + i; k->visible = d < count; if (!k->visible) continue;
+        node* k = list->kids[i]; const int d = g_session_top + i; k->visible = d < count || (lobby && d == count && in_session()); if (!k->visible) continue;
+        if (d == count) { snprintf(s, sizeof s, "Code %s", g_net.meet); put(k, "Name", NULL, s); put(k, "PlayerCount", NULL, ""); put(k, "Status", NULL, ""); continue; } /* under the players: see net_view */
         if (lobby) { put(k, "Name", NULL, g_net.who[d].name); put(k, "PlayerCount", NULL, ""); if (g_net.who[d].ready) put(k, "Status", "STR_READY_UP", NULL); else put(k, "Status", "STR_VEHICLE_SELECT", NULL); }
         else { put(k, "Name", NULL, g_net.rooms[d].name); snprintf(s, sizeof s, "%d/%d", g_net.rooms[d].players, g_net.rooms[d].max); put(k, "PlayerCount", NULL, s); put(k, "Status", g_net.rooms[d].open ? "STR_LOBBY" : "STR_IN_PROGRESS", NULL); }
     }
@@ -32,6 +33,7 @@ static void sessions_format(void) {
     node* wait = named(r, "SearchingContainer"); const char* note = g_net_note; const char* plain = NULL; if (g_net_missing) plain = "No Photon App ID: put appid.txt in ux0:data/reflex"; else if (g_net_bad) plain = "This Vita does not have that event"; else if (g_net.error[0]) plain = g_net.error;
     else if (!note && !lobby) note = g_net.state == PH_ENTERING || in_session() ? "STR_ONLINE_JOINING_SESSION" : g_net.state != PH_LOBBY ? "STR_SEARCHING" : NULL;
     if (lobby && !in_session() && !plain) note = "STR_ONLINE_CREATING_SESSION";
+    static char none[64]; if (!lobby && !count && !note && !plain) { snprintf(none, sizeof none, "No sessions found (%s)", g_net.meet); plain = none; } /* the code has to be the same on every Vita that wants to meet */
     set_shown(r, "NoSessionsFoundContainer", !lobby && !count && !note && !plain); if (wait) wait->visible = note || plain; set_shown(wait, "LoadingSpinner", !plain); if (note || plain) put(wait, "Text", plain ? NULL : note, plain);
     node* info = named(r, "ListInformationContainer"); if (info) info->visible = lobby;
     node* shown = named(r, "SessionInformation"); if (shown) shown->visible = lobby && g_net.has_event;
