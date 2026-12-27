@@ -89,7 +89,10 @@ set(VITA_MKSFOEX_FLAGS "${VITA_MKSFOEX_FLAGS} -d ATTRIBUTE2=12")
 vita_create_vpk(smoke_test.vpk RXSM00001 smoke_test.self VERSION "01.00" NAME "rxcore smoke test")
 
 # the game: the core with the renderer in app/
-add_executable(reflex app/main.c app/settings.c ui/ui.c ui/events.c ui/store.c ui/models.c sound/mix.c sound/events.c sound/engine.c sound/sound.c net/photon.c net/online.c net/party.c net/send.c)
+# the order matters: what lies between first.c and last.c begins anew when a race follows the menus (app/soft.inc)
+set(SOFT app/main.c app/settings.c ui/ui.c ui/events.c ui/store.c ui/models.c net/photon.c net/online.c net/party.c net/send.c)
+add_executable(reflex app/first.c ${SOFT} app/last.c app/soft.c net/wake.c sound/mix.c sound/events.c sound/engine.c sound/sound.c)
+set_source_files_properties(${SOFT} PROPERTIES COMPILE_OPTIONS "-include;${CMAKE_CURRENT_SOURCE_DIR}/app/soft.h")
 target_include_directories(reflex PRIVATE app ui net "${GEN}/api" "${GEN}/game" "${GEN}/src")
 target_compile_definitions(reflex PRIVATE RX_VITA_HEAP_MB=${RX_VITA_HEAP_MB}u)
 target_compile_definitions(reflex PRIVATE OMX_PAD=${PAD})
@@ -99,7 +102,7 @@ target_link_libraries(reflex -Wl,--whole-archive rxcore "${LOT_LIB}" -Wl,--no-wh
 set_target_properties(reflex PROPERTIES LINKER_LANGUAGE CXX)
 add_dependencies(reflex lot_named)
 set_target_properties(reflex PROPERTIES LINK_DEPENDS "${LOT_LIB}")
-target_link_options(reflex PRIVATE -Wl,--wrap=_malloc_r -Wl,--wrap=_realloc_r -Wl,--wrap=_calloc_r -Wl,--wrap=_memalign_r -Wl,--wrap=abort -Wl,--wrap=_read_r) # app/guard.inc
+target_link_options(reflex PRIVATE -Wl,--wrap=_malloc_r -Wl,--wrap=_realloc_r -Wl,--wrap=_calloc_r -Wl,--wrap=_memalign_r -Wl,--wrap=abort -Wl,--wrap=_read_r -Wl,--wrap=_free_r -Wl,--wrap=sceIoOpen -Wl,--wrap=sceIoDopen -Wl,--wrap=sceIoClose -Wl,--wrap=sceIoDclose) # app/guard.inc
 option(CHECKED "tools/checked.sh: says what the hardware may not forgive" OFF)
 if(CHECKED)
   target_sources(reflex PRIVATE compat/checked.c)
@@ -116,7 +119,7 @@ endif()
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/sce_sys/start.pal")
   list(APPEND OWN FILE "${CMAKE_CURRENT_SOURCE_DIR}/sce_sys/start.pal" start.pal)
 endif()
-vita_create_vpk(reflex.vpk RXVW00001 reflex.self VERSION "01.17" NAME "Reflex"
+vita_create_vpk(reflex.vpk RXVW00001 reflex.self VERSION "01.21" NAME "Reflex"
   ${OWN}
   FILE "${CMAKE_CURRENT_SOURCE_DIR}/sce_sys/icon0.png" sce_sys/icon0.png
   FILE "${CMAKE_CURRENT_SOURCE_DIR}/sce_sys/pic0.png" sce_sys/pic0.png

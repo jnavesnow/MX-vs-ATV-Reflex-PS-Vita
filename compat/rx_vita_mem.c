@@ -68,7 +68,9 @@ int rx_mem_init(void) {
 
 uint8_t* rx_vita_range(uint32_t at) { for (size_t i = 0; i < NREGIONS; i++) if (at >= g_regions[i].lo && at - g_regions[i].lo < g_regions[i].size && g_regions[i].host) return g_regions[i].host + (at - g_regions[i].lo); return NULL; } /* for the lot, which borrows what neither writes */
 
+void (*rx_vita_leaving)(void); /* the lot starts up in the heap that goes here: it ends first */
 void rx_mem_shutdown(void) {
+    if (rx_vita_leaving) rx_vita_leaving();
     for (size_t i = 0; i < NREGIONS; i++) { free(g_regions[i].host); g_regions[i].host = NULL; }
     unmap_all();
     rx_base = NULL;

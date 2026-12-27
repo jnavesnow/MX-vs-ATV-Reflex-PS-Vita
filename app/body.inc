@@ -19,7 +19,7 @@ static FILE* body_seek(uint32_t at) { FILE* f = at & PARTS_FILE ? B.parts : B.f;
 #define KEEP_BYTES (24u << 20)
 #define KEEP_MOST 1536
 typedef struct { uint32_t at, n, used; uint8_t* d; } kept;
-static struct { int on, n; volatile int state; kept k[KEEP_MOST]; uint32_t bytes, clock, reads, read; SceUID file[2], go; body_choice want, now; } K; /* state: 0 idle, 1 reading, 2 read */
+static struct { int on, n; volatile int state; kept k[KEEP_MOST]; uint32_t bytes, clock, reads, read; SceUID file[2], go, thread; volatile int quit; body_choice want, now; } K; /* state: 0 idle, 1 reading, 2 read */
 static kept* keep_find(uint32_t at, uint32_t n) { for (int i = 0; i < K.n; i++) if (K.k[i].at == at && K.k[i].n == n) { K.k[i].used = K.clock; return &K.k[i]; } return NULL; }
 static uint8_t* keep_room(uint32_t at, uint32_t n) {
     while (K.n && (K.n == KEEP_MOST || K.bytes + n > KEEP_BYTES)) { int o = 0; for (int i = 1; i < K.n; i++) if (K.k[i].used < K.k[o].used) o = i; if (K.k[o].used == K.clock) break; K.bytes -= K.k[o].n; free(K.k[o].d); K.k[o] = K.k[--K.n]; }
@@ -113,22 +113,23 @@ static void want(uint32_t at, uint32_t n) { for (int i = 0; i < g_nwanted; i++) 
 static void want_picture(uint32_t k) { if (k < B.ntex) want(B.t[k].at, B.t[k].t.bytes); }
 static void want_piece(uint32_t k) { const body_piece* p = &B.p[k]; want_picture(p->tex); want(p->shape, p->nv * sizeof(pack_skin) + (p->ni + (p->ni & 1)) * 2); want(p->bones, p->nbones * 68); }
 static int wanted_order(const void* a, const void* b) { const uint32_t x = ((const wanted*)a)->at, y = ((const wanted*)b)->at; return (x > y) - (x < y); }
+static uint8_t* g_several;
 static void body_want(const body_choice* c) {
     K.clock++; g_nwanted = 0; if (!bodies_open()) return; body_made_none();
     const body_set* s = c->vehicle ? body_find(c->vehicle, 0, 0) : NULL; if (s) { want(s->rest, s->nodes * 64); for (uint32_t k = 0; k < s->n; k++) want_piece(B.l[s->first + k]); }
     if (c->goggles && (s = body_find(c->goggles, 1, 0)) && s->strap != ~0u) want_picture(s->strap);
     for (uint32_t g = 0; g < c->ngear; g++) if ((s = body_find(c->gear[g], 1, 0))) for (uint32_t k = 0; k < s->n; k++) want_piece(B.l[s->first + k]);
-    qsort(g_wanted, g_nwanted, sizeof *g_wanted, wanted_order); static uint8_t* several; const uint32_t room = 256 << 10; if (!several) several = malloc(room);
+    qsort(g_wanted, g_nwanted, sizeof *g_wanted, wanted_order); uint8_t* several = g_several; const uint32_t room = 256 << 10; if (!several) g_several = several = malloc(room);
     for (int i = 0, j; i < g_nwanted; i = j) {
         const uint32_t from = g_wanted[i].at; uint32_t to = from + g_wanted[i].n; for (j = i + 1; several && j < g_nwanted && g_wanted[j].at <= to + 8192 && g_wanted[j].at + g_wanted[j].n - from <= room; j++) if (g_wanted[j].at + g_wanted[j].n > to) to = g_wanted[j].at + g_wanted[j].n;
         if (j == i + 1 || !keep_read(from, to - from, several)) { for (int k = i; k < j; k++) keep_get(g_wanted[k].at, g_wanted[k].n); continue; }
         for (int k = i; k < j; k++) { uint8_t* d = keep_room(g_wanted[k].at, g_wanted[k].n); if (d) memcpy(d, several + (g_wanted[k].at - from), g_wanted[k].n); }
     }
 }
-static int body_reader(SceSize n, void* p) { (void)n; (void)p; for (;;) { sceKernelWaitSema(K.go, 1, NULL); body_want(&K.now); __atomic_store_n(&K.state, 2, __ATOMIC_RELEASE); } return 0; }
+static int body_reader(SceSize n, void* p) { (void)n; (void)p; for (;;) { sceKernelWaitSema(K.go, 1, NULL); if (K.quit) break; body_want(&K.now); __atomic_store_n(&K.state, 2, __ATOMIC_RELEASE); } return 0; }
 static void keep_open(void) {
     static int tried; if (tried) return; tried = 1; K.file[0] = sceIoOpen(DIR "bodies.pack", SCE_O_RDONLY, 0); K.file[1] = sceIoOpen(DIR "parts.pack", SCE_O_RDONLY, 0); if (K.file[0] < 0 || K.file[1] < 0) return;
-    K.go = sceKernelCreateSema("bodies", 0, 0, 1, NULL); const SceUID t = sceKernelCreateThread("bodies", body_reader, 0x10000100 + 10, 0x10000, 0, SCE_KERNEL_CPU_MASK_USER_1, NULL); if (K.go < 0 || t < 0) return; K.on = 1; parts_kept = keep_part; if (sceKernelStartThread(t, 0, NULL) < 0) K.on = 0, parts_kept = NULL;
+    K.go = sceKernelCreateSema("bodies", 0, 0, 1, NULL); const SceUID t = sceKernelCreateThread("bodies", body_reader, 0x10000100 + 10, 0x10000, 0, SCE_KERNEL_CPU_MASK_USER_1, NULL); if (K.go < 0 || t < 0) return; K.thread = t; soft_too(t); K.on = 1; parts_kept = keep_part; if (sceKernelStartThread(t, 0, NULL) < 0) K.on = 0, parts_kept = NULL;
 }
 /* light on a rigid piece: its normals against the lamp turned into the piece's own space, 8 at a time */
 static void light_still(const piece* p, const float m[16], uint32_t* out) {

@@ -109,6 +109,15 @@ lit("src/rx_heap.c", "        if ((uint64_t)a + new_size > HEAP_HI) return 0;", 
 # -- slim copies of the game's packages (tools/slim.c): the same files without the textures' pixels. "RXSLIM1\0", u64 size of the original, u32 ranges, u32 0,
 # ranges x {u64 where in the original, u32 length, u32 where here / 16}; what lies between them reads as zeros ----------
 V = "src/fmt_vfs.c"
+# a real Vita lets a program have about 64 files open; two cores with 32 each, the packs and the sounds came to more, and what could not be opened was taken for missing
+lit(V, "#define FMT_VFS_HANDLES 32\n", "#define FMT_VFS_HANDLES 8\n")
+lit(V, "        fmt_file f = open_file(full);\n        free(full);\n", """        fmt_file f = open_file(full);
+        if (f == FMT_BAD_FILE) { /* too many open: what nobody reads at the moment goes, then again */
+            for (int i = 0; i < FMT_VFS_HANDLES; i++) if (v->slots[i].entry >= 0 && !v->slots[i].users) { close_file(v->slots[i].file); v->slots[i].entry = -1; victim = &v->slots[i]; }
+            f = open_file(full);
+        }
+        free(full);
+""")
 lit(V, "int arc, arc_index; int mounted; } vfs_entry;", "int arc, arc_index; int mounted; struct slim* slim; } vfs_entry;\n"
     "typedef struct { uint64_t off; uint32_t len, at; } slim_range;\ntypedef struct slim { slim_range* r; uint32_t n; } slim;")
 lit(V, "    e->arc = -1; e->arc_index = -1; e->mounted = 0;\n    l->n++;\n", "    e->arc = -1; e->arc_index = -1; e->mounted = 0; e->slim = NULL;\n    l->n++;\n")
@@ -164,5 +173,9 @@ lit("src/fmt_lzx.c", "    size_t p = 4;\n    while (p < limit) {\n        if (p 
     "            all += c; q += 8 + (size_t)k;\n        }\n"
     "        if (all && all <= max_out) { res = (uint8_t*)rx_vita_big(all); if (!res) goto fail; cap = all; }\n    }\n"
     "    while (p < limit) {\n        if (p + 8 > limit) { fmt_fail(\"xmem: truncated chunk header\");")
+
+# -- no forest here: its thousands of trees are not in the picture, so their trunks must not be solid either ---------------------
+lit("game/build_scene_forest.c", "void rx_physics_world_install_forest(rx_addr world) {\n",
+    "int rx_vita_forest; /* 1: a replay from before test 20, whose ride met the trunks */\nvoid rx_physics_world_install_forest(rx_addr world) {\n    if (!rx_vita_forest) return;\n")
 
 print("patch_sources: ok")

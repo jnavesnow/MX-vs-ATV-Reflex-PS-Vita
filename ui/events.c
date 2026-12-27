@@ -105,6 +105,11 @@ static int installed(const char* level) { return fmt_install_has_db(g_in, level)
 static ev_type g_types[10];
 static int g_ntypes, g_minis; /* the last of them: the mini games, for multiplayer only */
 
+#ifdef SOFT_HERE
+fmt_bxml* soft_bxml_parse(const uint8_t* data, size_t size); /* app/soft.c */
+#else
+#define soft_bxml_parse fmt_bxml_parse
+#endif
 int events_load(fmt_install* in) {
     static const char* const databases[] = {"MXTables_Default", "MXTables_DLC003", "MXTables_DLC004", "MXTables_DLC005"};
     if (g_nrows) return 1;
@@ -117,7 +122,7 @@ int events_load(fmt_install* in) {
                 const fmt_asset* asset = &db->packages[p].assets[a];
                 fmt_buf b = {0};
                 if (strcmp(asset->type, "tbldata") || fmt_install_read(in, asset, &b)) continue;
-                const fmt_bxml* d = fmt_bxml_parse(b.data, b.size); /* kept for the run */
+                const fmt_bxml* d = soft_bxml_parse(b.data, b.size); /* kept for the run */
                 if (d) add_document(d);
                 fmt_buf_free(&b);
             }

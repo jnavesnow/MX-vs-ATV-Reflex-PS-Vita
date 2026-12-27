@@ -54,7 +54,7 @@ void sfx_duck(int on) {}
 void sound_pause(int on) { if (!C || ev_held == on) return; ev_held = on; snd_hold(on); mus_duck(on ? 0.5f : 1, 0.5f); }
 void sound_idle(float dt) { if (!C) return; ui_sounds(); ev_tick(dt); }
 void sound_close(void) {
-    if (!C) return; mus_stop(0.25f); snd_hold(1);
+    static int closed; if (!C || closed++) return; mus_stop(0.25f); snd_hold(1);
 #ifdef __vita__
     sceKernelDelayThread(330000);
 #endif

@@ -7,12 +7,13 @@
 #include "rpl.h"
 #include "rx_replay_api.h"
 int rx_vita_seed(uint32_t); int rx_session_skip_scenario(struct rx_session*); int rx_session_set_vehicle(struct rx_session*, int, int); int rx_session_bump(struct rx_session*, const float*, int); int rx_vita_left(struct rx_session*, int, int);
-extern int rx_trim, rx_trim_early, rx_vita_mode, rx_vita_others;
+extern int rx_trim, rx_trim_early, rx_vita_mode, rx_vita_others, rx_vita_forest;
 #define FAIL(...) return snprintf(r->error, sizeof r->error, __VA_ARGS__), 1
 int rpl_read(rpl* r, const char* path) {
     memset(r, 0, sizeof *r); FILE* f = fopen(path, "rb"); if (!f) FAIL("%s cannot be opened", path);
     if (fread(&r->h, sizeof r->h, 1, f) != 1 || r->h.magic != REPLAY_MAGIC) { fclose(f); FAIL("this is not a replay"); }
-    if (r->h.build != REPLAY_BUILD) { fclose(f); FAIL("the replay is from build %u of the game, this app plays build %u", r->h.build, REPLAY_BUILD); }
+    rx_vita_forest = r->h.build < 11; /* until test 19 the trees nobody saw were solid */
+    if (r->h.build < 10 || r->h.build > REPLAY_BUILD) { fclose(f); FAIL("the replay is from build %u of the game, this app plays build %u", r->h.build, REPLAY_BUILD); }
     /* it came over the network: no number in it is believed before it is checked */
     if (r->h.packed > 8u << 20 || r->h.raw > 32u << 20 || r->h.raw < sizeof(choice_file)) { fclose(f); FAIL("the replay is damaged (sizes)"); }
     uint8_t* z = malloc(r->h.packed + 1); r->all = malloc(r->h.raw + 1); uLongf got = r->h.raw;

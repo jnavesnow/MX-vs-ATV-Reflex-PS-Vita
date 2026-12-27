@@ -48,7 +48,7 @@ struct _reent; typedef long vita_ssize;
 enum { SCE_O_RDONLY = 1 };
 typedef struct { char d_name[256]; } SceIoDirent; typedef struct { int st_mode; int64_t st_size; } SceIoStat;
 typedef struct { unsigned short year, month, day, hour, minute, second; unsigned microsecond; } SceDateTime;
-SceUID sceIoOpen(const char* p, int f, int m); int sceIoPread(SceUID f, void* d, SceSize n, int64_t at); SceUID sceIoDopen(const char* p); int sceIoDread(SceUID d, SceIoDirent* e); int sceIoDclose(SceUID d); int sceIoGetstat(const char* p, SceIoStat* s);
+typedef int SceMode; SceUID sceIoOpen(const char* p, int f, int m); int sceIoPread(SceUID f, void* d, SceSize n, int64_t at); SceUID sceIoDopen(const char* p); int sceIoDread(SceUID d, SceIoDirent* e); int sceIoDclose(SceUID d); int sceIoGetstat(const char* p, SceIoStat* s);
 #define sceIoRemove(p) (-1)
 #define sceIoRename(a, b) (-1)
 #define sceIoMkdir(p, m) (-1)
@@ -127,3 +127,8 @@ void vita2d_set_clear_color(unsigned c); void vita2d_start_drawing(void); void v
 int vita_open(int w, int h, int samples); /* 0: there is no OpenGL here; vita_why says more */
 extern char vita_why[256];
 const uint8_t* vita_read(void); /* 4 bytes a point: the picture of two calls ago, NULL at the first two; after the last picture twice more, for the last two */
+#ifndef VITA_SOFT /* what only the change from the menus to the race asks for (app/soft.inc) */
+#define VITA_SOFT
+#define _REENT ((struct _reent*)0)
+static inline int sceKernelWaitThreadEnd(int t, int* a, unsigned* b) { return 0; } static inline int sceKernelDeleteThread(int t) { return 0; } static inline int sceKernelDeleteSema(int s) { return 0; } static inline int sceIoClose(int f) { return 0; }
+#endif

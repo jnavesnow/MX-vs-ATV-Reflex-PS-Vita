@@ -25,4 +25,35 @@ edit("!strcmp(e[i].type, \"DropGateRSData\")) place_prop(&e[i], k, m);", "!strcm
 edit("static void place_prop(", "static int g_parted;\nstatic void place_prop(")
 edit("s->nverts > 65535 || s->skinned) continue;\n            if (!lod) p->parts[j].l", "s->nverts > 65535 || (s->skinned && !g_parted)) continue; /* markers and flags: their rest shape */\n            if (!lod) p->parts[j].l")
 edit("svert* v = place(s, d->m->nodes[bd->node].world, NULL, m, &p->parts[j].l);", "static const float still[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};\n            svert* v = place(s, s->skinned ? still : d->m->nodes[bd->node].world, NULL, m, &p->parts[j].l);")
+# what is solid must be seen: the sponsors' teardrop flags, the prize truck and the like also stand in their first pose
+edit('"Boat", "SectionBanner"};', '"Boat", "SectionBanner", "eardrop", "earDrop", "PrizePickup", "Banner256", "Yacht", "boat", "BigOverhang", "Light_Spot_Base", "WWIAFTM"};')
+edit("            const char* model = is || crowd", """            if (getenv("BAKE_WHY") && !is && e[i].type && !strstr(e[i].type, "Sound")) { const char* mn = fmt_entity_asset(&e[i], "ModelAsset"); if (mn && mn[0] && !strstr(mn, "Person") && strcmp(mn, "Editor_Default")) say("NOT BAKED %s %s", e[i].type, mn); }
+            const char* model = is || crowd""")
+# materials of one colour and no picture (poles, rails, fences, banner frames): ReflexSceneryMaterial.cs names the colour of each
+edit("static look look_of(const fmt_entity* e, int slot, const char* binding) {", """static GLuint one_colour(const float* c, float times) {
+    static struct { uint8_t px[4]; GLuint id; } had[256]; static int n; uint8_t px[4] = {0, 0, 0, 255};
+    for (int k = 0; k < 3; k++) { const float v = c[k] * times * 255 + 0.5f; px[k] = (uint8_t)(v > 255 ? 255 : v < 0 ? 0 : v); }
+    for (int i = 0; i < n; i++) if (!memcmp(had[i].px, px, 4)) return had[i].id;
+    if (n == 256) return flat_texture(0);
+    GLuint t; glGenTextures(1, &t); glBindTexture(GL_TEXTURE_2D, t); glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, px); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    memcpy(had[n].px, px, 4); had[n++].id = t; return t;
+}
+static void plain_look(const fmt_asset* a, const char* shader, look* l) {
+    static const struct { const char *shader, *colour; float c[3]; int own; } those[] = { /* own: times the corner's own colour as well */
+        {"Editor_DiffuseColor", "usr_diffuse_color", {1, 1, 1}, 0}, {"Template_SC_SP", "usr_solid_color", {0.34902f, 0.847059f, 0.294118f}, 0}, {"Template_SC_AO", "usr_solid_color_1", {1, 1, 1}, 0},
+        {"Template_Color_Refl_Spec", "usr_color", {1, 1, 1}, 0}, {"Template_SC_VXAO", "usr_base_color", {1, 1, 1}, 1}, {"FMX_Dover_RoughGrey", NULL, {0.17451f, 0.201961f, 0.22549f}, 1}, {"SX_Kingston_Rough_White", NULL, {0.4f, 0.4f, 0.4f}, 1}, {"SM_Shelby_Buildings", NULL, {0.498039f, 0.498039f, 0.498039f}, 1}};
+    for (unsigned i = 0; i < sizeof those / sizeof *those; i++) if (!strcmp(shader, those[i].shader)) {
+        float c[4] = {those[i].c[0], those[i].c[1], those[i].c[2], 1}; if (those[i].colour) models_material_vector(a, those[i].colour, c);
+        l->tex = one_colour(c, 1); l->alpha = 0; if (!those[i].own) l->scale = 3; return;
+    }
+    if (!strcmp(shader, "Template_Prelit_Color_Ctl")) { float c[4] = {1, 1, 1, 1}; models_material_vector(a, "usr_constant_color", c); l->tex = one_colour(c, models_material_value(a, "usr_prelit_power", 1)); l->alpha = 0; l->light = 4; l->scale = 1; }
+    else if (!strcmp(shader, "FF_PowerLines") || !strcmp(shader, "FF_Lights_02")) { l->tex = flat_texture(255); l->alpha = 0; l->light = shader[3] == 'P' ? 2 : 1; } /* the corner's own colour, the lights ten times */
+    else if (!strcmp(shader, "Template_Prelit_Stadiums") || !strcmp(shader, "Template_Prelit_Map_Ctl")) { l->tex = flat_texture(0); l->alpha = 0; l->light = 4; l->scale = 1; } /* a film screen, switched off */
+}
+static look look_of(const fmt_entity* e, int slot, const char* binding) {""")
+edit('    if (!a) say("scenery: no material %s", name);\n', """    if (a && !l.tex) plain_look(a, shader, &l);
+    if (!a) say("scenery: no material %s", name);
+""")
+edit('    if (!a) say("scenery: no material %s", name);', """    if (!a) say("scenery: no material %s", name);
+    else if (!l.tex) { int x_material_textures(const void*, char (*)[96], int); char names[8][96]; const int m = x_material_textures(a, names, 8); char all[900] = ""; for (int k = 0; k < m; k++) { strcat(all, " | "); strcat(all, names[k]); } say("NO PICTURE %s, shader %s%s", name, shader, all); }""")
 open(sys.argv[2], "w").write(s)

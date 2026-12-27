@@ -58,7 +58,7 @@ static void medals_read(struct rx_session* s, const rx_camera* cam, ui_hud* h) {
 /* what stands in the pack for another part of the place, or is put out by the core: markers and flags (in the ordinary Free Ride all of them), the targets that were hit */
 static int parts_hidden(struct rx_session* s, moved* out, int n) {
     static int tick, any = -1; if (any < 0) { any = 0; for (uint32_t k = 0; k < H.nprop; k++) any |= g_prop[k].gate >= PART_FREE; } if (!any) return n;
-    const int part = pack_part();
+    const int part = pack_part(); int away = 0;
     if (tick++ % 8 == 0) {
         static rx_ambient_entity e[64]; rx_ambient_info info; const int m = rx_session_ambient_entities(s, e, 64, NULL, 0, &info); g_medals.hidden_n = 0;
         for (int i = 0; i < m && i < 64; i++) if (!e[i].kind && !(e[i].flags & 1)) g_medals.hidden[g_medals.hidden_n++] = e[i].entity_id;
@@ -67,8 +67,9 @@ static int parts_hidden(struct rx_session* s, moved* out, int n) {
         const pack_prop* p = &g_prop[k]; if (p->gate < PART_FREE) continue; int off = p->gate - PART_FREE != part;
         for (int i = 0; !off && i < g_medals.hidden_n; i++) off = g_medals.hidden[i] == p->entity;
         if (!off && part == 3) for (uint32_t i = 0; i < g_medals.marks.count; i++) { const rx_compass_mark* m = &g_medals.marks.marks[i]; if (m->type == RX_COMPASS_TARGET && m->aux && fabsf(m->pos[0] - p->m[12]) < 1 && fabsf(m->pos[2] - p->m[14]) < 1) off = 1; }
-        if (off) { out[n].prop = k; out[n].shown = 0; memcpy(out[n++].m, p->m, 64); }
+        if (off) { out[n].prop = k; out[n].shown = 0; memcpy(out[n++].m, p->m, 64); away++; }
     }
+    static int told = -1; if (away != told) told = away, say("%d things of the challenges and games are not shown", away);
     return n;
 }
 /* the drawing side. 0: go on, 1: that is all for this picture, 2: start again with what g_choice says now */

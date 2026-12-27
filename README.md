@@ -3,6 +3,7 @@
 A fan-made port of MX vs. ATV Reflex (2009) to the PlayStation Vita: the game's own riding through the [OpenReflex](https://github.com/ItZFerret/OpenReflex) core, drawn by a renderer written for the Vita, with the original menus.
 
 - Arcade, MotoCareer, Free Ride with its challenges, and the garage
+- A test track to ride while a race loads, ready in the background from the menus on
 - Online races and mini games for up to 4 players over Photon
 - Saved replays, sent over Wi-Fi to a computer that turns them into mp4 films
 
@@ -12,7 +13,7 @@ A fan-made port of MX vs. ATV Reflex (2009) to the PlayStation Vita: the game's 
 
 | File | What it is |
 |---|---|
-| [reflex-vita.vpk](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/reflex-vita.vpk) | the game's program for the Vita (version 01.17) |
+| [reflex-vita.vpk](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/reflex-vita.vpk) | the game's program for the Vita (version 01.21) |
 | [reflex-data-builder.exe](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/reflex-data-builder.exe) | makes the data files from your own Steam copy, for 64-bit Windows 10 or 11 (so far only tested in Wine) |
 | [reflex-data-builder.dmg](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/reflex-data-builder.dmg) | the same for Macs with an Apple chip and macOS 26 or newer |
 | [replay-exporter.dmg](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/replay-exporter.dmg) | turns replays into films, for Macs with an Apple chip and macOS 26 or newer |

@@ -4,7 +4,7 @@
  * BUMP float[3] and int32, LEFT int32[2], CAMERA int32 (1 + the driving camera), CHECK float[3], the bike's place before the step. SKIP has nothing after it.
  * To play one: a core of the same build, rx_vita_seed(seed) after rx_session_create, the profile and event of the choice, 1/60 s steps until the event stands ready, then these (app/main.c, game()). */
 #define REPLAY_MAGIC 0x32505252u
-#define REPLAY_BUILD 10 /* the test it was made with: count it up whenever the core or its patches change */
+#define REPLAY_BUILD 11 /* the test it was made with: count it up whenever the core or its patches change */
 typedef struct {
     uint32_t magic, build, bad; /* bad: it was played here and came out differently, so it is of another version of the game */
     uint32_t seed, steps, stream, notes, raw, packed;

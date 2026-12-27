@@ -28,6 +28,8 @@ Two threads: the game on core 1 (the only one that calls the session; hands over
 A real Vita looked about 3x slower than Vita3K on this Mac (from test 1's fps), so aim for a step under 5.5 ms and drawing under 11 ms there.
 Memory: core 320 MB heap; textures 46 MB and meshes and buffers 18.5 MB in video memory.
 
+The original's trees (thousands on each Free Ride map) are not drawn, so they are not solid either (`rx_vita_forest` in `compat/patch_sources.py`; 1 only for replays from before test 20). `tools/census.sh` compares what is solid with what is drawn.
+
 Not in yet: fog, glows and light beams, water, some of the forest, people, animated flags, big-screen films, rivals' engine sounds and echo, the challenges' fireworks.
 
 Test 3: `faster.py` (after `trim.py`): the ruts did ~48 integer divisions a dug point (a Cortex-A9 has no divide instruction), the rider's reach and the ragdoll repeated constant work; results bit-identical (rider, bike, camera, ground; 9000 steps at 1/60 and at mixed steps). It also times each stage into view.txt. When a step runs late the next one covers the time that really passed, as the original does at a lower frame rate: no slow motion down to 15 steps a second.
@@ -49,6 +51,16 @@ While an event loads you ride the original's floodlit lot (`app/lot.inc`, `pract
 - `tools/lottest.sh`: every track loaded with and without a lot ridden beside it, bit for bit the same race
 - `tools/lotsweep.sh`: every track loaded behind the lot in the emulator -> `build/lotsweep.txt`
 - One resource takes up to 30 MB for a moment while a track loads (`tools/bigread.c`). It comes from the empty far end of the event's own heap (`compat/rx_vita_big.h`): beside the lot malloc has too little.
+
+### Loaded from the menus (`app/soft.inc`, `preload=0` turns it off)
+A Vita needs over a minute to start both cores, so they start as soon as the menus are up, at a low priority (`pre_begin`), and wait there with the lot's art. When a race is chosen, the menus' part of the program is taken down and `main` goes on as if just started, without a new start of the program (`soft_race`):
+- `app/soft.c` notes every block of memory and every file that the files in `SOFT` (CMakeLists.txt) ask for from the menus' thread, and gives them all back.
+- Those files' own variables lie between `app/first.c` and `app/last.c` in the program, and get the values back that they had at the start; `begin_anew` in `soft.inc` lists the few that stay, because the waiting threads or the graphics use them. A new variable of that kind has to go into that list. Files outside `SOFT` (sound, `net/wake.c`, the cores) are not touched.
+- Whatever goes wrong before that leads to the old way, a new start of the program (`go_to`), which is still used from a race back to the menus and for Restart.
+- Profile and vehicle are given to both cores only after the race is chosen, so `compat/lot_pieces.h` is measured that way round (`tools/memtest.c`, `tools/lottest.c`).
+- `menu.txt` says "preload: ..." and `view.txt` "after the menus: ...". The file `preloading` counts starts that never got through.
+
+A real Vita lets a program have about 64 files open, the emulator any number. Each core used to keep 32 (`fmt_vfs.c`), so the lot's or the event's could not open a file and gave up as if it were missing. Now 8 each, and what nobody reads is closed when one is refused (`compat/patch_sources.py`). A file `files` with a number in the data folder makes the emulator refuse from that many on; `view.txt` says "files open then". If the event's core cannot start, the lot's ends before the memory it borrowed is given back (`rx_vita_leaving`).
 
 ## The data builder
 `data-builder/` makes everything in `ux0:data/reflex` from a Steam folder, for people with their own copy; no game file is inside. `jobs.sh` writes `jobs.txt` (every step and its settings, from the names in `build/packs`), `files.txt` lists the game's files the core opens, `patch.py` points the bakers at `$RX_GAME`, and `app.py` runs them, several at a time, with a page in the browser. It can be stopped and goes on later (`builder-log/done.txt`).

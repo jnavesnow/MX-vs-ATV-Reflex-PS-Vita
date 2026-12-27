@@ -5,6 +5,7 @@
 #include <arm_neon.h>
 #include <math.h>
 #include <pthread.h>
+#include <setjmp.h>
 #include <psp2/ctrl.h>
 #include <psp2/display.h>
 #include <psp2/gxm.h>
@@ -50,8 +51,9 @@ int rx_vita_terrain(struct rx_session* s, rx_terrain_info* out, int32_t rect[4])
 int rx_session_skip_scenario(struct rx_session* s); int rx_session_set_vehicle(struct rx_session* s, int owner, int id);
 
 static FILE* g_log; static const char* g_log_name = DIR "menu.txt";
+static volatile int g_say_lock; static void say_lock(void) { while (__atomic_exchange_n(&g_say_lock, 1, __ATOMIC_ACQUIRE)) sceKernelDelayThread(100); } static void say_unlock(void) { __atomic_store_n(&g_say_lock, 0, __ATOMIC_RELEASE); }
 static char g_said[256]; /* the last line, shown on the screen when the program stops */
-void say(const char* f, ...) { va_list a; va_start(a, f); vsnprintf(g_said, sizeof g_said, f, a); va_end(a); va_start(a, f); if (!g_log) g_log = fopen(g_log_name, "w"); if (g_log) { vfprintf(g_log, f, a); fputc('\n', g_log); fflush(g_log); } va_end(a); }
+void say(const char* f, ...) { say_lock(); va_list a; va_start(a, f); vsnprintf(g_said, sizeof g_said, f, a); va_end(a); va_start(a, f); if (!g_log) g_log = fopen(g_log_name, "w"); if (g_log) { vfprintf(g_log, f, a); fputc('\n', g_log); fflush(g_log); } va_end(a); say_unlock(); }
 double now_ms(void) { return sceKernelGetProcessTimeWide() / 1000.0; }
 
 #include "guard.inc"
@@ -59,6 +61,7 @@ double now_ms(void) { return sceKernelGetProcessTimeWide() / 1000.0; }
 typedef struct { uint8_t* at; uint32_t left; uint32_t kind, total; int own, n; SceUID id[64]; void* base[64]; } pool; /* own: its blocks are given back (pool_free); 1: nothing else helps out, 2: g_track_spill does */
 static pool g_vram = {0, 0, SCE_KERNEL_MEMBLOCK_TYPE_USER_CDRAM_RW, 0}, g_ram = {0, 0, SCE_KERNEL_MEMBLOCK_TYPE_USER_CDRAM_RW, 0}, /* the core fills main memory: meshes go to video memory too */
     g_spill = {0, 0, SCE_KERNEL_MEMBLOCK_TYPE_USER_RW_UNCACHE, 0}, g_apart = {0, 0, SCE_KERNEL_MEMBLOCK_TYPE_USER_MAIN_PHYCONT_NC_RW, 0}, g_track_pool = {0, 0, SCE_KERNEL_MEMBLOCK_TYPE_USER_CDRAM_RW, 0, 2}, g_track_spill = {0, 0, SCE_KERNEL_MEMBLOCK_TYPE_USER_RW_UNCACHE, 0, 1}, g_show_pool; /* fixed: the menus' bike and rider */
+static struct { SceUID id; void* base; } g_block[256]; static int g_nblocks; /* what the pools without an end hold: the menus' goes when a race follows (soft.inc) */
 static void* gpu_in(pool* p, uint32_t n) {
     n = (n + 63) & ~63u;
     if (n > p->left) {
@@ -73,6 +76,7 @@ static void* gpu_in(pool* p, uint32_t n) {
             say("out of graphics memory (%u KB held)", (unsigned)(p->total >> 10)); return NULL;
         }
         if (p->own) { if (p->n == 64) { sceGxmUnmapMemory(base); sceKernelFreeMemBlock(id); return NULL; } p->id[p->n] = id; p->base[p->n++] = base; }
+        else if (g_nblocks < 256) { g_block[g_nblocks].id = id; g_block[g_nblocks++].base = base; }
         p->at = base; p->left = size; p->total += size;
     }
     void* out = p->at; p->at += n; p->left -= n; return out;
@@ -468,6 +472,11 @@ int gfx_show(const body_choice* c) {
 }
 /* once a picture */
 static void show_tick(void) { if (__atomic_load_n(&K.state, __ATOMIC_ACQUIRE) != 2) return; K.state = 0; if (memcmp(&K.want, &K.now, sizeof K.now)) show_start(); else show_now(); }
+/* the reader ends, and all it kept goes */
+static void show_end(void) {
+    if (K.on) { K.quit = 1; sceKernelSignalSema(K.go, 1); sceKernelWaitThreadEnd(K.thread, NULL, NULL); sceKernelDeleteThread(K.thread); sceKernelDeleteSema(K.go); }
+    for (int i = 0; i < 2; i++) if (K.file[i] > 0) sceIoClose(K.file[i]); for (int i = 0; i < K.n; i++) free(K.k[i].d); K.n = 0; free(g_several); g_several = NULL; if (B.f) fclose(B.f); if (B.parts) fclose(B.parts); B.f = B.parts = NULL;
+}
 static void show_rest(void) { while (__atomic_load_n(&K.state, __ATOMIC_ACQUIRE) == 1) sceKernelDelayThread(2000); }
 const gfx_shown* gfx_facts(void) { return &g_shown; }
 void gfx_body(const float (*bike)[16], int nb, const float (*rider)[16], int nr, const float vp[16], const float lamp[4]) {
@@ -504,11 +513,12 @@ static unsigned menu_keys(void) { /* what went down since the last call */
         | (b & SCE_CTRL_CROSS ? UI_ACCEPT : 0) | (b & SCE_CTRL_CIRCLE ? UI_BACK : 0) | (b & SCE_CTRL_SQUARE ? UI_TOGGLE : 0) | (b & SCE_CTRL_TRIANGLE ? UI_MISC : 0) | (b & SCE_CTRL_START ? UI_START : 0);
     const unsigned down = now & ~was; was = now; return down | script_step();
 }
-/* a fresh start of this program, with all the memory: the race, or back to the menus */
+static jmp_buf g_again; static int soft_race(void);
+/* a fresh start of this program, with all the memory: the race, or back to the menus. The race after the menus goes on in the same one when it can (soft.inc) */
 static void go_to(int race) {
     if (race) { g_choice.go = 1; FILE* f = fopen(DIR "choice.bin", "wb"); if (f) { fwrite(&g_choice, sizeof g_choice, 1, f); fwrite(g_cells, sizeof *g_cells, g_choice.ncells, f); fclose(f); } }
     else { FILE* f = fopen(DIR "at_menu", "w"); if (f) fclose(f); } /* no title page again */
-    script_keep(); say(race ? "to the race" : "to the menus"); if (g_log) fclose(g_log); vita2d_wait_rendering_done(); sceAppMgrLoadExec("app0:eboot.bin", NULL, NULL); sceKernelExitProcess(0);
+    script_keep(); if (race) { if (soft_race()) longjmp(g_again, 1); sound_close(); } say(race ? "to the race" : "to the menus"); if (g_log) fclose(g_log); vita2d_wait_rendering_done(); sceAppMgrLoadExec("app0:eboot.bin", NULL, NULL); sceKernelExitProcess(0);
 }
 static void read_pad(rx_pad* p) {
     SceCtrlData c; memset(p, 0, sizeof *p); memset(&c, 128, sizeof c); c.buttons = 0; if (!scripted()) sceCtrlPeekBufferPositive(0, &c, 1);
@@ -552,7 +562,7 @@ int rx_vita_gate(struct rx_session* s, float out[16]); extern int rx_vita_zone;
 static int props_moved(struct rx_session* s, moved* out) {
     static rx_prop* now; static int16_t* at; static uint8_t* off; static float (*was)[16]; static int cap, gate[8], ngate; static float unrest[16]; int n = 0;
     if (!cap) {
-        cap = rx_session_props(s, NULL, 0); if (cap <= 0) { cap = 0; return 0; } now = malloc(cap * sizeof *now); at = malloc(cap * 2); off = calloc(cap, 1); was = calloc(cap, 64); if (!now || !at || !off || !was) { say("no room for %d props", cap); g_failed = 1; return 0; }
+        cap = rx_session_props(s, NULL, 0); if (cap <= 0) { cap = 0; return parts_hidden(s, out, 0); } /* a Free Ride has none of its own, but the challenges' things in the pack still have to be hidden */ now = malloc(cap * sizeof *now); at = malloc(cap * 2); off = calloc(cap, 1); was = calloc(cap, 64); if (!now || !at || !off || !was) { say("no room for %d props", cap); g_failed = 1; return 0; }
         const int have = rx_session_props(s, now, cap); int lost = 0; for (int i = 0; i < cap; i++) { at[i] = -1; for (uint32_t k = 0; i < have && k < H.nprop; k++) if (g_prop[k].entity == now[i].entity_id && (g_prop[k].gate < PART_FREE || g_prop[k].gate - PART_FREE == pack_part())) { at[i] = k; break; } lost += at[i] < 0; }
         for (uint32_t k = 0; k < H.nprop; k++) if (g_prop[k].gate == 1 && ngate < 8) gate[ngate++] = k; float r[16]; if (!ngate || !rx_vita_gate(s, r)) ngate = 0;
         else { /* the inverse of its place at rest: a turn and a shift */ for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) unrest[i * 4 + j] = r[j * 4 + i]; for (int j = 0; j < 3; j++) unrest[12 + j] = -(r[12] * unrest[j] + r[13] * unrest[4 + j] + r[14] * unrest[8 + j]); unrest[15] = 1; }
@@ -605,6 +615,12 @@ static rx_camera inside_eye(const shot* o) {
     for (int i = 0; i < 3; i++) c.position[i] -= c.forward[i] * g_set.inside_back * 0.1f;
     return c;
 }
+/* what starts up while the menus are on the screen (soft.inc) */
+static struct { volatile int on, up, used, art_done, art_ok, go, failed; pthread_t event, lot, art; track_art a; } g_pre;
+#define PRE_SET(x, v) __atomic_store_n(&g_pre.x, v, __ATOMIC_RELEASE)
+#define PRE_GET(x) __atomic_load_n(&g_pre.x, __ATOMIC_ACQUIRE)
+static void pre_up(void); /* behind the menus' reader and the network, which share their processors */ static void pre_behind(void) { if (g_pre.on) sceKernelChangeThreadPriority(sceKernelGetThreadId(), 180); }
+static void pre_wait(void) { if (!g_pre.on) return; while (!PRE_GET(go)) sceKernelDelayThread(2000); sceKernelChangeThreadPriority(sceKernelGetThreadId(), 160); } /* the cores' threads: until the race is chosen */
 #include "lot.inc"
 /* Options' driving camera: the setting into the race, and back when the camera button has changed it */
 static void camera_choice(struct rx_session* s, int tick) {
@@ -613,28 +629,28 @@ static void camera_choice(struct rx_session* s, int tick) {
     int32_t v; if (!rx_session_ui_setting(s, "DrivingCamera", 0, 0, &v) && v != now && v >= 0 && v < 4) g_set.camera = now = v, say("driving camera %d at step %d, state %d: the camera button", now, tick, state);
 }
 static void* game(void* unused) {
-    g_loader = 1;
+    g_loader_id = sceKernelGetThreadId();
     sceKernelChangeThreadCpuAffinityMask(sceKernelGetThreadId(), SCE_KERNEL_CPU_MASK_USER_1); __asm__ volatile("vmsr fpscr, %0" ::"r"(g_fpscr));
-    int mine = 0; struct rx_session* s = rx_session_create(DIR "game"); rx_event_spec ev; rx_session_event_default(&ev); static rx_camera cam; const ev_choice* c = &g_choice.ev;
+    int mine = 0; if (g_lot.on) rx_vita_leaving = lot_no_event; pre_behind(); struct rx_session* s = rx_session_create(DIR "game"); rx_vita_leaving = NULL; if (s) lot_event_begun(); /* before anything is told to it: the lot's core shares what both have alike */ if (g_pre.on) { say("preload: the event's core %s after %.1f s", s ? "is up" : "failed", now_ms() / 1000); if (!s) PRE_SET(failed, 1); else pre_up(); pre_wait(); } rx_event_spec ev; rx_session_event_default(&ev); static rx_camera cam; const ev_choice* c = &g_choice.ev;
     snprintf(ev.location, sizeof ev.location, "%s", c->level); snprintf(ev.event_type, sizeof ev.event_type, "%s", c->activity); snprintf(ev.duration_type, sizeof ev.duration_type, "%s", c->duration_type); g_bar = 0.35f;
     ev.event_type_id = c->type_id; ev.location_id = c->location_id; ev.track_id = c->track_id; ev.duration = c->duration; ev.vehicle_class = c->vehicle_class; ev.riders = 1; ev.ai_difficulty = 0;
-    if (!s) { say("no session: %s", rx_session_last_error(NULL)); goto fail; }
+    if (!s) { files_say("when the core could not start"); say("no session: %s", rx_session_last_error(NULL)); goto fail; }
     if (RP.on) rx_vita_seed(RP.h.seed); medals_begin(s, &ev); if (g_choice.ncells && rx_session_profile_import(s, g_cells, g_choice.ncells)) say("profile not taken: %s", rx_session_last_error(s));
     if (c->equip && rx_session_set_vehicle(s, c->vehicle_owner, c->vehicle_id)) say("vehicle not set");
-    lot_event_begun(); rx_vita_spare = 1;
+    rx_vita_spare = 1;
     if (rx_session_replay_begin_event(s, &g_replay)) say("no replay host: %s", rx_session_last_error(s));
     rx_vita_mode = format() == SERIES_ELIMINATOR ? 5 : format() == SERIES_OVERTAKE ? 6 : format() == SERIES_OUTRUN ? 8 : 0; rx_vita_others = rx_vita_mode ? A.all : 0; party_open();
     if (rx_session_event_load(s, &ev)) { say("event: %s", rx_session_last_error(s)); goto fail; }
-    say("event loaded after %.1f s", now_ms() / 1000);
+    say("event loaded after %.1f s, %u reads", now_ms() / 1000, (unsigned)g_reads); files_say("then");
     g_bar = 0.6f; rx_trim = 21; rx_trim_early = 17 | 32;
     for (int i = 0; i < 4000 && !g_quit; i++) {
         const int state = rx_session_get_state(s); if (state == RX_SESSION_RACING || (!g_secs && state == RX_SESSION_COUNTDOWN && !rx_session_camera(s, &cam))) break;
-        replay_confirm(s); if (rx_session_advance_dt(s, 1 / 60.0f)) { say("start: %s", rx_session_last_error(s)); goto fail; }
+        if (g_slow_card) sceKernelDelayThread(g_slow_card); replay_confirm(s); if (rx_session_advance_dt(s, 1 / 60.0f)) { say("start: %s", rx_session_last_error(s)); goto fail; }
         g_bar = 0.6f + 0.35f * (i < 1100 ? i / 1100.0f : 1);
     }
     say("started, state %d, after %.1f s", rx_session_get_state(s), now_ms() / 1000); lot_event_loaded(); if (g_quit) return NULL;
     if (!heights_setup(s)) goto fail;
-    { const double t = now_ms(); sound_race_open(s, c->level, c->activity); say("sounds: %u KB after %.0f ms", ev_bytes() >> 10, now_ms() - t); } hand_over(s, &mine); g_ready = 1; g_loader = 0; rx_stage_clock = stage_clock;
+    { const double t = now_ms(); sound_race_open(s, c->level, c->activity); say("sounds: %u KB after %.0f ms", ev_bytes() >> 10, now_ms() - t); } hand_over(s, &mine); g_ready = 1; g_loader_id = 0; rx_stage_clock = stage_clock;
     while (g_online && net_go() == NET_WAIT && !g_quit) sceKernelDelayThread(5000); /* until everyone stands at the gate */
     double last = now_ms(), owed = 0; int held = 1; rx_pad pad[4]; memset(pad, 0, sizeof pad);
     for (int tick = 0; !g_quit;) {
@@ -676,6 +692,7 @@ static void start_picture(void) {
 }
 static void start_picture_free(void) { if (g_start) { vita2d_wait_rendering_done(); vita2d_free_texture(g_start); g_start = NULL; } }
 
+#include "soft.inc"
 /* the front end, until an event is chosen */
 static void menus(void) {
     FILE* b = fopen(DIR "at_menu", "r"); if (b) { fclose(b); sceIoRemove(DIR "at_menu"); ui_start_at_menu(); }
@@ -684,15 +701,16 @@ static void menus(void) {
     events_unlock(g_set.everything); double t = now_ms(); if (!ui_load("", 960, 544)) { say("the menus' files cannot be read (ui.pack)"); return; }
     sceIoRemove(DIR "career_won"); /* it is in the profile now */
     say("menus ready after %.0f ms; pictures %u KB", now_ms() - t, (unsigned)(g_vram.total >> 10));
+    pre_begin();
     FILE* e = fopen(DIR "event", "r"); if (e) { fclose(e); ev_choice ev; if (ui_event_from_file("", DIR "event", &ev)) { FILE* k = fopen(DIR "ai_skill", "r"); if (k) { fscanf(k, "%d %d %d", &ev.ai_skill, &ev.vehicle_class, &ev.duration); fclose(k); } choice_out(&ev); go_to(1); } }
     start_picture_free(); double last = now_ms(), cpu = 0; int n = 0;
     for (;;) {
         const unsigned keys = menu_keys(); const double t0 = now_ms(); const float dt = fminf((t0 - last) / 1000, 0.1f); last = t0;
         const uint32_t r0 = g_reads, b0 = g_read_bytes; show_tick(); begin_picture(); const int r = ui_frame(keys, dt); static int slow; if (now_ms() - t0 > 60 && slow < 40) slow++, say("menu: %.1f ms for one picture (keys %x), %u reads of %u KB", now_ms() - t0, keys, (unsigned)(g_reads - r0), (unsigned)((g_read_bytes - b0) >> 10)); sound_idle(dt); cpu += now_ms() - t0; brightness(); vita2d_end_drawing(); vita2d_swap_buffers(); g_frame++;
-        if (++n == 300) { say("menu picture %.2f ms, %d corners' room; sounds %u KB, mixing %.2f ms (worst %.2f), %d started", cpu / n, g_room_at, ev_bytes() >> 10, snd_us / 1000.0 / (snd_blocks + 1), snd_worst / 1000.0, sound_events_played); n = 0; cpu = 0; }
-        if (r == UI_QUIT) { sceKernelExitProcess(0); }
-        if (r == UI_RACE && ui_replay()) { if (replay_choose(ui_replay())) { begin_picture(); ui_loading(); end_picture(); net_stop(); sound_close(); show_rest(); go_to(1); } }
-        else if (r == UI_RACE) { begin_picture(); ui_loading(); end_picture(); choice_out(ui_choice()); net_stop(); sound_close(); show_rest(); go_to(1); }
+        if (++n == 300) { say("menu picture %.2f ms, heap free %u MB, %d corners' room; sounds %u KB, mixing %.2f ms (worst %.2f), %d started", cpu / n, (unsigned)(heap_free() >> 20), g_room_at, ev_bytes() >> 10, snd_us / 1000.0 / (snd_blocks + 1), snd_worst / 1000.0, sound_events_played); n = 0; cpu = 0; }
+        if (r == UI_QUIT) { sceIoRemove(DIR "preloading"); sceKernelExitProcess(0); }
+        if (r == UI_RACE && ui_replay()) { if (replay_choose(ui_replay())) { begin_picture(); ui_loading(); end_picture(); net_stop(); show_rest(); go_to(1); } }
+        else if (r == UI_RACE) { begin_picture(); ui_loading(); end_picture(); choice_out(ui_choice()); net_stop(); show_rest(); go_to(1); }
     }
 }
 
@@ -704,13 +722,14 @@ int main(void) {
     sceKernelChangeThreadCpuAffinityMask(sceKernelGetThreadId(), SCE_KERNEL_CPU_MASK_USER_0);
     scePowerSetArmClockFrequency(444); scePowerSetBusClockFrequency(222); scePowerSetGpuClockFrequency(222);
     sceCtrlSetSamplingMode(SCE_CTRL_MODE_ANALOG_WIDE); setenv("RX_JOB_THREADS", "0", 1);
-    vita2d_init_advanced(1 << 20); vita2d_set_clear_color(0xff000000); g_ctx = vita2d_get_context(); g_font = vita2d_load_default_pgf(); script_read();
+soft_first(); vita2d_init_advanced(1 << 20); vita2d_set_clear_color(0xff000000); g_ctx = vita2d_get_context(); g_font = vita2d_load_default_pgf(); script_read();
+    int again = 0; if (setjmp(g_again)) { again = 1; vita2d_set_clear_color(0xff000000); script_read(); say("%s", g_soft_said); }
     FILE* a = fopen(DIR "choice.bin", "rb"); int race = a && fread(&g_choice, sizeof g_choice, 1, a) == 1 && g_choice.magic == CHOICE_MAGIC && g_choice.go;
     if (race) { g_cells = malloc((g_choice.ncells + 1) * sizeof *g_cells); race = g_cells && fread(g_cells, sizeof *g_cells, g_choice.ncells, a) == g_choice.ncells; } if (a) fclose(a);
-    if (race) { g_log_name = DIR "view.txt"; sceIoRemove(DIR "view-before.txt"); sceIoRename(DIR "view.txt", DIR "view-before.txt"); /* what a crash left is there for one more race */ const uint32_t no = 0; a = fopen(DIR "choice.bin", "r+b"); if (a) { fseek(a, offsetof(choice_file, go), SEEK_SET); fwrite(&no, 4, 1, a); fclose(a); } } /* asked for once: whatever happens, the next start is the menus */
-    if (!race) net_wake(), start_picture(); /* the network's module while there is room for it */
-    settings_read(DIR "settings.txt"); int want_lot = g_set.lot; /* apart: the setting itself is saved from the pause menu */ a = fopen(DIR "auto", "r"); if (a) { fclose(a); want_lot = 0; } { FILE* l = fopen(DIR "less", "r"); int v = 0, m = 0, u = 0, h = 0; void* b; if (l) { int any = 0; fscanf(l, "%d %d %d %d %d %d %d", &v, &m, &g_heap_left, &u, &h, &g_jitter, &any); if (any) g_lot_least = 0; fclose(l); if (race && u) sceKernelAllocMemBlock("less", SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, u << 20, NULL); for (; race && h > 0; h--) if (!(b = malloc(1 << 20)) || !memset(b, 1, 1 << 20)) break; if (race && v) sceKernelAllocMemBlock("less", SCE_KERNEL_MEMBLOCK_TYPE_USER_CDRAM_RW, v << 20, NULL); if (race && m) sceKernelAllocMemBlock("less", SCE_KERNEL_MEMBLOCK_TYPE_USER_MAIN_PHYCONT_RW, m << 20, NULL); } } /* testing: so many MB of video memory and of the memory apart are taken */
-    memory_say("at the start"); if (race) guard_loading(); if (g_fell && race) want_lot = 0, g_lot_why = "Practice lot: left out, the last loading stopped"; if (g_fell > 1 && race) g_art_after += 12u << 20; if (race && want_lot && !lot_room()) want_lot = 0; if (g_set.sound.on && !sound_open(DIR "sound/", &g_set.sound)) say("no sound: its files are missing (sound/)"); if (!race) { sound_first(); say("menu music from %.0f ms on", now_ms()); } if (!programs() || !room_setup()) { say("no drawing programs"); goto stop; }
+    if (race) { if (!again) g_log_name = DIR "view.txt", sceIoRemove(DIR "view-before.txt"), sceIoRename(DIR "view.txt", DIR "view-before.txt"); /* what a crash left is there for one more race */ const uint32_t no = 0; a = fopen(DIR "choice.bin", "r+b"); if (a) { fseek(a, offsetof(choice_file, go), SEEK_SET); fwrite(&no, 4, 1, a); fclose(a); } } /* asked for once: whatever happens, the next start is the menus */
+    if (!race) soft_begin(), net_wake(), start_picture(); /* the network's module while there is room for it */
+    settings_read(DIR "settings.txt"); int want_lot = g_set.lot; /* apart: the setting itself is saved from the pause menu */ a = fopen(DIR "auto", "r"); if (a) { fclose(a); want_lot = 0; } if (again) want_lot = 1; else if (!race) sound_in_heap = g_set.lot && g_set.preload; { FILE* l = fopen(DIR "less", "r"); int v = 0, m = 0, u = 0, h = 0; void* b; if (l) { int any = 0; fscanf(l, "%d %d %d %d %d %d %d", &v, &m, &g_heap_left, &u, &h, &g_jitter, &any); if (any) g_lot_least = 0; fclose(l); if (race && u) sceKernelAllocMemBlock("less", SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, u << 20, NULL); for (; race && h > 0; h--) if (!(b = malloc(1 << 20)) || !memset(b, 1, 1 << 20)) break; if (race && v) sceKernelAllocMemBlock("less", SCE_KERNEL_MEMBLOCK_TYPE_USER_CDRAM_RW, v << 20, NULL); if (race && m) sceKernelAllocMemBlock("less", SCE_KERNEL_MEMBLOCK_TYPE_USER_MAIN_PHYCONT_RW, m << 20, NULL); } } /* testing: so many MB of video memory and of the memory apart are taken */
+    files_limit(); memory_say("at the start"); if (race) guard_loading(); if (g_fell && race) want_lot = 0, g_lot_why = "Practice lot: left out, the last loading stopped"; if (g_fell > 1 && race) g_art_after += 12u << 20; if (race && want_lot && !again && !lot_room()) want_lot = 0; if (again) sound_volumes(&g_set.sound); if (g_set.sound.on && !sound_open(DIR "sound/", &g_set.sound)) say("no sound: its files are missing (sound/)"); if (!race) { sound_first(); say("menu music from %.0f ms on", now_ms()); } if ((!again && !programs()) || !room_setup()) { say("no drawing programs"); goto stop; }
     if (!race) { menus(); goto stop; }
     a = fopen(DIR "auto", "r"); if (a) { if (fscanf(a, "%f %f", &g_secs, &g_as_slow) < 1) g_secs = 15; fclose(a); } a = fopen(DIR "slow", "r"); if (a) { fscanf(a, "%f", &g_as_slow); fclose(a); }
     g_ui = ui_load_race(&g_choice); bar(0); *g_said = 0; track_art track; const int lot = want_lot && lot_art(); memory_say("before the art");
@@ -721,7 +740,7 @@ int main(void) {
     if (!lot && !pack_open(track_path(), &track, &g_vram, &g_ram, 1)) { if (!*g_said) say("cannot read all of the track's pack"); goto stop; }
     if (!extras_setup() || !party_art()) goto stop; if (!lot) { lot_room_free(); art_use(&track); }
     __asm__ volatile("vmrs %0, fpscr" : "=r"(g_fpscr)); pthread_t th; pthread_attr_t at; pthread_attr_init(&at); pthread_attr_setstacksize(&at, 1 << 20); /* uses 76 KB (tools/checked.sh) */
-    if (pthread_create(&th, &at, game, NULL)) { say("no thread for the game"); goto stop; }
+    if (again) { th = g_pre.event; __atomic_store_n(&g_lot_up, 1, __ATOMIC_RELEASE); PRE_SET(go, 1); } else if (pthread_create(&th, &at, game, NULL)) { say("no thread for the game"); goto stop; }
     if (lot && !lot_ride(&track)) { say("cannot read all of the track's pack"); goto stop; } vita2d_set_clear_color(0xffd0b090);
     while (!g_ready && !g_failed) { bar(g_bar); sceKernelDelayThread(200000); }
     if (g_failed) goto stop;
@@ -734,7 +753,7 @@ int main(void) {
         if (__atomic_load_n(&g_wait, __ATOMIC_ACQUIRE) & 4) mine = __atomic_exchange_n(&g_wait, mine, __ATOMIC_ACQ_REL) & 3;
         shot* o = &g_shot[mine]; if (RP.on == 2) o = tape_show(o); const int timed = n_pics == 5; if (timed) vita2d_wait_rendering_done(); /* one picture every 2 seconds is timed on the graphics chip */
         const double t1 = now_ms(); float vp[16]; const rx_camera eye = inside_eye(o); memcpy(g_eye, eye.position, 12); view_projection(&eye, vp); g_draws = g_tris = 0;
-        online_load(); guard_watch(); begin_picture();
+        online_load(NET_RIDERS); guard_watch(); begin_picture();
         { static int shots; if (shots != g_shots) { shots = g_shots; say("  at the shot: state %d, %d + %d bones, bike %.0f %.0f %.0f, rider %.0f %.0f %.0f, wrecked %d", o->state, o->nb, o->nr, o->bike[0][12], o->bike[0][13], o->bike[0][14], o->rider[0][12], o->rider[0][13], o->rider[0][14], o->wrecked); for (int i = 0; i < A.n; i++) say("  rider %d at %.0f %.0f %.0f, drawn %d", i, A.v[i].bike[12], A.v[i].bike[13], A.v[i].bike[14], A.v[i].shown); } }
         const double t2 = now_ms(); ground_draw(vp, g_eye); const double t3 = now_ms(); g_headless = o->inside ? g_set.inside_back ? 2 : 1 : 0; body_draw(&g_me, o->bike, o->nb, o->rider, o->nr, vp); g_headless = 0; const double tr = now_ms(); static int nr; nr = 0; if (g_online || o->state == RX_SESSION_COUNTDOWN || o->state == RX_SESSION_RACING) riders_pose(o, vp), nr = riders_draw(vp); const double t4 = now_ms(); n_riders += t4 - tr; party_who(o); party_props(o); party_lay(); scenery_draw(o->live, o->nl, vp);
         if (o->nb) { static double at; const double now = now_ms(); extras_draw(o->bike[0], o->b.velocity, o->roost, fminf(at ? (now - at) / 1000 : 0, 0.1f), vp); at = now; n_extra += now_ms() - now; }

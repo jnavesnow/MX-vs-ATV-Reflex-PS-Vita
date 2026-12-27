@@ -13,7 +13,7 @@ static const opt_row OPT_FRONT[] = {
     {"STR_OPT_EFFECTS", &g_set.sound.effects, 11, OPT_TENS, SAY_PERCENT}, {"STR_OPT_MUSIC", &g_set.sound.music, 11, OPT_TENS, SAY_PERCENT}, {"STR_OPT_ENGINE", &g_set.sound.engine, 11, OPT_TENS, SAY_PERCENT},
     {"Menu Sounds", &g_set.sound.menu, 11, OPT_TENS, SAY_PERCENT}, {"Crowd Sound", &g_set.sound.crowd, 2, OPT_ON, SAY_ON},
     {"STR_OPT_GAMESETTINGS"},
-    {"Rivals On Track", &g_set.riders, 7, OPT_FEW, SAY_FEW}, {"Rival Contact", &g_set.rider_contact, 2, OPT_ON, SAY_ON}, {"Practice Lot", &g_set.lot, 2, OPT_ON, SAY_ON}, {"Unlock Everything", &g_set.everything, 2, OPT_ON, SAY_ON}, {"Memory Limit", &g_set.limit, 2, OPT_ON, SAY_ON},
+    {"Rivals On Track", &g_set.riders, 7, OPT_FEW, SAY_FEW}, {"Rival Contact", &g_set.rider_contact, 2, OPT_ON, SAY_ON}, {"Practice Lot", &g_set.lot, 2, OPT_ON, SAY_ON}, {"Preload In Menus", &g_set.preload, 2, OPT_ON, SAY_ON}, {"Unlock Everything", &g_set.everything, 2, OPT_ON, SAY_ON}, {"Memory Limit", &g_set.limit, 2, OPT_ON, SAY_ON},
     {NULL}};
 static const opt_row OPT_PAUSE[] = {
     {"STR_OPT_DISPLAYSETTINGS"},

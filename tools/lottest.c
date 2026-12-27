@@ -33,7 +33,8 @@ static void cells_read(void) { const char* p = getenv("CELLS"); FILE* f = p ? fo
 static int shared(int k) { if (k >= LOT_RUTS_FROM && k < LOT_RUTS_TO) return 0; for (unsigned r = 0; r < sizeof LOT_OWN / sizeof *LOT_OWN; r++) if (k >= LOT_OWN[r][0] && k < LOT_OWN[r][1]) return 0; return 1; }
 static void* second(void* u) {
     struct rx_session* s = l_create(DATA_DIR "/game"); if (!s) { printf("FAIL lot create: %s\n", l_error(NULL)); exit(1); }
-    if (ncells && l_import(s, cells, ncells)) { printf("FAIL lot profile\n"); exit(1); } if (vehicle >= 0) l_vehicle(s, vehicle < 1000 ? 4 : 0, vehicle); wait_for(&created); const double t = now(); lot_facts f; if (!l_settle(&f)) { printf("FAIL settle\n"); exit(1); } printf("settled in %.0f ms: %.1f MB of its own in %d runs, %d pieces unlike\n", now() - t, f.bytes / 1048576.0, f.runs, f.unlike); settled = 1;
+    wait_for(&created); const double t = now(); lot_facts f; if (!l_settle(&f)) { printf("FAIL settle\n"); exit(1); } printf("settled in %.0f ms: %.1f MB of its own in %d runs, %d pieces unlike\n", now() - t, f.bytes / 1048576.0, f.runs, f.unlike); settled = 1;
+    if (ncells && l_import(s, cells, ncells)) { printf("FAIL lot profile\n"); exit(1); } if (vehicle >= 0) l_vehicle(s, vehicle < 1000 ? 4 : 0, vehicle); 
     if (l_drive(s, NULL)) { printf("FAIL lot: %s\n", l_error(s)); exit(1); } *l_trim = 21; *l_trim_early = 49; rx_camera cam; rx_bike_state b; int i = 0;
     for (; i < 400 && !(l_state(s) == RX_SESSION_RACING && !l_cam(s, &cam)); i++) if (l_step(s, 1 / 60.f)) { printf("FAIL lot start: %s\n", l_error(s)); exit(1); }
     for (i = 0; i < 1500 || (lot == 1 && !ready); i++) { rx_pad p[4]; pads(p, i); l_input(s, NULL, p, 1); if (l_step(s, 1 / 60.f)) { printf("FAIL lot step %d: %s\n", i, l_error(s)); exit(1); } if (i < 1500 && !l_bike(s, &b)) mix(&hl, &b); if (lot == 1 && !ready) usleep(100); }
@@ -49,9 +50,8 @@ int main(int c, char** v) {
     }
     cells_read(); if (!rx_mem_init()) return 1; /* first: the lot starts up in its heap */
     if (lot) { l_borrow(rx_vita_range(RX_VITA_HEAP_LO + (160u << 20)), rx_vita_range, take, drop); pthread_create(&th, &at, second, NULL); }
-    s = rx_session_create(DATA_DIR "/game"); if (!s) { printf("FAIL create %s\n", rx_session_last_error(NULL)); return 1; } if (ncells && rx_session_profile_import(s, cells, ncells)) { printf("FAIL profile\n"); return 1; } if (vehicle >= 0) rx_session_set_vehicle(s, vehicle < 1000 ? 4 : 0, vehicle);
-    if (lot) { kept = malloc(LOT_TOP << 16); memcpy(kept, rx_vita_range(RX_VITA_HEAP_LO), LOT_TOP << 16); }
-    created = 1; if (lot) wait_for(&settled); rx_vita_spare = lot != 0; if (lot == 2) wait_for(&left);
+    s = rx_session_create(DATA_DIR "/game"); if (!s) { printf("FAIL create %s\n", rx_session_last_error(NULL)); return 1; }     if (lot) { kept = malloc(LOT_TOP << 16); memcpy(kept, rx_vita_range(RX_VITA_HEAP_LO), LOT_TOP << 16); }
+    created = 1; if (lot) wait_for(&settled); if (ncells && rx_session_profile_import(s, cells, ncells)) { printf("FAIL profile\n"); return 1; } if (vehicle >= 0) rx_session_set_vehicle(s, vehicle < 1000 ? 4 : 0, vehicle); rx_vita_spare = lot != 0; if (lot == 2) wait_for(&left);
     rx_event_spec e; rx_session_event_default(&e); snprintf(e.location, sizeof e.location, "%s", v[1]); snprintf(e.event_type, sizeof e.event_type, "%s", v[2]); e.riders = 1; rx_session_replay_begin_event(s, &R); if (rx_session_event_load(s, &e)) { printf("FAIL event: %s\n", rx_session_last_error(s)); return 1; }
     rx_trim = 21; rx_trim_early = 49; rx_camera cam; int i = 0; for (; i < 4000 && !(rx_session_get_state(s) == RX_SESSION_COUNTDOWN && !rx_session_camera(s, &cam)) && rx_session_get_state(s) != RX_SESSION_RACING; i++) if (confirm(s), rx_session_advance_dt(s, 1 / 60.f)) { printf("FAIL start: %s\n", rx_session_last_error(s)); return 1; }
     ready = 1; if (lot) wait_for(&left);

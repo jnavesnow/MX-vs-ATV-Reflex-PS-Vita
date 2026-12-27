@@ -74,6 +74,7 @@ static unsigned order(unsigned x, unsigned y, unsigned w, unsigned h) { /* the c
 }
 unsigned (*g_pixels_known)(const uint8_t* d, unsigned n); /* bodies.c: the same picture once */
 unsigned pack_pixels(int w, int h, uint8_t* const* rgba, int levels, int alpha) {
+    if (getenv("BAKE_DUMP")) { static int n; char f[256]; snprintf(f, sizeof f, "%s/%03d.ppm", getenv("BAKE_DUMP"), n++); FILE* o = fopen(f, "wb"); if (o) { fprintf(o, "P6 %d %d 255\n", w, h); for (int i = 0; i < w * h; i++) { const int a8 = rgba[0][i * 4 + 3]; for (int k = 0; k < 3; k++) fputc(rgba[0][i * 4 + k] * a8 / 255 + (k == 2 ? (255 - a8) / 2 : 0), o); } fclose(o); } } /* looking at what is packed: see-through is dark blue */
     static uint8_t buf[4 << 20]; uint32_t n = 0; const int bs = alpha ? 16 : 8;
     for (int l = 0; l < levels; l++) {
         const int lw = w >> l, lh = h >> l, bw = lw / 4, bh = lh / 4;

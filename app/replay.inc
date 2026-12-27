@@ -1,6 +1,6 @@
 /* ---- Replays: a race is kept as what went into the game's core: the length of every step, the pad, and what the drawing side gave it (bumps, who is out). The same put in
  * again makes the same race (tools/replay.c), so all of it comes back: the ruts, the falls, the display, the sound. On the way the bike's place is compared with the kept one. ---- */
-int rx_vita_seed(uint32_t seed);
+int rx_vita_seed(uint32_t seed); extern int rx_vita_forest;
 
 static int replay_can(void) { const ev_choice* e = &g_choice.ev; return !g_online && !party() && strcmp(e->activity, "FreeRide") && !e->challenge[0] && !g_secs; }
 static void rp_put(const void* d, uint32_t n) {
@@ -22,6 +22,7 @@ static void replay_open(void) {
     if (z && RP.all && fread(z, 1, RP.h.packed, f) == RP.h.packed && uncompress(RP.all, &got, z, RP.h.packed) == Z_OK && got == RP.h.raw && before + RP.h.stream + RP.h.notes * sizeof(rp_note) == got) {
         RP.in = RP.all + before; RP.size = RP.h.stream; RP.note = malloc(RP.h.notes * sizeof(rp_note) + 1); RP.nnotes = RP.h.notes; if (RP.note) { memcpy(RP.note, RP.in + RP.size, RP.nnotes * sizeof(rp_note)); RP.on = 2; g_set.riders = RP.h.riders; T.total = replay_length(); }
     }
+    if (RP.on == 2 && RP.h.build < 11) rx_vita_forest = 1; /* the trees were solid then */
     free(z); fclose(f); say(RP.on == 2 ? "replay: %s, %u steps, %u bytes" : "replay: %s is damaged", name, (unsigned)RP.h.steps, (unsigned)RP.size);
 }
 /* the game's thread, before a step. at: the bike */

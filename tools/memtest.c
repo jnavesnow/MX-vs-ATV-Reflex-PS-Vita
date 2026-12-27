@@ -38,8 +38,9 @@ static void trap_out(const char*path){ static uint8_t piece[6][1024]; int n=0,w=
 static void ruts(const char* when){ static const uint32_t a[3]={0x12c38970,0x13038a50,0x13438b50}; if(!getenv("RUTS"))return; for(int k=0;k<3;k++){const uint32_t*p=(void*)rx_host(a[k]);int d=0;for(int i=1;i<1<<20;i++)d+=p[i]!=p[0];printf("ruts %s %08x: %08x, %d differ\n",when,a[k],p[0],d);} }
 static int ruts2(void){ static int worst=-1; static const uint32_t a[3]={0x12c38970,0x13038a50,0x13438b50}; if(!getenv("RUTS"))return 0; int d=0; for(int k=0;k<3;k++){const uint32_t*p=(void*)rx_host(a[k]);for(int i=0;i<1<<20;i++)d+=p[i]!=0;} if(d>worst)printf("ruts while loading: %d not zero\n",worst=d); return 0; }
 int main(int c,char**v){ setenv("RX_JOB_THREADS","0",1); t0=now(); struct rx_session* s=rx_session_create(DATA_DIR "/game"); if(!s){printf("create: %s\n",rx_session_last_error(NULL));return 1;} tell("create"); ruts("start"); if(getenv("BIG"))biggest(); pages(1);
+ if(getenv("TRAP"))trap_on(); /* right after the start: the profile and the vehicle come once an event is chosen (app/soft.inc) */
  {const char*p=getenv("CELLS");FILE*f=p?fopen(p,"rb"):NULL;if(f){static char m[4<<20];int n=fread(m,1,sizeof m,f)/sizeof(rx_profile_cell);fclose(f);if(rx_session_profile_import(s,(void*)m,n)){printf("step: profile not taken\n");return 1;}}}
- {const char*e=getenv("VEHICLE");int o=4,id;if(e&&sscanf(e,"%d %d",&o,&id)==2&&rx_session_set_vehicle(s,o,id))printf("vehicle not set\n");} if(getenv("TRAP"))trap_on(); const int lot=!strcmp(v[1],"lot");
+ {const char*e=getenv("VEHICLE");int o=4,id;if(e&&sscanf(e,"%d %d",&o,&id)==2&&rx_session_set_vehicle(s,o,id))printf("vehicle not set\n");} const int lot=!strcmp(v[1],"lot");
  if(lot){ if(rx_session_test_drive_start(s,NULL)){printf("lot: %s\n",rx_session_last_error(s));return 1;} }
  else { rx_event_spec e; rx_session_event_default(&e); snprintf(e.location,sizeof e.location,"%s",v[1]); snprintf(e.event_type,sizeof e.event_type,"%s",v[2]); e.riders=1; if(rx_session_event_load(s,&e)){printf("event: %s\n",rx_session_last_error(s));return 1;} }
  tell("loaded"); rx_trim=21; rx_trim_early=49; rx_camera cam; int i=0;

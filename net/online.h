@@ -22,13 +22,14 @@ const char* net_name(void);
 void net_loaded(void);  /* ours stands at the gate */
 enum { NET_WAIT, NET_GO, NET_ALONE };
 /* before that, on the practice lot: */ void net_lot_loaded(void); int net_lot(void); /* 0 someone is still loading, 1 everyone can begin, 2 someone has begun: go to the gate */ void net_lot_begin(void);
+void net_lot_state(const float (*bike)[16], const float (*rider)[16]); /* ours on the practice lot, 10 times a second; and theirs there, as net_between: */
 int net_go(void);       /* everyone does: go; ALONE: nobody came, or the connection was lost */
 typedef struct { int id, slot, gone, nb, nr, laps, along; uint32_t finish; float best; body_choice look; char name[32]; uint8_t node[2][96]; net_parts parts; } net_rider;
 int net_rider_at(int i, net_rider* r); /* i < NET_RIDERS - 1; 0: not known yet */
 /* where rider i is now: two moments of theirs and how far between them (above 1: a little beyond the last one). 0: nothing recent */
 typedef struct { float at[2][3]; int16_t q[7 * 192]; float clock; } net_pose;
 void net_wake(void); /* the Vita's network, once */
-int net_between(int i, net_pose* a, net_pose* b, float* t);
+int net_between(int i, net_pose* a, net_pose* b, float* t); int net_lot_between(int i, net_pose* a, net_pose* b, float* t);
 void net_state(int laps, int along, const float (*bike)[16], const float (*rider)[16]); /* ours, 10 times a second */
 /* contact: who notices one tells the other, whose picture of it is a quarter of a second different (i as in net_rider_at) */
 void net_hit(int i, const float dv[3], int crash);
