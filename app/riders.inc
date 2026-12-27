@@ -63,12 +63,13 @@ static void online_line(const ev_choice* e) { /* the race's way, from any record
         if (fread(&A.h, sizeof A.h, 1, f) == 1 && A.h.magic == AI_MAGIC && !fseek(f, sizeof A.h + A.h.riders * sizeof *A.r, SEEK_SET) && (A.line = malloc(A.h.points * 12)) && fread(A.line, 12, A.h.points, f) != A.h.points) free(A.line), A.line = NULL; fclose(f); }
     if (!A.line) A.h.points = 0;
 }
-static void online_load(int most) { /* so many at a time */
+static void online_load(int most, uint32_t room) { /* so many at a time; those who fit in so much graphics memory */
     for (int i = 0; g_online && i < NET_RIDERS - 1; i++) {
         int k = 0; while (k < A.n && N.who[k] != i) k++; net_rider r; if (k < A.n || A.n == RIVALS || !net_rider_at(i, &r)) continue; static int bad; if (bad >> i & 1) continue;
         ai_rider* o = &A.r[A.n]; rival* v = &A.v[A.n]; memset(o, 0, sizeof *o); o->look = r.look; if (r.parts.n) gfx_parts(r.look.vehicle, r.parts.model, r.parts.part, r.parts.n); snprintf(o->name, sizeof o->name, "%s", r.name); o->nb = r.nb; o->nr = r.nr; memcpy(o->node, r.node, sizeof o->node);
+        const uint32_t need = room != ~0u ? body_need(&o->look) : 0; if (need > room) { static int told; if (!(told >> i & 1)) told |= 1 << i, say("online rider %d waits for the race: %u KB needed, %u free", A.n + 1, (unsigned)(need >> 10), (unsigned)(room >> 10)); continue; }
         for (int j = 0; j < 96; j++) for (int c = 0; c < 16; c++) v->mb[j][c] = v->mr[j][c] = c % 5 == 0; if (!body_load(&v->b[0], &o->look, 1, &g_vram) || !body_load(&v->b[1], &o->look, 2, &g_vram)) { say("no pictures for an online rider"); bad |= 1 << i; continue; }
-        N.who[A.n++] = i; A.all = A.n; say("online rider %d in", A.n); if (!--most) return;
+        N.who[A.n++] = i; A.all = A.n; if (need) say("online rider %d in: %u KB of %u", A.n, (unsigned)(need >> 10), (unsigned)(room >> 10)); else say("online rider %d in", A.n); if (!--most) return;
     }
 }
 /* the nodes the others need of us: those the simpler models hang on */

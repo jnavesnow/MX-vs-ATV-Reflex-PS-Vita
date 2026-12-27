@@ -60,6 +60,6 @@ NONE(net_state)
 NONE(net_stop)
 NONE(net_wake)
 NONE(net_was_hit)
-int L_rx_trim, L_rx_trim_early, L_rx_vita_zone; const char* net_name(void) { return ""; } void __real_abort(void) { abort(); }
+int L_rx_trim, L_rx_trim_early, L_rx_vita_zone; float L_rx_vita_aside; const char* net_name(void) { return ""; } void __real_abort(void) { abort(); }
 int send_replay(const char* d, const char* p, const char* n) { return 0; } int send_state(char* t, int n) { return 0; } void send_forget(void) {}
 char app_data_first[64], app_data_last[64], app_bss_first[64], app_bss_last[64]; void soft_begin(void) {} unsigned soft_end(int* p, int* f) { *p = *f = 0; return 0; } void soft_gone(void* p) {} void* soft_had(void* p) { return p; } void soft_too(int t) {}

@@ -35,10 +35,12 @@ edit("game/build_activity_driver.c", "        for (int32_t k = 0x10; k < I32(A, 
      "        extern int rx_vita_zone;\n        for (int32_t k = 0x10 + (rx_vita_zone > 0 && rx_vita_zone < I32(A, 0x880) - 0x10 ? rx_vita_zone : 0); k < I32(A, 0x880); k++) {\n")
 edit("game/build_activity_driver.c", "        int32_t k = I32(p, 0x1dc);\n        if (k == -1) {\n",
      "        int32_t k = I32(p, 0x1dc);\n        extern int rx_vita_zone; extern int rx_vita_gate_was, rx_vita_gate_of; rx_vita_gate_was = k; rx_vita_gate_of = I32(A, 0x880); if (rx_vita_zone >= 0 && I32(A, 0x880) > 0) { /* online: side by side about the gate the game had picked, which is the same one for everybody; on a grid from its front */ const int32_t of = I32(A, 0x880); k = ((k >= 4 ? k - 2 : 0) + rx_vita_zone) % of; SU32(p, 0x1dc, (uint32_t)k); }\n        if (k == -1) {\n")
+edit("game/build_activity_freeride_run.c", "            SU32(d, 0x10, U32(out, 0x20)); SU32(d, 0x14, U32(out, 0x24)); SU32(d, 0x18, U32(out, 0x28));\n            SU32(used, 4u * (uint32_t)slot, 1);\n",
+     "            SU32(d, 0x10, U32(out, 0x20)); SU32(d, 0x14, U32(out, 0x24)); SU32(d, 0x18, U32(out, 0x28));\n            SU32(used, 4u * (uint32_t)slot, 1);\n            { extern float rx_vita_aside; if (rx_vita_aside != 0) { const float x = F32(d, 0x10), z = F32(d, 0x18), n = rx_vita_aside / sqrtf(x * x + z * z); SF32(d, 0, F32(d, 0) - z * n); SF32(d, 8, F32(d, 8) + x * n); } }\n")
 # the ground for a renderer that keeps its own copy: no second 16 MB copy here, only the rectangle that changed since the last call
 p = gen / "api/rx_session.c"
 p.write_text(p.read_text() + """
-int rx_vita_zone = -1, rx_vita_gate_was, rx_vita_gate_of; /* zone: online, which of the riders we are; -1: the gate the game gives */
+int rx_vita_zone = -1, rx_vita_gate_was, rx_vita_gate_of; float rx_vita_aside; /* feet to the right of the start place: the riders on an online practice lot */ /* zone: online, which of the riders we are; -1: the gate the game gives */
 int rx_vita_terrain(struct rx_session* s, rx_terrain_info* out, int32_t rect[4]) {
     if (!session_ok(s)) return 1;
     memset(out, 0, sizeof *out);

@@ -13,7 +13,7 @@ A fan-made port of MX vs. ATV Reflex (2009) to the PlayStation Vita: the game's 
 
 | File | What it is |
 |---|---|
-| [reflex-vita.vpk](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/reflex-vita.vpk) | the game's program for the Vita (version 01.21) |
+| [reflex-vita.vpk](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/reflex-vita.vpk) | the game's program for the Vita (version 01.22) |
 | [reflex-data-builder.exe](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/reflex-data-builder.exe) | makes the data files from your own Steam copy, for 64-bit Windows 10 or 11 (so far only tested in Wine) |
 | [reflex-data-builder.dmg](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/reflex-data-builder.dmg) | the same for Macs with an Apple chip and macOS 26 or newer |
 | [replay-exporter.dmg](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/replay-exporter.dmg) | turns replays into films, for Macs with an Apple chip and macOS 26 or newer |

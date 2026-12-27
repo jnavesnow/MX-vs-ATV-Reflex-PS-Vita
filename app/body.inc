@@ -107,6 +107,17 @@ static int body_load(body* b, const body_choice* c, int level, pool* where) {
     for (int k = 0; k < 3; k++) if (!(b->out[k] = gpu(where, b->skins * sizeof(pack_vert) + 64)) || !(b->lit[k] = gpu(where, b->stills * 4 + 64))) return 0;
     return b->n;
 }
+/* the graphics memory body_load will take for the two simpler models, with the pictures that are not here yet (a little more where a helmet's strap has another) */
+static uint32_t body_need(const body_choice* c) {
+    static uint32_t seen[160]; int n = 0; uint32_t all = 0; if (!bodies_open()) return 0;
+    for (int level = 1; level < 3; level++) { uint32_t skins = 0, stills = 0;
+        for (int g = -1; g <= (int)c->ngear; g++) { const uint32_t key = g < 0 ? c->vehicle : g < (int)c->ngear ? c->gear[g] : c->goggles; const body_set* s = key ? body_find(key, g >= 0, level) : NULL; if (!s) continue; const int strap = g == (int)c->ngear;
+            for (uint32_t k = 0; k < (strap ? 1 : s->n); k++) { const body_piece* p = &B.p[B.l[s->first + k]]; const uint32_t t = strap ? s->strap : p->tex; int i = 0; while (i < n && seen[i] != t) i++;
+                if (t < B.ntex && !B.have[t] && i == n) { all += (B.t[t].t.bytes + 63) & ~63u; if (n < 160) seen[n++] = t; } if (strap) break;
+                all += (((p->ni + (p->ni & 1)) * 2) + 63) & ~63u; if (p->nbones != 1) skins += p->nv; else stills += (p->nv + 7) & ~7u, all += (p->nv * sizeof(pack_vert) + 63) & ~63u; } }
+        all += 3 * (skins * sizeof(pack_vert) + stills * 4 + 256); }
+    return all;
+}
 /* ---- the menus' reader: everything body_load will ask for, in the order it lies on the card, neighbours in one go ---- */
 typedef struct { uint32_t at, n; } wanted; static wanted g_wanted[640]; static int g_nwanted;
 static void want(uint32_t at, uint32_t n) { for (int i = 0; i < g_nwanted; i++) if (g_wanted[i].at == at && g_wanted[i].n == n) return; if (!keep_find(at, n) && g_nwanted < 640) g_wanted[g_nwanted++] = (wanted){at, n}; }

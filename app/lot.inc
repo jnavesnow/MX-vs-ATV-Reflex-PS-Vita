@@ -10,7 +10,7 @@
 #define L_CORE(f) extern __typeof__(f) L_##f
 L_CORE(rx_session_create); L_CORE(rx_session_destroy); L_CORE(rx_session_advance_dt); L_CORE(rx_session_get_state); L_CORE(rx_session_set_input); L_CORE(rx_session_bike); L_CORE(rx_session_camera); L_CORE(rx_session_last_error);
 L_CORE(rx_session_set_vehicle); L_CORE(rx_session_profile_import); L_CORE(rx_session_bike_pose); L_CORE(rx_session_rider_pose); L_CORE(rx_session_onboard_state); L_CORE(rx_vita_terrain); L_CORE(rx_session_terrain_heights);
-extern int L_rx_vita_zone; L_CORE(rx_session_vehicle_audio); L_CORE(rx_session_sound); L_CORE(rx_session_vehicle_audio_finished); L_CORE(rx_session_first_person_view);
+extern float L_rx_vita_aside; L_CORE(rx_session_vehicle_audio); L_CORE(rx_session_sound); L_CORE(rx_session_vehicle_audio_finished); L_CORE(rx_session_first_person_view);
 extern int L_rx_session_test_drive_start(struct rx_session* s, void* options), L_rx_trim, L_rx_trim_early; extern uint32_t L_rx_vita_stray_bytes(void);
 extern __typeof__(lot_borrow) L_lot_borrow; extern __typeof__(lot_settle) L_lot_settle; int rx_mem_init(void); uint8_t* rx_vita_range(uint32_t at); extern void (*rx_vita_leaving)(void);
 static struct { volatile int on, begun, settled, riding, set, failed, gone, no_event, quit, loaded, go, art_done, art_ok, late; pool pictures; SceUID room; uint8_t* at; uint32_t left, size; track_art* track; } g_lot = {.room = -1, .pictures = {0, 0, SCE_KERNEL_MEMBLOCK_TYPE_USER_CDRAM_RW, 0, 1}};
@@ -57,7 +57,8 @@ static void lot_hand_over(struct rx_session* s, int* mine, float dt) {
 }
 /* the others of a multiplayer race who are on the lot too: loaded once the track's art is in, which goes first; the race has them then */
 static void lot_others(const float vp[16]) {
-    SceKernelFreeMemorySizeInfo m = {sizeof m}; if (LOT_GET(art_done) && sceKernelGetFreeMemorySize(&m) >= 0) { static int told; if (m.size_cdram + g_vram.left >= 3u << 20) online_load(1); /* one takes about 2 MB */ else if (A.n < g_online - 1 && !told++) say("lot: %d of the others here, no room for more (%u KB)", A.n, (unsigned)((m.size_cdram + g_vram.left) >> 10)); }
+    static double tried; SceKernelFreeMemorySizeInfo m = {sizeof m}; if (A.n < g_online - 1 && LOT_GET(art_done) && now_ms() - tried > 500 && sceKernelGetFreeMemorySize(&m) >= 0) { /* blocks of 2 MB; the end of one may be too small for a picture */
+        tried = now_ms(); const uint32_t have = g_vram.left + (m.size_cdram & ~((2u << 20) - 1)), waste = 384u << 10; online_load(1, have > waste ? have - waste : 0); }
     for (int i = 0; i < A.n; i++) {
         rival* v = &A.v[i]; const ai_rider* r = &A.r[i]; float t, q[4], p[3]; v->shown = 0; if (!net_lot_between(N.who[i], &N.a, &N.b, &t)) continue;
         for (uint32_t n = 0; n < r->nb + r->nr; n++) {
@@ -65,6 +66,7 @@ static void lot_others(const float vp[16]) {
             for (int j = 0; j < 3; j++) { const float s = N.a.at[part][j] + x[4 + j] / 128.0f; p[j] = s + (N.b.at[part][j] + y[4 + j] / 128.0f - s) * t; } ai_matrix(q, p, part ? v->mr[r->node[1][n - r->nb]] : v->mb[r->node[0][n]]);
             if (!n) { memcpy(v->bike, v->mb[r->node[0][0]], 64); const float *b = v->bike, lo[3] = {b[12] - 6, b[13] - 5, b[14] - 6}, hi[3] = {b[12] + 6, b[13] + 8, b[14] + 6}, dx = b[12] - g_eye[0], dz = b[14] - g_eye[2]; if (outside(vp, lo, hi)) break; v->shown = dx * dx + dz * dz < 70 * 70 ? 1 : 2; }
         }
+        { static double said[RIVALS]; const double now = now_ms(); if (now - said[i] > 5000) { said[i] = now; const float* w = v->mb[r->node[0][0]]; say("lot: rider %d at %.0f %.0f %.0f, %.0f ft from our camera%s", i, w[12], w[13], w[14], sqrtf((w[12] - g_eye[0]) * (w[12] - g_eye[0]) + (w[14] - g_eye[2]) * (w[14] - g_eye[2])), v->shown ? ", drawn" : ", out of view"); } }
         static int seen; if (v->shown && !(seen >> i & 1)) seen |= 1 << i, say("lot: rider %d is here, at %.0f %.0f %.0f", i, v->bike[12], v->bike[13], v->bike[14]);
     }
 }
@@ -87,7 +89,7 @@ static void* lot_run(void* unused) {
     if (!ok) { LOT_BAD("no memory"); LOT_SET(failed, 1); L_rx_session_destroy(s); return NULL; } LOT_SET(settled, 1);
     pre_wait();
     if (g_choice.ncells) L_rx_session_profile_import(s, g_cells, g_choice.ncells); if (c->equip) L_rx_session_set_vehicle(s, c->vehicle_owner, c->vehicle_id);
-    if (g_online) L_rx_vita_zone = net_slot(); /* the lot has four starting places */ if (L_rx_session_test_drive_start(s, NULL)) { LOT_BAD("%s", L_rx_session_last_error(s)); goto out; } L_rx_trim = 21; L_rx_trim_early = 17 | 32; rx_camera cam;
+    if (g_online) { static const float aside[] = {-4, 4, -12, 12}; L_rx_vita_aside = aside[net_slot() & 3]; } /* side by side at the start place: the lot's other three are up to 700 ft away, and nobody saw anybody */ if (L_rx_session_test_drive_start(s, NULL)) { LOT_BAD("%s", L_rx_session_last_error(s)); goto out; } L_rx_trim = 21; L_rx_trim_early = 17 | 32; rx_camera cam;
     for (int i = 0; i < 400 && !(L_rx_session_get_state(s) == RX_SESSION_RACING && !L_rx_session_camera(s, &cam)); i++) if (L_rx_session_advance_dt(s, 1 / 60.0f)) { LOT_BAD("%s", L_rx_session_last_error(s)); goto out; }
     g_terrain = L_rx_vita_terrain; g_heights = L_rx_session_terrain_heights; if (!heights_setup(s)) goto out;
     static const core_calls calls = {L_rx_session_vehicle_audio, L_rx_session_sound, L_rx_session_vehicle_audio_finished, lot_first_person}; sound_lot_open(s, &calls);
@@ -132,7 +134,7 @@ static int lot_ride(track_art* track) {
         for (;;) {
             for (int k = 0; k < 100 && !(__atomic_load_n(&g_wait, __ATOMIC_ACQUIRE) & 4) && !LOT_GET(failed); k++) sceKernelDelayThread(500);
             if (__atomic_load_n(&g_wait, __ATOMIC_ACQUIRE) & 4) mine = __atomic_exchange_n(&g_wait, mine, __ATOMIC_ACQ_REL) & 3;
-            const int ready = LOT_GET(loaded) && LOT_GET(art_done); if (ready && !told++) { g_script_ready = 1; ready_at = now_ms(); struct mallinfo m = mallinfo(); say("lot: event ready after %.1f s; heap free %u KB", ready_at / 1000, (unsigned)(((unsigned)_newlib_heap_size_user - m.uordblks) >> 10)); }
+            const int ready = LOT_GET(loaded) && LOT_GET(art_done); if (ready && !told++) { g_script_ready = 1; ready_at = now_ms(); struct mallinfo m = mallinfo(); SceKernelFreeMemorySizeInfo f = {sizeof f}; sceKernelGetFreeMemorySize(&f); say("lot: event ready after %.1f s; video %u KB free, main %u, heap %u", ready_at / 1000, (unsigned)((f.size_cdram + g_vram.left) >> 10), (unsigned)(f.size_user >> 10), (unsigned)(((unsigned)_newlib_heap_size_user - m.uordblks) >> 10)); }
             if (g_lot_go) { say("lot: put away early, the event was refused memory (%u KB; %u of %u KB used)", (unsigned)(g_short[0].n >> 10), (unsigned)(g_short[0].used >> 10), (unsigned)(_newlib_heap_size_user >> 10)); g_lot_why = "Practice lot: closed, the race needs its memory"; break; }
             if (!ready && !g_held && !(pictures % 8) && (unsigned)_newlib_heap_size_user - mallinfo().uordblks < 1000u << 10) { say("lot: put away early, the event needs its memory"); g_lot_why = "Practice lot: closed, the race needs its memory"; break; }
             const unsigned keys = menu_keys(); if (ready && g_online) net_lot_loaded(); const int begin = !ready ? 0 : g_online ? net_lot() : 1; if (begin && keys & UI_START && g_online) net_lot_begin();
