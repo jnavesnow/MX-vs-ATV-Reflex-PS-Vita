@@ -24,6 +24,7 @@ static inline int sceKernelGetProcessTime(SceKernelSysClock* c) { *c = sceKernel
 static inline int sceKernelDelayThread(SceUInt us) { return 0; }
 /* ---- threads: there is one ---- */
 typedef int (*SceKernelThreadEntry)(SceSize, void*);
+enum { SCE_SEEK_SET }; static inline int sceIoRead(SceUID f, void* p, SceSize n) { return -1; } static inline int sceIoLseek32(SceUID f, int at, int from) { return -1; } /* the sharper dirt's thread, which never starts here */
 static inline SceUID sceKernelCreateThread(const char* n, SceKernelThreadEntry e, int p, SceSize s, unsigned a, int c, const void* o) { return -1; }
 static inline int sceKernelStartThread(SceUID t, SceSize n, void* p) { return -1; }
 #define sceKernelGetThreadId() 0
@@ -34,7 +35,7 @@ static inline int sceKernelStartThread(SceUID t, SceSize n, void* p) { return -1
 #define sceKernelSignalSema(s, n) 0
 #define sceKernelExitProcess(c) exit(c)
 #define sceKernelPowerTick(x) 0
-enum { SCE_KERNEL_CPU_MASK_USER_0 = 1, SCE_KERNEL_CPU_MASK_USER_1 = 2, SCE_KERNEL_CPU_MASK_USER_2 = 4 };
+enum { SCE_KERNEL_CPU_MASK_USER_0 = 1, SCE_KERNEL_CPU_MASK_USER_1 = 2, SCE_KERNEL_CPU_MASK_USER_2 = 4, SCE_KERNEL_CPU_MASK_USER_ALL = 7 };
 /* ---- memory ---- */
 enum { SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, SCE_KERNEL_MEMBLOCK_TYPE_USER_RW_UNCACHE, SCE_KERNEL_MEMBLOCK_TYPE_USER_CDRAM_RW, SCE_KERNEL_MEMBLOCK_TYPE_USER_MAIN_PHYCONT_RW, SCE_KERNEL_MEMBLOCK_TYPE_USER_MAIN_PHYCONT_NC_RW };
 typedef struct { int size, size_user, size_cdram, size_phycont; } SceKernelFreeMemorySizeInfo;
@@ -83,7 +84,7 @@ static inline int vita_texture(SceGxmTexture* t, const void* d, int f, int w, in
 #define SCE_GXM_MEMORY_ATTRIB_RW 0
 typedef struct { int kind; } SceGxmProgram; typedef int SceGxmProgramParameter; typedef const SceGxmProgram* SceGxmShaderPatcherId; typedef struct { int none; } SceGxmShaderPatcher; typedef struct { int none; } SceGxmContext;
 typedef struct { int streamIndex, offset, format, componentCount, regIndex; } SceGxmVertexAttribute; typedef struct { int stride, indexSource; } SceGxmVertexStream;
-enum { SCE_GXM_ATTRIBUTE_FORMAT_F32, SCE_GXM_ATTRIBUTE_FORMAT_U8N, SCE_GXM_INDEX_SOURCE_INDEX_16BIT = 0, SCE_GXM_COLOR_MASK_ALL = 15, SCE_GXM_OUTPUT_REGISTER_FORMAT_UCHAR4 = 0, SCE_GXM_MULTISAMPLE_NONE = 0, SCE_GXM_CULL_NONE = 0, SCE_GXM_PRIMITIVE_TRIANGLES = 0, SCE_GXM_INDEX_FORMAT_U16 = 0 };
+enum { SCE_GXM_ATTRIBUTE_FORMAT_F32, SCE_GXM_ATTRIBUTE_FORMAT_U8N, SCE_GXM_ATTRIBUTE_FORMAT_U16N, SCE_GXM_INDEX_SOURCE_INDEX_16BIT = 0, SCE_GXM_COLOR_MASK_ALL = 15, SCE_GXM_OUTPUT_REGISTER_FORMAT_UCHAR4 = 0, SCE_GXM_MULTISAMPLE_NONE = 0, SCE_GXM_CULL_NONE = 0, SCE_GXM_PRIMITIVE_TRIANGLES = 0, SCE_GXM_INDEX_FORMAT_U16 = 0 };
 enum { SCE_GXM_BLEND_FUNC_ADD, SCE_GXM_BLEND_FUNC_REVERSE_SUBTRACT }; enum { SCE_GXM_BLEND_FACTOR_ZERO, SCE_GXM_BLEND_FACTOR_ONE, SCE_GXM_BLEND_FACTOR_SRC_ALPHA, SCE_GXM_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA, SCE_GXM_BLEND_FACTOR_SRC_COLOR, SCE_GXM_BLEND_FACTOR_DST_COLOR };
 enum { SCE_GXM_DEPTH_FUNC_LESS_EQUAL, SCE_GXM_DEPTH_FUNC_ALWAYS }; enum { SCE_GXM_DEPTH_WRITE_DISABLED, SCE_GXM_DEPTH_WRITE_ENABLED };
 typedef struct { int colorMask, colorFunc, alphaFunc, colorSrc, colorDst, alphaSrc, alphaDst; } SceGxmBlendInfo;

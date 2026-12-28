@@ -57,3 +57,12 @@ int x_material(const char* db, const char* pkg, int k, int (*wanted)(const char*
     return 0;
 }
 void x_facts(int* nodes, int* mx, float rest[96][16]) { *nodes = g_bike_nodes; *mx = g_is_mx; memcpy(rest, g_bike_rest, sizeof g_bike_rest); }
+/* BAKE_LOOKS=1: what the game's material asks for (seen through? alpha test? written into the depth?) beside the look it got here */
+void x_note(const void* material, const char* name, int alpha, int tex) {
+    if (!getenv("BAKE_LOOKS") || !material) return;
+    char shader[96] = ""; models_material_shader(material, shader, sizeof shader); fmt_material* m = material_open(material); if (!m) return; uint32_t v[5] = {0}; static const int st[5] = {27, 15, 19, 20, 14};
+    for (int i = 0; i < 5; i++) if (!fmt_state_get(m->states, m->nstates, st[i], &v[i])) v[i] = 99;
+    printf("VALUES %s | %s | power %.3f clear %.3f opacity %.3f reflection %.3f\n", shader, name, models_material_value(material, "usr_power", -1), models_material_value(material, "usr_transperancy", -1), models_material_value(material, "usr_opacity", -1), models_material_value(material, "usr_reflection_amount", -1));
+    printf("NOTE look %d tex %d blend %u test %u src %u dst %u zwrite %u | %s | %s\n", alpha, tex, v[0], v[1], v[2], v[3], v[4], shader, name); fmt_material_free(m);
+}
+int x_material_state(const void* material, int state, int fallback) { fmt_material* m = material_open(material); uint32_t v = 0; const int is = m && fmt_state_get(m->states, m->nstates, state, &v) ? (int)v : fallback; fmt_material_free(m); return is; }

@@ -3,9 +3,9 @@
 cd "$(dirname "$0")/.."; V="$HOME/Library/Application Support/Vita3K/Vita3K"; W=$PWD/build/pair; T=${3:-60}; mkdir -p $W; R=
 for k in a b; do F=$W/$k; E=$F/ux0/data/reflex; mkdir -p "$E" $F/ux0
   for d in vs0 os0 sa0 pd0 ur0 vd0 ud0 tm0 ux0/user; do [ -e "$F/$d" ] || [ ! -e "$V/fs/$d" ] || cp -Rc "$V/fs/$d" "$F/$d"; done
-  for d in ai bodies.pack game lot.pack parts.pack sound tracks ui.pack appid.txt; do ln -sfn "$V/fs/ux0/data/reflex/$d" "$E/$d"; done
+  for d in ai bodies.pack game lot.pack parts.pack sound tracks ui.pack appid.txt; do ln -sfn "$V/fs/ux0/data/reflex/$d" "$E/$d"; done; [ -z "$TRACKS" ] || ln -sfn "$TRACKS" "$E/tracks"
   rm -f "$E"/event "$E"/choice.bin "$E"/at_menu "$E"/menu.txt "$E"/view.txt "$E"/view-before.txt "$E"/ram "$E"/race.net "$E"/loading; printf 'name=Pair %s\nphoton_region=%s\n' $k "$REGION" > "$E/online.txt"
-  sed -e "s|^pref-path:.*|pref-path: $F|" -e "s|^\(keyboard-[a-z0-9-]*\): .*|\1: Unbound|" "$V/config.yml" > $W/$k.yml; [ "$RAM" = $k ] && : > "$E/ram"; rm -f "$E/files"; [ -n "$FILES" ] && echo $FILES > "$E/files"; [ $k = a ] && printf %s "$1" > "$E/script" || printf %s "$2" > "$E/script"
+  sed -e "s|^pref-path:.*|pref-path: $F|" -e "s|^\(keyboard-[a-z0-9-]*\): .*|\1: Unbound|" "$V/config.yml" > $W/$k.yml; case "$RAM" in *$k*) : > "$E/ram";; esac; rm -f "$E/files"; [ -n "$FILES" ] && echo $FILES > "$E/files"; [ $k = a ] && printf %s "$1" > "$E/script" || printf %s "$2" > "$E/script"
   /Applications/Vita3K.app/Contents/MacOS/Vita3K -c $W/$k.yml -w "${VPK:-$PWD/build/reflex.vpk}" > $W/$k.log 2>&1 & R="$R $!"; [ $k = a ] && sleep ${GAP:-5}
 done
 i=0; while [ $i -lt $T ]; do sleep 1; i=$((i+1)); [ $((i % ${EACH:-15})) = 0 ] && { set -- $R; for p in $1 $2; do w=$(build/windows | awk -v p=$p '$1==p && $4==960 {print $2}' | sort -n | tail -1); [ -z "$w" ] || screencapture -x -o -l$w $W/$p-$i.png; done; }; done

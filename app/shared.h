@@ -31,5 +31,5 @@ int ui_load_race(const choice_file* c); /* pause menu, race display, results, na
 int ui_choice_out(const ev_choice* e, choice_file* c); /* the look and the keys */
 
 /* the practice lot (ui_lot.inc): its boards show the event, and "Begin Event" stands at the top once it has loaded */
-void ui_lot_open(const choice_file* c); void ui_lot_board(const float m[16]); void ui_lot_draw(void);
+void ui_lot_open(const choice_file* c); void ui_lot_board(const float m[16]); void ui_lot_draw(void); void ui_lot_wait(void);
 void gfx_plane(const float* m); /* what follows is drawn on this plane of the world (NULL: the screen again) */

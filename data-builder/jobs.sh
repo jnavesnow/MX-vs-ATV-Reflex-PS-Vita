@@ -3,6 +3,7 @@
 cd "$(dirname "$0")/.."; P=build/packs; mb() { echo $(( $(stat -f %z "$1") / 1048576 + 1 )); }
 echo "game	60	game	slim"; echo "base	2	ui.pack	ui_bake"; echo "base	25	bodies.pack	bodies"; echo "base	40	parts.pack	parts"; echo "base	5	lot.pack	bake UI_Compound FreeRide"
 for f in $P/ev/*.pack; do n=$(basename $f .pack); echo "track	6	tracks/$n.pack	bake ${n%-*} ${n##*-}"; done
+ls $P/ev | sed 's/\.pack$//' | awk -F- '!s[$1]++ {print $1, $2}' | while read l a; do echo "dirt	4	dirt/$l.dirt	bake $l $a dirt"; done
 echo "sound0	90	sound/common.dat	snd_bake common"
 for f in $P/sound/music/*.adp; do n=$(basename $f .adp); echo "sound	4	sound/music/$n.adp	snd_bake song $n"; done
 for f in $P/sound/*.lvl; do n=$(basename $f .lvl); echo "sound	10	sound/$n.lvl	snd_bake level $n"; done

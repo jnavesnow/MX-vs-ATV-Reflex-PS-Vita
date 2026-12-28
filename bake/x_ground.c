@@ -1,6 +1,14 @@
 #include "ground.c"
 #include "bake.h"
 #include <pthread.h>
+#include <time.h>
+#include <unistd.h>
+#include <zlib.h>
+#ifdef __ARM_NEON
+#include "../app/dirt_mix.h"
+#else
+#include "../app/dirt.h"
+#endif
 #define T 512
 static pack_head* H; static const float* Z; static int N; static float SP; static uint8_t** OUT[4]; static uint8_t* LIT; static _Atomic int next_tile;
 static int lot; /* the practice lot is drawn while an event's art loads beside it: 512 pixels a tile only where it is ridden */
@@ -40,6 +48,65 @@ static void* work(void* a) {
         }
     return a;
 }
+/* DIRT=<file>: what the sharper dirt near the rider is mixed from (app/dirt.h), and nothing else; DIRT_LOOK=<file.ppm>,<patch>,<patch>: one patch as the Vita makes it beside the exact one */
+#define CELLS 32
+static float (*CM)[9]; static dirt_head D; static uint8_t** Q; static uint32_t* QN; static uint8_t* CELL;
+static void* dirt_cells(void* a) {
+    for (int z; (z = next_tile++) < N - 1;) for (int x = 0; x < N - 1; x++) {
+        const float u = (x + 0.5f) / (N - 1), v = (z + 0.5f) / (N - 1); float w[4], cl[4], *o = CM[z * (N - 1) + x]; texel(g_tex[5], 0, u, v, 0, w); texel(g_tex[6], 0, u, v, 0, cl);
+        const float m = fminf(2 * cl[3], 1), ad = fminf(fmaxf(cl[3] - 0.5f, 0), 1); const uint8_t *p = LIT + (z * N + x) * 4, *q = p + N * 4;
+        for (int k = 0; k < 3; k++) { const float l = (p[k] + p[4 + k] + q[k] + q[4 + k]) / 4.0f / 127.5f * g_expo; o[k] = w[k]; o[3 + k] = m * l; o[6 + k] = (0.25f * cl[k] * m + ad) * l; }
+    }
+    return a;
+}
+static void dirt_raw(int t, uint8_t* o) { /* a patch's bytes, before the differences */
+    const int px = t % D.side, pz = t / D.side, n = N - 1;
+    for (int z = -1; z <= CELLS; z++) for (int x = -1; x <= CELLS; x++, o += 9) { int c = px * CELLS + x, r = pz * CELLS + z; c = c < 0 ? 0 : c >= n ? n - 1 : c; r = r < 0 ? 0 : r >= n ? n - 1 : r; memcpy(o, CELL + ((size_t)r * n + c) * 9, 9); }
+}
+static void* dirt_patches(void* a) {
+    enum { W = (CELLS + 2) * 9 }; static __thread uint8_t raw[W * (CELLS + 2)];
+    for (uint32_t t; (t = next_tile++) < D.side * D.side;) {
+        dirt_raw(t, raw); for (int y = 0; y < CELLS + 2; y++) for (int i = W - 1; i >= 9; i--) raw[y * W + i] -= raw[y * W + i - 9];
+        uLongf n = compressBound(sizeof raw); Q[t] = malloc(n); compress2(Q[t], &n, raw, sizeof raw, 9); QN[t] = n;
+    }
+    return a;
+}
+static void in_threads(void* (*f)(void*)) { next_tile = 0; pthread_t th[10]; for (int i = 0; i < 10; i++) pthread_create(&th[i], NULL, f, NULL); for (int i = 0; i < 10; i++) pthread_join(th[i], NULL); }
+static uint32_t* dirt_layer(int sharp, int k) {
+    const gl_tex* x = &g_gltex[g_tex[k + 1]]; const int S = sharp ? 1024 : 512; const double rep = (double)g_tile[k] * CELLS / (N - 1) / S; const float n = rep * x->w * 0.63f; int l = n > 1 ? (int)(log2f(n) + 0.5f) : 0; if (l >= x->levels) l = x->levels - 1;
+    if (x->w != x->h) { printf("layer %d is %d x %d\n", k, x->w, x->h); exit(1); }
+    const uint32_t w = x->w >> l ? x->w >> l : 1; D.w[sharp][k] = w; D.step[sharp][k] = rep * w; uint32_t* o = malloc(w * w * 4); memcpy(o, x->px[l], w * w * 4); for (uint32_t i = 0; i < w * w; i++) o[i] &= 0xffffff; return o;
+}
+static void dirt_write(const char* path) {
+    const int n = N - 1; CM = malloc((size_t)n * n * sizeof *CM); in_threads(dirt_cells); D.magic = DIRT_MAGIC; D.cells = CELLS; D.side = (n + CELLS - 1) / CELLS; D.samples = N;
+    for (size_t i = 0; i < (size_t)n * n; i++) for (int k = 0; k < 3; k++) { D.mul = fmaxf(D.mul, CM[i][3 + k]); D.add = fmaxf(D.add, CM[i][6 + k]); } if (D.mul > 4) D.mul = 4; if (D.add > 1) D.add = 1; if (D.add < 0.01f) D.add = 0.01f;
+    CELL = malloc((size_t)n * n * 9); for (size_t i = 0; i < (size_t)n * n; i++) for (int k = 0; k < 9; k++) { /* 64 steps: between the cells it is smooth anyway */ const float v = CM[i][k] / (k < 3 ? 1 : k < 6 ? D.mul : D.add) * 63 + 0.5f; const int q = v > 63 ? 63 : v; CELL[i * 9 + k] = q << 2 | q >> 4; }
+    uint32_t* pic[2][4]; for (int s = 0; s < 2; s++) for (int k = 0; k < 4; k++) pic[s][k] = dirt_layer(s, k);
+#ifdef __ARM_NEON
+    const char* look = getenv("DIRT_LOOK");
+    if (look) {
+        char f[256]; int px, pz; sscanf(look, "%255[^,],%d,%d", f, &px, &pz); static uint8_t raw[(CELLS + 2) * (CELLS + 2) * 9]; static dirt_work k; dirt_src src = {&D}; for (int s = 0; s < 2; s++) for (int i = 0; i < 4; i++) src.pic[s][i] = pic[s][i];
+        for (int s = 0; s < 2; s++) {
+            const int S = s ? 1024 : 512; dirt_raw(pz * D.side + px, raw); for (int y = 0; y < CELLS + 2; y++) for (int i = (CELLS + 2) * 9 - 1; i >= 9; i--) raw[y * (CELLS + 2) * 9 + i] -= raw[y * (CELLS + 2) * 9 + i - 9];
+            uint8_t* to = calloc(1, DIRT_BYTES(S)); clock_t t0 = clock(); dirt_make(&src, s, px, pz, raw, &k, to, NULL); const double took = (clock() - t0) * 1000.0 / CLOCKS_PER_SEC;
+            char name[300]; snprintf(name, sizeof name, "%s%d.ppm", f, S); FILE* o = fopen(name, "wb"); fprintf(o, "P6 %d %d 255\n", S * 2 + S / 2, S); uint8_t* im = calloc(1, (S * 2 + S / 2) * S * 3); double off = 0, mean[2] = {0};
+            for (int l = 0, at = 0, down = 0; S >> l >= 8; at += (S >> l) * (S >> l) / 2, down += l ? S >> l : 0, l++) for (int y = 0; y < S >> l; y++) for (int x = 0; x < S >> l; x++) {
+                const uint8_t* b = to + at + dirt_order(x / 4, y / 4) * 8; const int c0 = b[0] | b[1] << 8, c1 = b[2] | b[3] << 8, i = b[4 + y % 4] >> (x % 4 * 2) & 3; const int A[3] = {(c0 >> 11) * 255 / 31, (c0 >> 5 & 63) * 255 / 63, (c0 & 31) * 255 / 31}, B[3] = {(c1 >> 11) * 255 / 31, (c1 >> 5 & 63) * 255 / 63, (c1 & 31) * 255 / 31};
+                uint8_t* p = im + (l ? (y + down) * (S * 5 / 2) + S * 2 + x : y * (S * 5 / 2) + x) * 3; for (int q = 0; q < 3; q++) p[q] = i == 0 ? A[q] : i == 1 ? B[q] : i == 2 ? (2 * A[q] + B[q]) / 3 : (A[q] + 2 * B[q]) / 3;
+                if (!l) { float c[3]; const float u = (px + (x + 0.5f) / S) * CELLS / (N - 1), v = (pz + (y + 0.5f) / S) * CELLS / (N - 1); shade(u, v, SP * CELLS / S, 1, c); for (int q = 0; q < 3; q++) { const int e = c[q] >= 1 ? 255 : c[q] <= 0 ? 0 : c[q] * 255 + 0.5f; p[S * 3 + q] = e; off += abs(e - p[q]); mean[0] += p[q]; mean[1] += e; } }
+            }
+            fwrite(im, 1, (S * 5 / 2) * S * 3, o); fclose(o); printf("LOOK %d: %.1f ms, off by %.2f of 255 on average, mean %.1f, exact %.1f\n", S, took, off / S / S / 3, mean[0] / S / S / 3, mean[1] / S / S / 3);
+        }
+    }
+#endif
+    uint8_t* zp[2][4]; for (int s = 0; s < 2; s++) for (int k = 0; k < 4; k++) {
+        if (s && D.w[0][k] == D.w[1][k]) { D.packed[s][k] = 0; continue; } const uint32_t n = D.w[s][k] * D.w[s][k]; uint8_t* r = malloc(n * 3); const uint8_t* p = (uint8_t*)pic[s][k]; for (uint32_t i = 0; i < n; i++) for (int c = 0; c < 3; c++) r[i * 3 + c] = p[i * 4 + c] - (i ? p[i * 4 - 4 + c] : 0); uLongf z = compressBound(n * 3); zp[s][k] = malloc(z); compress2(zp[s][k], &z, r, n * 3, 9); D.packed[s][k] = z; free(r);
+    }
+    Q = calloc(D.side * D.side, sizeof *Q); QN = calloc(D.side * D.side, 4); in_threads(dirt_patches); FILE* f = fopen(path, "wb"); if (!f) exit(1); fwrite(&D, sizeof D, 1, f); uint32_t at = sizeof D, art = 0;
+    for (int s = 0; s < 2; s++) for (int k = 0; k < 4; k++) if (D.packed[s][k]) { fwrite(zp[s][k], 1, D.packed[s][k], f); at += D.packed[s][k]; } art = at; at += (D.side * D.side + 1) * 4;
+    for (uint32_t t = 0; t <= D.side * D.side; t++) { fwrite(&at, 4, 1, f); if (t < D.side * D.side) at += QN[t]; } for (uint32_t t = 0; t < D.side * D.side; t++) fwrite(Q[t], 1, QN[t], f);
+    if (ferror(f) | fclose(f)) exit(1); printf("DIRT %u x %u patches of %d cells of %.2f ft; multiplied up to %.2f, added up to %.2f; pictures %u %u %u %u and %u %u %u %u (%.1f MB); %.1f MB\n", D.side, D.side, CELLS, SP, D.mul, D.add, D.w[0][0], D.w[0][1], D.w[0][2], D.w[0][3], D.w[1][0], D.w[1][1], D.w[1][2], D.w[1][3], art / 1048576.0, at / 1048576.0); exit(0);
+}
 void export_ground(pack_head* h, uint32_t* tile_tex, const float* heights, int n, float spacing) {
     lot = !strcmp(h->level, "UI_Compound"); H = h; Z = heights; N = n; SP = spacing;
     LIT = malloc((size_t)n * n * 4);
@@ -47,6 +114,7 @@ void export_ground(pack_head* h, uint32_t* tile_tex, const float* heights, int n
         const int l = c ? c - 1 : 0, e = c < n - 1 ? c + 1 : c, u = r ? r - 1 : 0, d = r < n - 1 ? r + 1 : r;
         ground_vertex(c, r, Z[r * n + l] - Z[r * n + e], Z[d * n + c] - Z[u * n + c], SP, 0.5f, LIT + (r * n + c) * 4);
     }
+    if (getenv("DIRT")) dirt_write(getenv("DIRT"));
     const int nt = h->tiles; for (int l = 0; l < 4; l++) OUT[l] = calloc((size_t)nt * nt, sizeof(uint8_t*));
     pthread_t th[10]; for (int i = 0; i < 10; i++) pthread_create(&th[i], NULL, work, NULL); for (int i = 0; i < 10; i++) pthread_join(th[i], NULL);
     for (int t = 0; t < nt * nt; t++) { const int f = first_level(t); uint8_t* l[4]; for (int k = f; k < 4; k++) l[k - f] = OUT[k][t]; tile_tex[t] = pack_pixels(T >> f, T >> f, l, 4 - f, 0); }

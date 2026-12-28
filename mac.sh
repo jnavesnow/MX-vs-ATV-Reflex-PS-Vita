@@ -5,7 +5,7 @@ cd "$(dirname "$0")"; R="$PWD"; CORE="$R/../OpenReflex-main/core"; B="$R/build/m
 mkdir -p "$B/obj"; rm -rf "$GEN" "$B/obj"/*
 python3 -I compat/patch_sources.py "$CORE" "$GEN" >/dev/null
 python3 -I speedups.py "$GEN"
-python3 -I trim.py "$GEN"; python3 -I faster.py "$GEN"; python3 -I lot.py "$GEN"; python3 -I challenge.py "$GEN"; python3 -I party.py "$GEN"
+python3 -I trim.py "$GEN"; python3 -I faster.py "$GEN"; python3 -I solid.py "$GEN"; python3 -I lot.py "$GEN"; python3 -I challenge.py "$GEN"; python3 -I party.py "$GEN"
 (cd "$CORE" && python3 -I tools/gen_fnsig.py "$GEN/rx_fnsig.c" --strict >/dev/null 2>&1)
 compile() { # flags, out folder, memory source
 F="-O2 -fno-fast-math -ffp-contract=off -fwrapv -fno-strict-aliasing -w -D_GNU_SOURCE $1 -I$GEN/include -Icompat -I$GEN/src -I$GEN/game"

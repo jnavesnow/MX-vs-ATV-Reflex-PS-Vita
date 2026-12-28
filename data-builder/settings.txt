@@ -1,5 +1,6 @@
 bike_shadow=1      the soft shadow under every bike, ATV, buggy and truck (0: none)
 dirt=1             dirt off the rear wheel (0: none)
+dirt_detail=2      sharper dirt near you, needs the dirt folder (0: off, 1: high, 2: highest)
 speed_line=0       1: a line with pictures a second and timings at the top
 riders=3           at most this many computer riders on the track (0 to 3; in Career 0 to 6, the rest are only in the standings)
 practice_lot=1     ride the floodlit practice lot while an event loads (0: the plain loading page)

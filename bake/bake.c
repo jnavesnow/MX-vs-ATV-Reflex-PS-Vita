@@ -127,7 +127,7 @@ static void pour(FILE* from, FILE* to) { static char b[1 << 20]; size_t n; rewin
 #ifndef BODIES
 unsigned bodies_count(void) { return 0; }
 int main(int argc, char** argv) {
-    setenv("RX_JOB_THREADS", "0", 1);
+    setenv("RX_JOB_THREADS", "0", 1); if (argc > 4 && !strcmp(argv[4], "dirt")) setenv("DIRT", argv[1], 1); /* bake <out.dirt> <level> <activity> dirt: only that (x_ground.c) */
     settings_load("/nonexistent"); g_settings.sky = 1; g_settings.people = 0; g_settings.water = 0; g_settings.forest = 0; g_settings.screens = 0; g_settings.extras = 1;
     struct rx_session* s = rx_session_create(DATA_DIR "/game"); rx_event_spec ev; rx_session_event_default(&ev); ev.riders = 1;
     if (argc > 3) { snprintf(ev.location, sizeof ev.location, "%s", argv[2]); snprintf(ev.event_type, sizeof ev.event_type, "%s", argv[3]); }

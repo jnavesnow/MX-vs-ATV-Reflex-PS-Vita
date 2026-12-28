@@ -2,9 +2,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-settings g_set = {1, 1, 0, 3, 1, 1, 0, 1, 1, {1, 60, 75, 100, 1, 100}, 1, 50, 0};
+settings g_set = {1, 1, 0, 3, 1, 1, 0, 1, 1, {1, 60, 75, 100, 1, 100}, 1, 50, 0, .dirt_detail = 2};
 static const struct { const char* name; int* value; int least, most; } S[] = {
-    {"bike_shadow", &g_set.bike_shadow, 0, 1}, {"dirt", &g_set.dirt, 0, 1}, {"speed_line", &g_set.show_speed, 0, 1}, {"riders", &g_set.riders, 0, 6}, {"rider_contact", &g_set.rider_contact, 0, 1},
+    {"bike_shadow", &g_set.bike_shadow, 0, 1}, {"dirt", &g_set.dirt, 0, 1}, {"dirt_detail", &g_set.dirt_detail, 0, 2}, {"speed_line", &g_set.show_speed, 0, 1}, {"riders", &g_set.riders, 0, 6}, {"rider_contact", &g_set.rider_contact, 0, 1},
     {"practice_lot", &g_set.lot, 0, 1}, {"preload", &g_set.preload, 0, 1}, {"unlock_everything", &g_set.everything, 0, 1}, {"memory_limit", &g_set.limit, 0, 1}, {"sound", &g_set.sound.on, 0, 1}, {"music_volume", &g_set.sound.music, 0, 100}, {"engine_volume", &g_set.sound.engine, 0, 100},
     {"effects_volume", &g_set.sound.effects, 0, 100}, {"crowd_sound", &g_set.sound.crowd, 0, 1}, {"menu_volume", &g_set.sound.menu, 0, 100}, {"camera", &g_set.camera, 0, 3}, {"brightness", &g_set.brightness, 45, 55}, {"rules_seen", &g_set.rules_seen, 0, 32767}, {"hud_hidden", &g_set.hud, 0, 1}, {"first_person_view", &g_set.inside_view, -10, 40}, {"first_person_rigid", &g_set.rigid, 0, 1}, {"first_person_back", &g_set.inside_back, 0, 20}};
 enum { N = sizeof S / sizeof *S };

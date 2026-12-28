@@ -56,4 +56,18 @@ edit('    if (!a) say("scenery: no material %s", name);\n', """    if (a && !l.t
 """)
 edit('    if (!a) say("scenery: no material %s", name);', """    if (!a) say("scenery: no material %s", name);
     else if (!l.tex) { int x_material_textures(const void*, char (*)[96], int); char names[8][96]; const int m = x_material_textures(a, names, 8); char all[900] = ""; for (int k = 0; k < m; k++) { strcat(all, " | "); strcat(all, names[k]); } say("NO PICTURE %s, shader %s%s", name, shader, all); }""")
+# the beam of the Freight Yard's film projector (ReflexLightGlow.shader, program 7) goes with the other beams, not solid
+edit('if (strstr(shader, "LightBeam") || !strcmp(shader, "SX_DLC_FY_Light_Grad")) {', 'if (strstr(shader, "LightBeam") || strstr(shader, "ProjectionBeam") || !strcmp(shader, "SX_DLC_FY_Light_Grad")) {')
+edit('    if (n < 600) { snprintf(known[n].name', """    { void x_note(const void*, const char*, int, int); x_note(a, name, l.alpha, l.tex != 0); }
+    if (n < 600) { snprintf(known[n].name""")
+# see-through by the material's own number, or by its picture at ten times the coordinates (ReflexSceneryMaterial.cs): glass, tower sheets, boat windows. Lit; the reflections on them are left out
+edit('    if (a && !l.tex) plain_look(a, shader, &l);\n', """    if (a && !l.tex) plain_look(a, shader, &l);
+    { int x_material_state(const void*, int, int);
+      if (a && l.tex && l.alpha == 0 && x_material_state(a, 27, 0)) {
+        const int glass = !strncmp(shader, "Template_Glass_Transperant", 26), tr = !strcmp(shader, "Template_DF_AO_SP_TR"), refl = !strcmp(shader, "Template_LoclRefl_Alpha_NM") || !strcmp(shader, "Template_WrldRefl_Alpha_NM");
+        if (glass || tr) { l.alpha = 13; l.bright = glass ? models_material_value(a, "usr_transperancy", 0.5f) : models_material_value(a, "usr_opacity", 0.9f); if (x_material_state(a, 19, 5) == 6) l.bright = 1 - l.bright; }
+        else if (refl) l.alpha = 14, l.bright = 10;
+        else if (!strcmp(shader, "Template_Prelit_Map_A")) { const float p = models_material_value(a, "usr_power", 1); if (p < 0.3f) l.alpha = 14, l.bright = 1; else l.alpha = 7, l.light = 5, l.scale = 1, l.cp[0] = p > 0.9f ? 2 : 0; } /* the power is added to the colour: near 1 it is white */
+      } }
+""")
 open(sys.argv[2], "w").write(s)

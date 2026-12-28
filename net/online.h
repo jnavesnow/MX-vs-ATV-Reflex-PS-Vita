@@ -5,6 +5,7 @@
 #include "photon.h"
 #include "../app/pack.h"
 #include "party.h"
+#include "rx_solid.h"
 #define NET_RIDERS 4
 typedef struct { int32_t type, location, track, duration, vehicle_class; } net_event; /* the game's own ids: each looks them up in its own tables */
 typedef struct { int32_t model, n, part[32]; } net_parts; /* what a vehicle is made of: the others may not know it by its key */
@@ -32,8 +33,12 @@ void net_wake(void); /* the Vita's network, once */
 int net_between(int i, net_pose* a, net_pose* b, float* t); int net_lot_between(int i, net_pose* a, net_pose* b, float* t);
 void net_state(int laps, int along, const float (*bike)[16], const float (*rider)[16]); /* ours, 10 times a second */
 /* contact: who notices one tells the other, whose picture of it is a quarter of a second different (i as in net_rider_at) */
-void net_hit(int i, const float dv[3], int crash);
-int net_was_hit(int i, float dv[3], int* crash);
+void net_hit(int i, const float d[6]); int net_was_hit(int i, float d[6]); /* what it gave them: velocity, and spin about their own axes */
+void net_body(rx_solid_body* b, const float body[13], const float picture[16]); /* body: rx_session_body's, picture: bone 0 of the bike's pose, the same moment */ int net_body_of(int i, rx_solid_body* b); /* what our vehicle's body is made of, once; and theirs, once they have said */
+void net_solid(int on); /* ours: not while we lie on the ground */
+/* where the middle of rider i's vehicle is now (as net_between), how it is turned (x y z w), its velocity and its spin about its own axes, a second; 0: nowhere, or nothing to run into */
+int net_at(int i, int in_lot, float at[3], float turn[4], float vel[3], float spin[3]);
+void net_on_lot(int on); /* contact on the practice lot, or no longer: what is under way is forgotten */
 void net_finish(uint32_t ticks, float best);
 /* the mini games: party.h. Once a step: what our own core says of us (ball: where it has the loose one), and what holds for everyone; 1 while we are the referee */
 void net_party(int mode, int target); int net_party_step(const party_me* me, const float ball[3], float dt, party_state* out);

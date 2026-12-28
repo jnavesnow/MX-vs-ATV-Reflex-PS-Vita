@@ -24,11 +24,12 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 # Re-generate when the originals or the patch script change.
 file(GLOB_RECURSE CORE_INPUTS CONFIGURE_DEPENDS
   "${CORE}/src/*" "${CORE}/game/*" "${CORE}/api/*" "${CORE}/include/*" "${CORE}/data/*")
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CORE_INPUTS} "${COMPAT}/patch_sources.py" "${CMAKE_CURRENT_SOURCE_DIR}/speedups.py" "${CMAKE_CURRENT_SOURCE_DIR}/trim.py" "${CMAKE_CURRENT_SOURCE_DIR}/faster.py" "${CMAKE_CURRENT_SOURCE_DIR}/lot.py" "${CMAKE_CURRENT_SOURCE_DIR}/challenge.py" "${CMAKE_CURRENT_SOURCE_DIR}/party.py")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CORE_INPUTS} "${COMPAT}/patch_sources.py" "${CMAKE_CURRENT_SOURCE_DIR}/speedups.py" "${CMAKE_CURRENT_SOURCE_DIR}/solid.py" "${CMAKE_CURRENT_SOURCE_DIR}/trim.py" "${CMAKE_CURRENT_SOURCE_DIR}/faster.py" "${CMAKE_CURRENT_SOURCE_DIR}/lot.py" "${CMAKE_CURRENT_SOURCE_DIR}/challenge.py" "${CMAKE_CURRENT_SOURCE_DIR}/party.py")
 execute_process(COMMAND ${Python3_EXECUTABLE} -I "${COMPAT}/patch_sources.py" "${CORE}" "${GEN}.new" COMMAND_ERROR_IS_FATAL ANY)
 execute_process(COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/speedups.py" "${GEN}.new" COMMAND_ERROR_IS_FATAL ANY)
 execute_process(COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/trim.py" "${GEN}.new" COMMAND_ERROR_IS_FATAL ANY)
 execute_process(COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/faster.py" "${GEN}.new" COMMAND_ERROR_IS_FATAL ANY)
+execute_process(COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/solid.py" "${GEN}.new" COMMAND_ERROR_IS_FATAL ANY)
 execute_process(COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/lot.py" "${GEN}.new" COMMAND_ERROR_IS_FATAL ANY)
 execute_process(COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/challenge.py" "${GEN}.new" COMMAND_ERROR_IS_FATAL ANY)
 execute_process(COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/party.py" "${GEN}.new" COMMAND_ERROR_IS_FATAL ANY)
@@ -119,7 +120,7 @@ endif()
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/sce_sys/start.pal")
   list(APPEND OWN FILE "${CMAKE_CURRENT_SOURCE_DIR}/sce_sys/start.pal" start.pal)
 endif()
-vita_create_vpk(reflex.vpk RXVW00001 reflex.self VERSION "01.22" NAME "Reflex"
+vita_create_vpk(reflex.vpk RXVW00001 reflex.self VERSION "01.27" NAME "Reflex"
   ${OWN}
   FILE "${CMAKE_CURRENT_SOURCE_DIR}/sce_sys/icon0.png" sce_sys/icon0.png
   FILE "${CMAKE_CURRENT_SOURCE_DIR}/sce_sys/pic0.png" sce_sys/pic0.png

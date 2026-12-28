@@ -8,8 +8,7 @@
 #define FIELD 11 /* all there can be in a race: a career race has its whole field, of whom RIVALS are drawn */
 static ui_results g_results; /* the core's own table */
 typedef struct { volatile int block; int16_t* q; float (*at)[2][3]; } ai_part; /* a block, unpacked: frame by frame */
-typedef struct { ai_part part[2]; volatile int want; int down; uint32_t delay, cool, met; float push[3], vel[3], fall[3], bike[16], spot[3]; int shown; body b[2]; float mb[96][16], mr[96][16]; } rival;
-static int g_chase; /* testing: ride into the other player */
+typedef struct { ai_part part[2]; volatile int want; int down; uint32_t delay, cool; float push[3], vel[3], fall[3], bike[16], spot[3]; int shown; body b[2]; float mb[96][16], mr[96][16]; } rival;
 static int g_online; /* how many race; 0: not a multiplayer race */
 static struct { int who[RIVALS], prog; net_pose a, b; } N; /* prog: laps and way along, ours */
 static struct { int n, all, me, ahead, filler, finish; ai_head h; ai_rider r[FIELD]; /* n are drawn, all are placed */ float (*line)[3]; uint16_t* along; uint32_t* where; rival v[RIVALS]; uint32_t last, safe, mine; float shift[3]; FILE* f; uint8_t *z, *raw; uint32_t room; } A = {.filler = -1};
@@ -96,10 +95,6 @@ static void ai_level(const float* m, float* o) { const float d = sqrtf(m[8] * m[
 #define AI_LIE 150 /* until it starts to get up */
 #define AI_UP 30
 #define AI_REACH 2.4f
-#define CAR 2.7f /* half as wide: a UTV, buggy or truck. Contact shoves those, it does not put them down */
-typedef struct { float side, half; } extent; /* side: half its width, half: half the line its contact is measured from */
-static extent g_mine = {AI_REACH / 2, 2.3f}, g_theirs[RIVALS]; /* a bike's; online, where trucks and buggies meet, from the joints (the tyres stand a little outside theirs) */
-static extent extent_of(float aside, float before, float behind) { extent e = {AI_REACH / 2, 2.3f}; if (aside > 1.6f && aside < 6 && before - behind < 24) e.side = aside + 0.5f, e.half = fmaxf((before - behind) / 2 - 0.8f, 1); return e; }
 static float ai_gap(const float* a, const float* af, const float* b, const float* bf, float ha, float hb, float* n) { /* the closest of two level lines along the vehicles */
     float best = 1e9f; for (int u = -4; u <= 4; u++) for (int v = -4; v <= 4; v++) { const float dx = a[0] + af[0] * u * ha / 4 - b[0] - bf[0] * v * hb / 4, dz = a[2] + af[1] * u * ha / 4 - b[2] - bf[1] * v * hb / 4, d = dx * dx + dz * dz; if (d < best) best = d, n[0] = dx, n[1] = 0, n[2] = dz; }
     const float d = sqrtf(best); if (d > 0.05f) n[0] /= d, n[2] /= d; else n[0] = 1, n[2] = 0; return d;
@@ -107,23 +102,21 @@ static float ai_gap(const float* a, const float* af, const float* b, const float
 /* bumps: slow ones push both apart, above 20 ft/s of closing speed the one run into goes down, above 35 both */
 static void replay_note(uint32_t tick, int rider, int down, const float* fall, float px, float pz); static void replay_notes(uint32_t tick);
 #include "replay_state.inc"
-static void size_with(const float* m, const float* d, float* e) { const float x = fabsf(d[0] * m[0] + d[1] * m[1] + d[2] * m[2]), z = d[0] * m[8] + d[1] * m[9] + d[2] * m[10]; e[0] = fmaxf(e[0], x); e[1] = fmaxf(e[1], z); e[2] = fminf(e[2], z); }
-static void size_said(const char* who, const float* e, extent x) { say("%s vehicle: joints to %.2f ft aside, %.2f before, %.2f behind; %.1f ft wide to contact", who, e[0], e[1], e[2], x.side * 2); }
-static void riders_size(const shot* o) { float e[3] = {0}; const float* m = o->bike[0]; for (int k = 1; k < o->nb; k++) { const float d[3] = {o->bike[k][12] - m[12], o->bike[k][13] - m[13], o->bike[k][14] - m[14]}; size_with(m, d, e); } g_mine = extent_of(e[0], e[1], e[2]); size_said("our", e, g_mine); }
+#include "solid.inc"
+/* the recorded riders have no physics of their own: contact with them is the port's (the numbers above) */
 static void riders_contact(const shot* o, uint32_t tick) {
-    { static int told; if (g_online && tick && o->nb && !told++) riders_size(o); }
+    if (g_online) { solids_seen(o, tick); return; }
     if (RP.on == 2) { replay_notes(tick); return; }
     if (!g_set.rider_contact || !tick || !o->nb || g_bump.due) return; float dv[3] = {0}, mine[2]; int crash = 0, touched = 0;
-    for (int i = 0; g_online && i < A.n; i++) { float push[3]; int fall; if (!net_was_hit(N.who[i], push, &fall)) continue; rival* v = &A.v[i]; if (o->wrecked || tick < A.safe || tick < v->met) continue; for (int j = 0; j < 3; j++) dv[j] += push[j]; crash |= fall; touched = 1; v->met = tick + 45; v->cool = tick + 30; say("online rider %d hit us: %.1f ft/s%s", i, sqrtf(push[0] * push[0] + push[2] * push[2]), fall ? ", we go down" : ""); }
     if (o->wrecked) { A.safe = tick + 150; return; } if (tick < A.safe) return;
     const float* me = o->bike[0]; ai_level(me, mine);
     for (int i = 0; i < A.n; i++) {
-        if (g_chase && tick % 20 == 0) { const float *a = o->bike[0], *b = A.v[i].bike; float f[2]; ai_level(a, f); say("ram: tick %u, %.1f ahead, %.1f aside, %.1f up; cool %d safe %d", (unsigned)tick, (b[12] - a[12]) * f[0] + (b[14] - a[14]) * f[1], (b[12] - a[12]) * f[1] - (b[14] - a[14]) * f[0], b[13] - a[13], (int)(A.v[i].cool - tick), (int)(A.safe - tick)); }
-        const extent bike = {AI_REACH / 2, 2.3f}, them = g_online && g_theirs[i].side > 0 ? g_theirs[i] : bike; const float reach = g_mine.side + them.side; rival* v = &A.v[i]; const float* m = v->bike; if (v->down || tick < v->cool ) continue; const float cx = m[12] - me[12], cz = m[14] - me[14]; if (cx * cx + cz * cz > (reach > 3 ? 400 : 64) || fabsf(m[13] - me[13]) > 3.5f) continue;
-        float theirs[2], n[3]; ai_level(m, theirs); const float gap = ai_gap(me + 12, mine, m + 12, theirs, g_mine.half, them.half, n); if (gap >= reach) continue; /* n: from them to us */
-        const float we = -(o->b.velocity[0] * n[0] + o->b.velocity[2] * n[2]), they = v->vel[0] * n[0] + v->vel[2] * n[2], closing = we + they; v->cool = tick + 20; touched = 1;
-        if (closing > 20 && tick > 180) { const int both = closing > 35; if (!g_online && (both || we > they)) { v->down = 1; for (int j = 0; j < 3; j++) v->fall[j] = -n[j]; say("rider %d goes down", i); } if ((both || we <= they) && g_mine.side < CAR) crash = 1; } /* the first 3 s are a pack leaving the gate: bumps only */
-        const float shove = fmaxf(closing, 0) * 0.4f + fminf(reach - gap, AI_REACH) * 1.5f; dv[0] += n[0] * shove; dv[2] += n[2] * shove; if (g_online) { const float theirs_dv[3] = {-n[0] * shove, 0, -n[2] * shove}; const int fall = closing > 20 && tick > 180 && (closing > 35 || we > they) && them.side < CAR; if (tick >= v->met) net_hit(N.who[i], theirs_dv, fall), say("we touch online rider %d: %.1f ft apart, closing %.1f ft/s%s", i, gap, closing, fall ? ", they go down" : ""); v->met = tick + 45; } v->push[0] -= n[0] * (AI_REACH - gap) * 0.5f; v->push[2] -= n[2] * (AI_REACH - gap) * 0.5f; replay_note(tick, i, v->down, v->fall, -n[0] * (AI_REACH - gap) * 0.5f, -n[2] * (AI_REACH - gap) * 0.5f);
+        rival* v = &A.v[i]; const float* m = v->bike; if (v->down || tick < v->cool) continue; const float cx = m[12] - me[12], cz = m[14] - me[14]; if (cx * cx + cz * cz > 64 || fabsf(m[13] - me[13]) > 3.5f) continue;
+        float theirs[2], n[3]; ai_level(m, theirs); const float gap = ai_gap(me + 12, mine, m + 12, theirs, 2.3f, 2.3f, n); if (gap >= AI_REACH) continue; /* n: from them to us */
+        const float we = -(o->b.velocity[0] * n[0] + o->b.velocity[2] * n[2]), they = v->vel[0] * n[0] + v->vel[2] * n[2], closing = we + they;
+        v->cool = tick + 20; touched = 1;
+        if (closing > 20 && tick > 180) { const int both = closing > 35; if (both || we > they) { v->down = 1; for (int j = 0; j < 3; j++) v->fall[j] = -n[j]; say("rider %d goes down", i); } if (both || we <= they) crash = 1; } /* the first 3 s are a pack leaving the gate: bumps only */
+        const float shove = fmaxf(closing, 0) * 0.4f + fminf(AI_REACH - gap, AI_REACH) * 1.5f; dv[0] += n[0] * shove; dv[2] += n[2] * shove; v->push[0] -= n[0] * (AI_REACH - gap) * 0.5f; v->push[2] -= n[2] * (AI_REACH - gap) * 0.5f; replay_note(tick, i, v->down, v->fall, -n[0] * (AI_REACH - gap) * 0.5f, -n[2] * (AI_REACH - gap) * 0.5f);
     }
     if (touched) { memcpy(g_bump.dv, dv, 12); g_bump.crash = crash; if (crash) A.safe = tick + 150, say("we go down"); __atomic_store_n(&g_bump.due, 1, __ATOMIC_RELEASE); }
 }
@@ -155,7 +148,6 @@ static void riders_pose(const shot* o, const float vp[16]) {
         const int kb = over ? 0 : k + 1; pa = a->at[k]; pb = b->at[kb]; qa = a->q + k * c; qb = b->q + kb * c;
         }
         float off[3]; const float keep = v->down ? 1 : powf(0.97f, step);
-        if (g_online) { float d = 0; for (int j = 0; j < 3; j++) { const float a = (pb[0][j] - pa[0][j]) * (60.0f / span) - v->vel[j]; d += a * a; } if (d > 3600) v->cool = v->met = tick + 60; } /* put back on the track, not ridden there: nothing to run into for a moment */
         for (int j = 0; j < 3; j++) { v->vel[j] = v->down ? 0 : (pb[0][j] - pa[0][j]) * (60.0f / span); v->push[j] *= keep; off[j] = g_online ? 0 : v->push[j] + (i == A.filler ? A.shift[j] * blend : 0); }
         /* the root alone first: enough for contact, and to see whether the rest is needed */
         float q[4], p[3]; for (int root = 1; root >= 0; root--) {
@@ -163,7 +155,6 @@ static void riders_pose(const shot* o, const float vp[16]) {
                 const int part = n >= r->nb; const int16_t *x = qa + 7 * n, *y = qb + 7 * n; float d = 0; for (int j = 0; j < 4; j++) d += (float)x[j] * y[j]; const float u = d < 0 ? -t : t; for (int j = 0; j < 4; j++) q[j] = x[j] * (1 - t) + y[j] * u;
                 for (int j = 0; j < 3; j++) { const float s = pa[part][j] + x[4 + j] / 128.0f; p[j] = s + (pb[part][j] + y[4 + j] / 128.0f - s) * t + off[j]; } ai_matrix(q, p, root ? v->bike : part ? v->mr[r->node[1][n - r->nb]] : v->mb[r->node[0][n]]);
             }
-            if (root && g_online && tick && !g_theirs[i].side) { float e[3] = {0}; for (int n = 1; n < r->nb; n++) { float d[3]; for (int j = 0; j < 3; j++) d[j] = (qa[7 * n + 4 + j] - qa[4 + j]) / 128.0f; size_with(v->bike, d, e); } g_theirs[i] = extent_of(e[0], e[1], e[2]); size_said("their", e, g_theirs[i]); }
             if (!root) break; const float *m = v->bike, lo[3] = {m[12] - 6, m[13] - 5, m[14] - 6}, hi[3] = {m[12] + 6, m[13] + 8, m[14] + 6}, dx = m[12] - g_eye[0], dz = m[14] - g_eye[2], d2 = dx * dx + dz * dz; if (d2 > 1200 * 1200 || outside(vp, lo, hi)) break; v->shown = d2 < 70 * 70 ? 1 : 2;
         }
         const float tipped = !v->down ? 0 : v->down < AI_FALL ? (float)v->down / AI_FALL : v->down < AI_LIE ? 1 : fmaxf(0, 1 - (float)(v->down - AI_LIE) / AI_UP);

@@ -4,11 +4,11 @@
 typedef struct { const char* title; int* value; int n; const int* of; const char* const* say; } opt_row; /* title NULL ends a list; value NULL: a header */
 static const int OPT_TENS[11] = {0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100}, OPT_BRIGHT[11] = {45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55}, OPT_ON[2] = {1, 0}, OPT_HIDE[2] = {0, 1}, OPT_FEW[7] = {0, 1, 2, 3, 4, 5, 6}, OPT_BACK[11] = {0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20}, OPT_VIEW[11] = {-10, -5, 0, 5, 10, 15, 20, 25, 30, 35, 40};
 static const char *const SAY_PERCENT[11] = {"0%", "10%", "20%", "30%", "40%", "50%", "60%", "70%", "80%", "90%", "100%"}, *const SAY_ON[2] = {"STR_OPT_ON", "STR_OPT_OFF"},
-    *const SAY_CAMERA[4] = {"STR_OPT_DC_1", "STR_OPT_DC_2", "STR_OPT_DC_3", "STR_OPT_DC_4"}, *const SAY_FEW[7] = {"0", "1", "2", "3", "4", "5", "6"}, *const SAY_BACK[11] = {"Original", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"}, *const SAY_VIEW[11] = {"-10", "-5", "Original", "+5", "+10", "+15", "+20", "+25", "+30", "+35", "+40"};
+    *const SAY_CAMERA[4] = {"STR_OPT_DC_1", "STR_OPT_DC_2", "STR_OPT_DC_3", "STR_OPT_DC_4"}, *const SAY_FEW[7] = {"0", "1", "2", "3", "4", "5", "6"}, *const SAY_SHARP[3] = {"STR_OPT_OFF", "High", "Highest"}, *const SAY_BACK[11] = {"Original", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"}, *const SAY_VIEW[11] = {"-10", "-5", "Original", "+5", "+10", "+15", "+20", "+25", "+30", "+35", "+40"};
 static const opt_row OPT_FRONT[] = {
     {"STR_OPT_DISPLAYSETTINGS"},
     {"STR_OPT_DRIVINGCAMERA", &g_set.camera, 4, OPT_FEW, SAY_CAMERA}, {"First Person FOV", &g_set.inside_view, 11, OPT_VIEW, SAY_VIEW}, {"First Person Back", &g_set.inside_back, 11, OPT_BACK, SAY_BACK}, {"Rigid Camera", &g_set.rigid, 2, OPT_ON, SAY_ON}, {"STR_OPT_BRIGHTNESS", &g_set.brightness, 11, OPT_BRIGHT, SAY_PERCENT}, {"STR_OPT_HUDVISIBILITY", &g_set.hud, 2, OPT_HIDE, SAY_ON},
-    {"Vehicle Shadows", &g_set.bike_shadow, 2, OPT_ON, SAY_ON}, {"Dirt Spray", &g_set.dirt, 2, OPT_ON, SAY_ON}, {"Speed Line", &g_set.show_speed, 2, OPT_ON, SAY_ON},
+    {"Vehicle Shadows", &g_set.bike_shadow, 2, OPT_ON, SAY_ON}, {"Dirt Spray", &g_set.dirt, 2, OPT_ON, SAY_ON}, {"Sharp Dirt", &g_set.dirt_detail, 3, OPT_FEW, SAY_SHARP}, {"Speed Line", &g_set.show_speed, 2, OPT_ON, SAY_ON},
     {"STR_OPT_AUDIOSETTINGS"},
     {"STR_OPT_EFFECTS", &g_set.sound.effects, 11, OPT_TENS, SAY_PERCENT}, {"STR_OPT_MUSIC", &g_set.sound.music, 11, OPT_TENS, SAY_PERCENT}, {"STR_OPT_ENGINE", &g_set.sound.engine, 11, OPT_TENS, SAY_PERCENT},
     {"Menu Sounds", &g_set.sound.menu, 11, OPT_TENS, SAY_PERCENT}, {"Crowd Sound", &g_set.sound.crowd, 2, OPT_ON, SAY_ON},
@@ -17,7 +17,7 @@ static const opt_row OPT_FRONT[] = {
     {NULL}};
 static const opt_row OPT_PAUSE[] = {
     {"STR_OPT_DISPLAYSETTINGS"},
-    {"STR_OPT_DRIVINGCAMERA", &g_set.camera, 4, OPT_FEW, SAY_CAMERA}, {"First Person FOV", &g_set.inside_view, 11, OPT_VIEW, SAY_VIEW}, {"First Person Back", &g_set.inside_back, 11, OPT_BACK, SAY_BACK}, {"Rigid Camera", &g_set.rigid, 2, OPT_ON, SAY_ON}, {"STR_OPT_HUDVISIBILITY", &g_set.hud, 2, OPT_HIDE, SAY_ON}, {"STR_OPT_BRIGHTNESS", &g_set.brightness, 11, OPT_BRIGHT, SAY_PERCENT},
+    {"STR_OPT_DRIVINGCAMERA", &g_set.camera, 4, OPT_FEW, SAY_CAMERA}, {"First Person FOV", &g_set.inside_view, 11, OPT_VIEW, SAY_VIEW}, {"First Person Back", &g_set.inside_back, 11, OPT_BACK, SAY_BACK}, {"Rigid Camera", &g_set.rigid, 2, OPT_ON, SAY_ON}, {"Sharp Dirt", &g_set.dirt_detail, 3, OPT_FEW, SAY_SHARP}, {"STR_OPT_HUDVISIBILITY", &g_set.hud, 2, OPT_HIDE, SAY_ON}, {"STR_OPT_BRIGHTNESS", &g_set.brightness, 11, OPT_BRIGHT, SAY_PERCENT},
     {"STR_OPT_AUDIOSETTINGS"},
     {"STR_OPT_EFFECTS", &g_set.sound.effects, 11, OPT_TENS, SAY_PERCENT}, {"STR_OPT_MUSIC", &g_set.sound.music, 11, OPT_TENS, SAY_PERCENT}, {"STR_OPT_ENGINE", &g_set.sound.engine, 11, OPT_TENS, SAY_PERCENT},
     {NULL}};

@@ -19,6 +19,10 @@ void ui_lot_board(const float m[16]) {
     if (g_lot_poster.tex) quad(&one, g_lot_poster.tex, 16, 12, 296, 364, g_lot_poster.u0, g_lot_poster.v0, g_lot_poster.u1, g_lot_poster.v1, dim);
     for (int i = 0; i < g_lot_lines; i++) lot_text(g_lot_line[i].text, 58, 316, 16 + 66 * i, 388, grey); flush(); gfx_plane(NULL); ui_overlay_done();
 }
+void ui_lot_wait(void) {
+    if (!g_lot_font) return; static uint16_t t[64]; if (!t[0]) localised("STR_WAITING_FOR_PLAYERS", t, 64); int len = 0; while (t[len]) len++; const float x = 640 - width_of(g_lot_font, t, len) * 32 / g_lot_font->size / 2; const float black[4] = {0, 0, 0, 0.7f}, white[4] = {1, 1, 1, 1};
+    overlay_begin(); lot_text(t, 32, x + 2, 662, 1280, black); lot_text(t, 32, x, 660, 1280, white); flush(); ui_overlay_done();
+}
 void ui_lot_draw(void) {
     if (!g_lot_font) return; static uint16_t t[64]; if (!t[0]) localised("STR_GAME_LOADING_DONE", t, 64); int len = 0; while (t[len]) len++; const float x = 640 - width_of(g_lot_font, t, len) * 48 / g_lot_font->size / 2; const float black[4] = {0, 0, 0, 0.7f}, white[4] = {1, 1, 1, 1};
     overlay_begin(); lot_text(t, 48, x + 2, 79, 1280, black); lot_text(t, 48, x, 77, 1280, white); flush(); ui_overlay_done();

@@ -33,7 +33,7 @@ static void sessions_format(void) {
     node* wait = named(r, "SearchingContainer"); const char* note = g_net_note; const char* plain = NULL; if (g_net_missing) plain = "No Photon App ID: put appid.txt in ux0:data/reflex"; else if (g_net_bad) plain = "This Vita does not have that event"; else if (g_net.error[0]) plain = g_net.error;
     else if (!note && !lobby) note = g_net.state == PH_ENTERING || in_session() ? "STR_ONLINE_JOINING_SESSION" : g_net.state != PH_LOBBY ? "STR_SEARCHING" : NULL;
     if (lobby && !in_session() && !plain) note = "STR_ONLINE_CREATING_SESSION";
-    static char none[64]; if (!lobby && !count && !note && !plain) { snprintf(none, sizeof none, "No sessions found (%s)", g_net.meet); plain = none; } /* the code has to be the same on every Vita that wants to meet */
+    if (!lobby && !count && !note && !plain) plain = "No sessions found";
     set_shown(r, "NoSessionsFoundContainer", !lobby && !count && !note && !plain); if (wait) wait->visible = note || plain; set_shown(wait, "LoadingSpinner", !plain); if (note || plain) put(wait, "Text", plain ? NULL : note, plain);
     node* info = named(r, "ListInformationContainer"); if (info) info->visible = lobby;
     node* shown = named(r, "SessionInformation"); if (shown) shown->visible = lobby && g_net.has_event;

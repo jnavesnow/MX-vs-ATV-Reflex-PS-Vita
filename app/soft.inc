@@ -6,7 +6,7 @@ static void* pre_art(void* unused) { sceKernelChangeThreadCpuAffinityMask(sceKer
 /* The file "preloading" is there from the beginning until the cores are up. Left behind twice, they never came up: the next menus go without */
 static void pre_up(void) { sceIoRemove(DIR "preloading"); PRE_SET(up, 1); }
 static void pre_begin(void) {
-    if (!g_set.lot || !g_set.preload || g_pre.on) return; const double t = now_ms(); { SceIoStat st; if (sceIoGetstat(DIR "loading", &st) >= 0) { say("preload: not this time, the last loading stopped"); return; } }
+    if (!g_set.lot || !g_set.preload || g_pre.on) return; const double t = now_ms(); if (g_set.limit && loading_left() > 1) { say("preload: not this time, the last loadings stopped"); return; }
     int n = 0; FILE* f = fopen(DIR "preloading", "r"); if (f) { if (fscanf(f, "%d", &n) != 1) n = 0; fclose(f); } if (n >= 2) { say("preload: not this time, it stopped twice"); sceIoRemove(DIR "preloading"); return; }
     memory_say("before the cores"); if (heap_free() < g_lot_least + ((RX_VITA_HEAP_MB + 9u) << 20)) { say("preload: only %u KB of the heap free", (unsigned)(heap_free() >> 10)); return; }
     if (!lot_room()) return; if (!rx_mem_init()) { say("preload: no memory for the core"); lot_room_free(); return; }
@@ -22,7 +22,7 @@ typedef struct { char *at; size_t n; } held;
 static int held_order(const void* a, const void* b) { return ((const held*)a)->at < ((const held*)b)->at ? -1 : 1; }
 static __attribute__((noinline)) void begin_anew(char* first, char* last, const char* from) {
     held k[] = {K1(g_pre), K1(g_lot), K1(g_lot_error), K1(g_fresh), K1(g_soft_said), K1(g_again), K1(g_fpscr), K1(g_failed), K1(g_lotter_id), K1(g_loader_id), K1(g_lot_up), K1(g_lot_go), K1(g_resizers), K1(g_short), K1(g_nshort), K1(g_held), K1(g_held_art), K1(g_guard_hits), K1(g_lot_least), K1(g_slow_card), K1(g_reads), K1(g_read_bytes),
-        K1(g_files), K1(g_files_most), K1(g_files_refused), K1(g_files_max), K1(g_say_lock), K1(g_font), K1(g_ctx), K1(g_vtex), K1(g_vcol), K1(g_vcol2), K1(g_wtex), K1(g_wcol), K1(g_tint), K1(g_fsolid), K1(g_fcut), K1(g_fadd), K1(g_flight), K1(g_fshade), K1(g_fmore), K1(g_fless)};
+        K1(g_files), K1(g_files_most), K1(g_files_refused), K1(g_files_max), K1(g_say_lock), K1(g_font), K1(g_ctx), K1(g_vtex), K1(g_vcol), K1(g_vcol2), K1(g_vsharp), K1(g_wtex), K1(g_wcol), K1(g_tint), K1(g_fsolid), K1(g_fcut), K1(g_fadd), K1(g_flight), K1(g_fshade), K1(g_fmore), K1(g_fless)};
     const int n = sizeof k / sizeof *k; qsort(k, n, sizeof *k, held_order); char* at = first;
     for (int i = 0; i <= n; i++) { if (i < n && (k[i].at < first || k[i].at >= last)) continue; char* to = i < n ? k[i].at : last; if (to > at) { if (from) memcpy(at, from + (at - first), to - at); else memset(at, 0, to - at); } if (i < n) at = to + k[i].n; }
 }

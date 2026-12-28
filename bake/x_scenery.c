@@ -13,10 +13,10 @@ void x_dress(const void* material, unsigned* tex, int* alpha) {
     if (strstr(shader, "AnimChevron")) *alpha = 12; /* chevrons: blended and unlit; their running light is 0.96 on the average, left out */
     if (getenv("BAKE_LOOKS")) { printf("LOOK %s", shader); for (int i = 0; i < n; i++) printf(" | %d %s", i, names[i]); printf("\n"); }
 }
-static int g_left[13], g_did[13];
+static int g_left[15], g_did[15];
 static void mesh_out(const look* l, const mesh* m, float from, float until, int set) {
     if (!m->ni || from >= until) return;
-    static const int8_t kinds[13] = {MESH_SOLID, MESH_CUT, MESH_SOLID, MESH_BLEND, -1, MESH_SOLID, -1, MESH_BLEND, -1, MESH_SOLID, MESH_SOLID, MESH_SOLID, MESH_BLEND};
+    static const int8_t kinds[15] = {MESH_SOLID, MESH_CUT, MESH_SOLID, MESH_BLEND, -1, MESH_SOLID, -1, MESH_BLEND, -1, MESH_SOLID, MESH_SOLID, MESH_SOLID, MESH_BLEND, MESH_BLEND, MESH_BLEND}; /* 13: glass, seen through by the material's number; 14: by its picture */
     int kind = kinds[l->alpha];
     if (kind < 0 || !l->tex || !g_gltex[l->tex].w) { g_left[l->alpha]++; return; }
     if (l->alpha == 7 && l->add) kind = MESH_ADD;
@@ -28,7 +28,7 @@ static void mesh_out(const look* l, const mesh* m, float from, float until, int 
     for (unsigned i = 0; i < o.nv; i++) {
         memcpy(v[i].p, s[i].p, 12);
         for (int k = 0; k < 3; k++) { o.lo[k] = fminf(o.lo[k], v[i].p[k]); o.hi[k] = fmaxf(o.hi[k], v[i].p[k]); }
-        const float at = l->alpha == 10 ? 2 : l->alpha == 11 ? 64 : l->alpha == 9 ? 3 : 1;
+        const float at = l->alpha == 10 ? 2 : l->alpha == 11 ? 64 : l->alpha == 9 ? 3 : l->alpha == 14 ? l->bright : 1;
         v[i].uv[0] = s[i].uv[0] * at; v[i].uv[1] = s[i].uv[1] * at;
         float c[3] = {s[i].c[0], s[i].c[1], s[i].c[2]}, t[4], a = 255;
         if (l->alpha == 2 || l->alpha == 3 || l->alpha == 10 || l->alpha == 12) c[0] = c[1] = c[2] = 128;
@@ -37,13 +37,14 @@ static void mesh_out(const look* l, const mesh* m, float from, float until, int 
             texel(l->grain, 0, s[i].uv1[0], s[i].uv1[1], 1, t);
             for (int k = 0; k < 3; k++) c[k] = c[k] * t[k] + t[0] * l->bright * 128;
         }
+        if (l->alpha == 13) a = l->bright * 255;
         if (l->alpha == 7) { a = s[i].c[0]; c[0] = c[1] = c[2] = 128; }
         if (l->alpha == 11) { texel(l->mask, 0, s[i].uv[0], s[i].uv[1], 1, t); for (int k = 0; k < 3; k++) c[k] *= t[1] * t[2] * 0.75f; }
         uint8_t q[4]; for (int k = 0; k < 3; k++) { const float x = c[k] * (l->alpha == 12 ? 1 : g_expo); /* unlit ones keep their own colour */ q[k] = x > 255 ? 255 : x < 0 ? 0 : x; lit |= abs(q[k] - 128) > 2; }
         q[3] = a; memcpy(&v[i].c, q, 4);
     }
     o.lit = lit;
-    o.tex = pack_texture(l->tex, NULL, 1, l->alpha == 10);
+    o.tex = pack_texture(l->tex, NULL, l->alpha == 7 && l->cp[0] == 2 ? 200 : 1, l->alpha == 10);
     pack_mesh_add(&o, v, (const uint16_t*)g_glbuf[m->ibo].d);
     free(v);
 }
@@ -88,7 +89,7 @@ void export_scenery(void) {
         for (int i = 0; i < nv; i++) { memcpy(v[i].p, s[i].p, 12); for (int k = 0; k < 2; k++) v[i].uv[k] = (s[i].uv[k] - lo[k]) / (hi[k] - lo[k]); v[i].c = 0xff808080; }
         pack_mesh_add(&o, v, (const uint16_t*)g_glbuf[g_sky.ibo].d); free(v); say("night sky, uv %.2f %.2f to %.2f %.2f", lo[0], lo[1], hi[0], hi[1]);
     } else say("sky not baked: %d triangles, night %d, comp %d", g_sky.ni / 3, g_sky.night, g_sky.comp);
-    for (int i = 0; i < 12; i++) if (g_did[i] || g_left[i]) say("look %2d: %d meshes baked, %d left out", i, g_did[i], g_left[i]);
+    for (int i = 0; i < 15; i++) if (g_did[i] || g_left[i]) say("look %2d: %d meshes baked, %d left out", i, g_did[i], g_left[i]);
 }
 
 int export_boards(float out[4][4][3]) { memcpy(out, g_board, sizeof g_board); return g_nboards; }

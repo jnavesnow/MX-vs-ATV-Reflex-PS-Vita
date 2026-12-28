@@ -1,0 +1,48 @@
+/* look <pack> <out prefix> list | sheet | eye x y z at x y z [fov]: a track pack without a Vita, drawn plainly. sheet: every set of props and every standing mesh on its own, named and measured */
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "../app/pack.h"
+typedef struct { int w, h; uint8_t* p; } img; typedef struct { pack_mesh m; pack_vert* v; uint16_t* i; } mesh;
+static float BRIGHT = 1, MA = 1; static pack_head H; static img* T; static mesh* M; static pack_prop* P; static uint32_t* TI;
+static void c565(int c, int* o) { o[0] = (c >> 11) * 255 / 31; o[1] = (c >> 5 & 63) * 255 / 63; o[2] = (c & 31) * 255 / 31; }
+static img tex_read(FILE* f) {
+    pack_tex t; fread(&t, sizeof t, 1, f); uint8_t* d = malloc(t.bytes); fread(d, 1, t.bytes, f); img g = {t.w, t.h, malloc(t.w * t.h * 4)}; const int bw = t.w / 4, bh = t.h / 4, sz = t.dxt5 ? 16 : 8, m = bw < bh ? bw : bh; int bits = 0; while (1 << bits < m) bits++;
+    for (int k = 0; k < bw * bh; k++) { int x = 0, y = 0; for (int b = 0; b < bits; b++) y |= (k >> (2 * b) & 1) << b, x |= (k >> (2 * b + 1) & 1) << b; const int r = k >> 2 * bits; if (bw > bh) x |= r << bits; else y |= r << bits;
+        const uint8_t* s = d + k * sz; int al[16]; for (int i = 0; i < 16; i++) al[i] = 255;
+        if (t.dxt5) { int a[8] = {s[0], s[1]}; for (int i = 2; i < 8; i++) a[i] = s[0] > s[1] ? ((8 - i) * s[0] + (i - 1) * s[1]) / 7 : i < 6 ? ((6 - i) * s[0] + (i - 1) * s[1]) / 5 : i == 6 ? 0 : 255; uint64_t q = 0; for (int i = 0; i < 6; i++) q |= (uint64_t)s[2 + i] << 8 * i; for (int i = 0; i < 16; i++) al[i] = a[q >> 3 * i & 7]; s += 8; }
+        const int a = s[0] | s[1] << 8, b = s[2] | s[3] << 8; int c[4][3]; c565(a, c[0]); c565(b, c[1]); for (int j = 0; j < 3; j++) if (a > b || t.dxt5) c[2][j] = (2 * c[0][j] + c[1][j]) / 3, c[3][j] = (c[0][j] + 2 * c[1][j]) / 3; else c[2][j] = (c[0][j] + c[1][j]) / 2, c[3][j] = 0;
+        for (int i = 0; i < 16; i++) { const int n = s[4 + i / 4] >> 2 * (i & 3) & 3, px = x * 4 + (i & 3), py = y * 4 + i / 4; if (px >= g.w || py >= g.h) continue; uint8_t* o = g.p + (py * g.w + px) * 4; for (int j = 0; j < 3; j++) o[j] = c[n][j]; o[3] = !t.dxt5 && a <= b && n == 3 ? 0 : al[i]; } }
+    free(d); return g;
+}
+static int W = 960, HH = 544; static float* Z; static uint8_t* O; static uint32_t* WHO;
+static void clear(void) { for (int i = 0; i < W * HH; i++) Z[i] = 0, O[3 * i] = 120, O[3 * i + 1] = 160, O[3 * i + 2] = 210, WHO[i] = 0; }
+static void tri(const float a[3][6], const img* t, int kind, uint32_t who) { /* x y 1/z u/z v/z light/z */
+    const float A = (a[1][0] - a[0][0]) * (a[2][1] - a[0][1]) - (a[2][0] - a[0][0]) * (a[1][1] - a[0][1]); if (fabsf(A) < 1e-6f) return; float lo[2] = {1e9, 1e9}, hi[2] = {-1e9, -1e9}; for (int i = 0; i < 3; i++) for (int k = 0; k < 2; k++) lo[k] = fminf(lo[k], a[i][k]), hi[k] = fmaxf(hi[k], a[i][k]);
+    for (int y = fmaxf(0, lo[1]); y <= hi[1] && y < HH; y++) for (int x = fmaxf(0, lo[0]); x <= hi[0] && x < W; x++) {
+        const float px = x + .5f, py = y + .5f, u = ((px - a[0][0]) * (a[2][1] - a[0][1]) - (a[2][0] - a[0][0]) * (py - a[0][1])) / A, v = ((a[1][0] - a[0][0]) * (py - a[0][1]) - (px - a[0][0]) * (a[1][1] - a[0][1])) / A; if (u < 0 || v < 0 || u + v > 1) continue;
+        float q[4]; for (int k = 0; k < 4; k++) q[k] = a[0][2 + k] + (a[1][2 + k] - a[0][2 + k]) * u + (a[2][2 + k] - a[0][2 + k]) * v; if (q[0] <= Z[y * W + x]) continue; const float s = q[1] / q[0], r = q[2] / q[0], l = q[3] / q[0]; int tx = (int)floorf((s - floorf(s)) * t->w), ty = (int)floorf((r - floorf(r)) * t->h); if (tx >= t->w) tx = t->w - 1; if (ty >= t->h) ty = t->h - 1; const uint8_t* c = t->p + (ty * t->w + tx) * 4; if (kind == 1 && c[3] < 100) continue; if (kind >= 2) { const float al = c[3] / 255.0f * MA; if (al <= 0.01f) continue; for (int j = 0; j < 3; j++) { uint8_t* o = &O[3 * (y * W + x) + j]; float w = c[j] * l * BRIGHT; if (w > 255) w = 255; const float r = kind == 3 ? *o + w * al : *o + (w - *o) * al; *o = r > 255 ? 255 : r; } if (al > 0.05f) WHO[y * W + x] = who; continue; }
+        Z[y * W + x] = q[0]; WHO[y * W + x] = who; for (int j = 0; j < 3; j++) { const float o = c[j] * l * BRIGHT; O[3 * (y * W + x) + j] = o > 255 ? 255 : o; } }
+}
+static float R[3], U[3], F[3], E[3], S;
+static void look_at(const float* e, const float* at, float fov) { float n = 0; for (int i = 0; i < 3; i++) E[i] = e[i], F[i] = at[i] - e[i], n += F[i] * F[i]; n = sqrtf(n); for (int i = 0; i < 3; i++) F[i] /= n; const float l = sqrtf(F[0] * F[0] + F[2] * F[2]) + 1e-6f; R[0] = F[2] / l; R[1] = 0; R[2] = -F[0] / l; U[0] = F[1] * R[2] - F[2] * R[1]; U[1] = F[2] * R[0] - F[0] * R[2]; U[2] = F[0] * R[1] - F[1] * R[0]; S = W / 2 / tanf(fov / 2 * 0.01745f); }
+static void draw(const mesh* m, const float* w, uint32_t who) {
+    for (uint32_t i = 0; i + 2 < m->m.ni; i += 3) { float c[3][6]; int ok = 1; for (int k = 0; k < 3; k++) { const pack_vert* v = &m->v[m->i[i + k]]; float p[3]; for (int j = 0; j < 3; j++) p[j] = (w ? w[j] * v->p[0] + w[4 + j] * v->p[1] + w[8 + j] * v->p[2] + w[12 + j] : v->p[j]) - E[j]; const float z = p[0] * F[0] + p[1] * F[1] + p[2] * F[2]; if (z < 0.5f) { ok = 0; break; }
+            c[k][0] = W / 2 + S * (p[0] * R[0] + p[1] * R[1] + p[2] * R[2]) / z; c[k][1] = HH / 2 - S * (p[0] * U[0] + p[1] * U[1] + p[2] * U[2]) / z; c[k][2] = 1 / z; c[k][3] = v->uv[0] / z; c[k][4] = v->uv[1] / z; c[k][5] = (v->c >> 8 & 255) / 128.0f / z; } if (ok) { MA = (m->v[m->i[i]].c >> 24) / 255.0f; tri(c, &T[m->m.tex], m->m.kind == MESH_SKY ? 0 : m->m.kind, who); } }
+}
+static void save(const char* p) { FILE* f = fopen(p, "wb"); fprintf(f, "P6 %d %d 255\n", W, HH); fwrite(O, 3, W * HH, f); fclose(f); }
+int main(int c, char** a) { if (getenv("BRIGHT")) BRIGHT = atof(getenv("BRIGHT"));
+    FILE* f = fopen(a[1], "rb"); fread(&H, sizeof H, 1, f); T = calloc(H.ntex, sizeof *T); M = calloc(H.nmesh, sizeof *M); for (uint32_t i = 0; i < H.ntex; i++) T[i] = tex_read(f); TI = malloc(H.tiles * H.tiles * 4); fread(TI, 4, H.tiles * H.tiles, f);
+    for (uint32_t i = 0; i < H.nmesh; i++) { mesh* m = &M[i]; fread(&m->m, sizeof m->m, 1, f); m->v = malloc(m->m.nv * sizeof *m->v); m->i = malloc((m->m.ni + 1) * 2); fread(m->v, sizeof *m->v, m->m.nv, f); fread(m->i, 2, m->m.ni + (m->m.ni & 1), f); } P = malloc(H.nprop * sizeof *P); fread(P, sizeof *P, H.nprop, f);
+    Z = malloc(W * HH * 4); O = malloc(W * HH * 3); WHO = malloc(W * HH * 4); char n[600];
+    if (!strcmp(a[3], "list")) { for (uint32_t i = 0; i < H.nmesh; i++) { const pack_mesh* m = &M[i].m; printf("mesh %u set %d kind %u tex %u (%dx%d) tris %u from %.0f until %.0f box %.1f %.1f %.1f .. %.1f %.1f %.1f\n", i, m->set, m->kind, m->tex, T[m->tex].w, T[m->tex].h, m->ni / 3, m->from, m->until, m->lo[0], m->lo[1], m->lo[2], m->hi[0], m->hi[1], m->hi[2]); } for (uint32_t i = 0; i < H.nprop; i++) printf("prop %u set %d at %.1f %.1f %.1f draw %.0f radius %.1f gate %d\n", i, P[i].set, P[i].m[12], P[i].m[13], P[i].m[14], P[i].draw, P[i].radius, P[i].gate); return 0; }
+    if (!strcmp(a[3], "sheet")) { W = 240; HH = 200; for (int far = 0; far < 2; far++) for (int s = 0; s < 2048; s++) { float lo[3] = {1e9, 1e9, 1e9}, hi[3] = {-1e9, -1e9, -1e9}; int any = 0, tris = 0; for (uint32_t i = 0; i < H.nmesh; i++) if (M[i].m.set == s && (M[i].m.from > 0) == far) { any = 1; tris += M[i].m.ni / 3; for (int k = 0; k < 3; k++) lo[k] = fminf(lo[k], M[i].m.lo[k]), hi[k] = fmaxf(hi[k], M[i].m.hi[k]); } if (!any) continue;
+            float r = 0, mid[3], e[3]; for (int k = 0; k < 3; k++) mid[k] = (lo[k] + hi[k]) / 2, r += (hi[k] - lo[k]) * (hi[k] - lo[k]); r = sqrtf(r) / 2 + .01f; if (r > 20000) { printf("HUGE set %d radius %.0f\n", s, r); continue; } e[0] = mid[0] + r * 1.6f; e[1] = mid[1] + r * .9f; e[2] = mid[2] + r * 1.9f; clear(); look_at(e, mid, 50); if (r < 1) S *= 1; for (uint32_t i = 0; i < H.nmesh; i++) if (M[i].m.set == s && (M[i].m.from > 0) == far) { mesh m = M[i]; if (r < 3) { pack_vert* v = malloc(m.m.nv * sizeof *v); for (uint32_t j = 0; j < m.m.nv; j++) { v[j] = m.v[j]; for (int k = 0; k < 3; k++) v[j].p[k] = mid[k] + (m.v[j].p[k] - mid[k]) * 4; } float q[3]; for (int k = 0; k < 3; k++) q[k] = mid[k] + (e[k] - mid[k]) * 4; look_at(q, mid, 50); m.v = v; draw(&m, NULL, 1); free(v); } else draw(&m, NULL, 1); }
+            int np = 0; for (uint32_t i = 0; i < H.nprop; i++) np += P[i].set == s; snprintf(n, sizeof n, "%s-%s%03d.ppm", a[2], far ? "far" : "near", s); save(n); printf("%s set %d: %.1f x %.1f x %.1f ft, %d triangles, %d props\n", n, s, hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2], tris, np); } return 0; }
+    float e[3] = {atof(a[4]), atof(a[5]), atof(a[6])}, at[3] = {atof(a[8]), atof(a[9]), atof(a[10])}; clear(); look_at(e, at, c > 11 ? atof(a[11]) : 65);
+    for (int late = 0; late < 2; late++) {
+    for (uint32_t i = 0; i < H.nmesh; i++) if (M[i].m.set < 0 && M[i].m.kind != MESH_SKY && (M[i].m.kind >= 2) == late) { float d = 0; for (int k = 0; k < 3; k++) { const float x = fmaxf(fmaxf(M[i].m.lo[k] - e[k], e[k] - M[i].m.hi[k]), 0); d += x * x; } d = sqrtf(d); if (d >= M[i].m.from && d < M[i].m.until) draw(&M[i], NULL, i + 1); }
+    for (uint32_t p = 0; p < H.nprop; p++) { float d = 0; for (int k = 0; k < 3; k++) d += (P[p].m[12 + k] - e[k]) * (P[p].m[12 + k] - e[k]); d = sqrtf(d); if (d > P[p].draw) continue; for (uint32_t i = 0; i < H.nmesh; i++) if (M[i].m.set == P[p].set && (M[i].m.kind >= 2) == late && d >= M[i].m.from && d < M[i].m.until) draw(&M[i], P[p].m, 0x10000 + p); } }
+    snprintf(n, sizeof n, "%s.ppm", a[2]); save(n); snprintf(n, sizeof n, "%s.who", a[2]); f = fopen(n, "wb"); fwrite(WHO, 4, W * HH, f); fclose(f); return 0;
+}

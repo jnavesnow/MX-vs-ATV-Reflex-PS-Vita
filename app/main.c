@@ -87,7 +87,7 @@ static void pool_free(pool* p) { while (p->n) { p->n--; sceGxmUnmapMemory(p->bas
 /* ---- programs: vita2d's own compiled shaders, with this program's vertex layout and blending ---- */
 extern const SceGxmProgram texture_v_gxp_start, color_v_gxp_start, texture_f_gxp_start, texture_tint_f_gxp_start, color_f_gxp_start;
 static SceGxmContext* g_ctx;
-static SceGxmVertexProgram *g_vtex, *g_vcol, *g_vcol2;
+static SceGxmVertexProgram *g_vtex, *g_vcol, *g_vcol2, *g_vsharp; /* g_vsharp: a second place in a picture, where the colour is */
 static const SceGxmProgramParameter *g_wtex, *g_wcol, *g_tint;
 static SceGxmFragmentProgram *g_fsolid, *g_fcut, *g_fadd, *g_flight, *g_fshade, *g_fmore, *g_fless;
 static int programs(void) {
@@ -102,6 +102,7 @@ static int programs(void) {
     const SceGxmVertexStream st = {sizeof(pack_vert), SCE_GXM_INDEX_SOURCE_INDEX_16BIT};
     int e = sceGxmShaderPatcherCreateVertexProgram(sp, vt, a, 2, &st, 1, &g_vtex); e |= sceGxmShaderPatcherCreateVertexProgram(sp, vc, b, 2, &st, 1, &g_vcol);
     const SceGxmVertexStream st2[2] = {st, {4, SCE_GXM_INDEX_SOURCE_INDEX_16BIT}}; b[1].streamIndex = 1; b[1].offset = 0; e |= sceGxmShaderPatcherCreateVertexProgram(sp, vc, b, 2, st2, 2, &g_vcol2);
+    SceGxmVertexAttribute c2[2] = {a[0], {0, 20, SCE_GXM_ATTRIBUTE_FORMAT_U16N, 2, a[1].regIndex}}; e |= sceGxmShaderPatcherCreateVertexProgram(sp, vt, c2, 2, &st, 1, &g_vsharp);
     SceGxmBlendInfo cut = {.colorMask = SCE_GXM_COLOR_MASK_ALL, .colorFunc = SCE_GXM_BLEND_FUNC_ADD, .alphaFunc = SCE_GXM_BLEND_FUNC_ADD, .colorSrc = SCE_GXM_BLEND_FACTOR_SRC_ALPHA, .colorDst = SCE_GXM_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA, .alphaSrc = SCE_GXM_BLEND_FACTOR_ZERO, .alphaDst = SCE_GXM_BLEND_FACTOR_ONE};
     SceGxmBlendInfo add = cut, light = cut; add.colorDst = SCE_GXM_BLEND_FACTOR_ONE;
     light.colorSrc = SCE_GXM_BLEND_FACTOR_DST_COLOR; light.colorDst = SCE_GXM_BLEND_FACTOR_SRC_COLOR; /* twice the light times what is there */
@@ -123,9 +124,9 @@ static float g_lamp[4], g_gain; static track_art g_art; /* what is drawn */
 #define g_mesh g_art.meshes
 #define g_prop g_art.props
 static void memory_say(const char* when) { SceKernelFreeMemorySizeInfo m; memset(&m, 0, sizeof m); m.size = sizeof m; sceKernelGetFreeMemorySize(&m); const struct mallinfo i = mallinfo(); say("memory %s: main %d KB, video %d KB, apart %d KB, heap %u KB", when, m.size_user >> 10, m.size_cdram >> 10, m.size_phycont >> 10, (unsigned)(((unsigned)_newlib_heap_size_user - i.uordblks) >> 10)); }
-static uint32_t g_art_after = 17u << 20; /* what the race still needs of the same memory once the track's art is in */
+static uint32_t g_art_more; /* so much of the practice lot's comes back before the race */ static uint32_t g_art_after = 17u << 20; /* what the race still needs of the same memory once the track's art is in */
 static uint32_t art_to_save(FILE* f) { /* so much too little is there: 0 on most tracks */
-    SceKernelFreeMemorySizeInfo m; memset(&m, 0, sizeof m); m.size = sizeof m; if (sceKernelGetFreeMemorySize(&m) < 0) return 0; const long at = ftell(f); fseek(f, 0, SEEK_END); const uint32_t need = ftell(f) + g_art_after + (g_set.limit ? 4u << 20 : 0), have = m.size_cdram + m.size_user; fseek(f, at, SEEK_SET); return need > have ? need - have + (5u << 20) : 0; /* and some to spare */
+    SceKernelFreeMemorySizeInfo m; memset(&m, 0, sizeof m); m.size = sizeof m; if (sceKernelGetFreeMemorySize(&m) < 0) return 0; const long at = ftell(f); fseek(f, 0, SEEK_END); const uint32_t need = ftell(f) + g_art_after + (g_set.limit ? 4u << 20 : 0), have = m.size_cdram + m.size_user + g_art_more; fseek(f, at, SEEK_SET); return need > have ? need - have + (5u << 20) : 0; /* and some to spare */
 }
 static uint32_t g_frame = 10; static int g_ui; static const char* g_lot_why; /* why there is no practice lot, for the loading page */ /* g_ui: the original's loading page can be shown */
 static void begin_picture(void); static void end_picture(void);
@@ -148,7 +149,9 @@ static void art_halve(FILE* f, const pack_head* h, uint8_t* half) { /* half: how
     for (; turns < 3 && saved < save; turns++) for (int i = 0; i < n && saved < save; i++) { halving* q = &a[i]; if (q->levels < 2 || q->w < 64 || q->h < 64) continue; saved += level_bytes(q->w, q->h, q->dxt5); q->w /= 2; q->h /= 2; q->levels--; k += !half[q->k]++; }
     free(a); say("pack: %u KB too little for all of its art: %d of %u pictures smaller (%d turns), %u KB saved", (unsigned)(save >> 10), k, (unsigned)h->ntex, turns, (unsigned)(saved >> 10));
 }
-static int pack_open(const char* path, track_art* to, pool* pictures, pool* shapes, int show) { /* show: this is the drawing thread, and nothing else is drawn meanwhile */
+static volatile uint32_t g_reads_from; /* the event's reads begin */ static volatile float g_art_part; /* how much of it is in, 0 to 1 */
+static int pack_open(const char* path, track_art* to, pool* pictures, pool* shapes, int show) { /* show: 1: this is the drawing thread, and nothing else is drawn meanwhile; 2: another thread, but smaller pictures as with 1 */
+    const int smaller = show; show = show == 1;
     static track_art none; track_art art = none;
     #undef H
     #undef g_tex
@@ -165,7 +168,7 @@ static int pack_open(const char* path, track_art* to, pool* pictures, pool* shap
     #define GET(p, n) (fread(p, 1, n, f) == (size_t)(n))
     g_tex = calloc(H.ntex, sizeof *g_tex); g_tiles = malloc(H.tiles * H.tiles * 4); g_mesh = calloc(H.nmesh, sizeof *g_mesh); g_prop = malloc((H.nprop + 1) * sizeof *g_prop);
     tmp = malloc(1 << 20); if (!g_tex || !g_tiles || !g_mesh || !g_prop || !tmp) goto bad;
-    half = calloc(H.ntex + 1, 1); if (!half) goto bad; if (show) art_halve(f, &H, half);
+    half = calloc(H.ntex + 1, 1); if (!half) goto bad; if (smaller) art_halve(f, &H, half);
     for (uint32_t k = 0; k < H.ntex; k++) {
         pack_tex t; if (!GET(&t, sizeof t) || t.bytes > 1 << 20 || !GET(tmp, t.bytes)) goto bad;
         uint32_t skip = 0; for (int j = 0; j < half[k]; j++) { const uint32_t b = level_bytes(t.w, t.h, t.dxt5); skip += b; t.w /= 2; t.h /= 2; t.levels--; t.bytes -= b; }
@@ -177,7 +180,7 @@ static int pack_open(const char* path, track_art* to, pool* pictures, pool* shap
         const int wrap = k < H.tiles * H.tiles ? SCE_GXM_TEXTURE_ADDR_CLAMP : SCE_GXM_TEXTURE_ADDR_REPEAT;
         sceGxmTextureSetUAddrMode(&g_tex[k], wrap); sceGxmTextureSetVAddrMode(&g_tex[k], wrap);
         sceGxmTextureSetMinFilter(&g_tex[k], SCE_GXM_TEXTURE_FILTER_LINEAR); sceGxmTextureSetMagFilter(&g_tex[k], SCE_GXM_TEXTURE_FILTER_LINEAR); sceGxmTextureSetMipFilter(&g_tex[k], SCE_GXM_TEXTURE_MIP_FILTER_ENABLED);
-        if (show && !(k & 15)) bar(0.3f * k / H.ntex);
+        if (show && !(k & 15)) bar(0.3f * k / H.ntex); g_art_part = 0.7f * k / H.ntex;
     }
     free(tmp); tmp = NULL; free(half); half = NULL;
     if (!GET(g_tiles, H.tiles * H.tiles * 4)) goto bad;
@@ -213,7 +216,7 @@ static void mul(const float a[16], const float b[16], float o[16]) { float r[16]
 static const uint32_t* g_colours; /* light == 2: these, not the vertices' own */
 static void draw(int light, const float m[16], const pack_vert* v, const uint16_t* i, uint32_t n) {
     void* u; if (!n) return;
-    sceGxmSetVertexProgram(g_ctx, light == 2 ? g_vcol2 : light ? g_vcol : g_vtex);
+    const int second = light == 3; if (second) light = 0; sceGxmSetVertexProgram(g_ctx, second ? g_vsharp : light == 2 ? g_vcol2 : light ? g_vcol : g_vtex);
     sceGxmReserveVertexDefaultUniformBuffer(g_ctx, &u); sceGxmSetUniformDataF(u, light ? g_wcol : g_wtex, 0, 16, m);
     sceGxmSetVertexStream(g_ctx, 0, v); if (light == 2) sceGxmSetVertexStream(g_ctx, 1, g_colours);
     sceGxmDraw(g_ctx, SCE_GXM_PRIMITIVE_TRIANGLES, SCE_GXM_INDEX_FORMAT_U16, i, n);
@@ -308,15 +311,18 @@ static void square_fill(square* q, int n) { /* q->size samples across, n vertice
     for (int r = 0; r < n; r++) for (int c = 0; c < n; c++) {
         const int x = c * step < w ? c * step : w - 1, z = r * step < d ? r * step : d - 1; pack_vert* o = &v[r * n + c];
         o->p[0] = g_ti.min_x + (q->c + x) * g_ti.spacing; o->p[1] = g_h0 + h[z * g_n + x] * g_hs; o->p[2] = g_ti.max_z - (q->r + z) * g_ti.spacing;
-        o->uv[0] = (q->c + x) * per - tc; o->uv[1] = (q->r + z) * per - tr; o->c = 0xff808080;
+        o->uv[0] = (q->c + x) * per - tc; o->uv[1] = (q->r + z) * per - tr; o->c = (uint32_t)(c * 65535 / (n - 1)) | (uint32_t)(r * 65535 / (n - 1)) << 16; /* the place in a picture of this square alone (app/dirt.inc) */
         if (o->p[1] < q->lo) q->lo = o->p[1]; if (o->p[1] > q->hi) q->hi = o->p[1];
     }
     for (int e = 0; e < 4; e++) for (int j = 0; j < n; j++) { pack_vert* o = &v[n * n + e * n + j]; *o = v[e == 0 ? j : e == 1 ? (n - 1) * n + j : e == 2 ? j * n : j * n + n - 1]; o->p[1] -= 0.6f * step + 0.2f; }
     memcpy(q->v, v, RIM(n) * sizeof *v); q->built = g_frame; g_builds++;
 }
-static void square_draw(const square* q, int k, const float vp[16]) {
+static int square_out(const square* q, const float vp[16]) {
     const float lo[3] = {q->v[0].p[0], q->lo - 5, g_ti.max_z - (q->r + q->size) * g_ti.spacing}, hi[3] = {g_ti.min_x + (q->c + q->size) * g_ti.spacing, q->hi, g_ti.max_z - q->r * g_ti.spacing};
-    if (outside(vp, lo, hi)) return;
+    return outside(vp, lo, hi);
+}
+static void square_draw(const square* q, int k, const float vp[16]) {
+    if (square_out(q, vp)) return;
     sceGxmSetFragmentTexture(g_ctx, 0, &g_tex[g_tiles[q->r / g_tile * H.tiles + q->c / g_tile]]);
     draw(0, vp, q->v, g_gi[k], g_gn[k]);
 }
@@ -339,6 +345,7 @@ static square* near_square(int size, int c, int r) {
     if (q) q->used = g_frame;
     return q;
 }
+static int sharp_square(const square* q, const float vp[16], const float eye[3]); /* app/dirt.inc */
 static void ground_node(int size, int c, int r, const float vp[16], const float eye[3]) {
     const float x0 = g_ti.min_x + c * g_ti.spacing, z1 = g_ti.max_z - r * g_ti.spacing, w = size * g_ti.spacing;
     const float dx = fmaxf(fmaxf(x0 - eye[0], eye[0] - x0 - w), 0), dz = fmaxf(fmaxf(z1 - w - eye[2], eye[2] - z1), 0), d = sqrtf(dx * dx + dz * dz);
@@ -349,7 +356,7 @@ static void ground_node(int size, int c, int r, const float vp[16], const float 
         if (d > 300) { square_draw(f, 1, vp); return; }
     }
     if ((size == 128 && d < 120) || (size == 64 && d < 45)) { for (int i = 0; i < 4; i++) ground_node(size / 2, c + (i & 1) * size / 2, r + (i >> 1) * size / 2, vp, eye); return; }
-    const square* q = near_square(size, c, r); if (q) square_draw(q, 0, vp);
+    const square* q = near_square(size, c, r); if (q && !(size == 32 && sharp_square(q, vp, eye))) square_draw(q, 0, vp);
 }
 static void ground_draw(const float vp[16], const float eye[3]) {
     sceGxmSetFragmentProgram(g_ctx, g_fsolid);
@@ -515,10 +522,11 @@ static unsigned menu_keys(void) { /* what went down since the last call */
 }
 static jmp_buf g_again; static int soft_race(void);
 /* a fresh start of this program, with all the memory: the race, or back to the menus. The race after the menus goes on in the same one when it can (soft.inc) */
+static void sharp_end(void); /* app/dirt.inc */
 static void go_to(int race) {
     if (race) { g_choice.go = 1; FILE* f = fopen(DIR "choice.bin", "wb"); if (f) { fwrite(&g_choice, sizeof g_choice, 1, f); fwrite(g_cells, sizeof *g_cells, g_choice.ncells, f); fclose(f); } }
     else { FILE* f = fopen(DIR "at_menu", "w"); if (f) fclose(f); } /* no title page again */
-    script_keep(); if (race) { if (soft_race()) longjmp(g_again, 1); sound_close(); } say(race ? "to the race" : "to the menus"); if (g_log) fclose(g_log); vita2d_wait_rendering_done(); sceAppMgrLoadExec("app0:eboot.bin", NULL, NULL); sceKernelExitProcess(0);
+    sharp_end(); script_keep(); if (race) { if (soft_race()) longjmp(g_again, 1); sound_close(); } say(race ? "to the race" : "to the menus"); if (g_log) fclose(g_log); vita2d_wait_rendering_done(); sceAppMgrLoadExec("app0:eboot.bin", NULL, NULL); sceKernelExitProcess(0);
 }
 static void read_pad(rx_pad* p) {
     SceCtrlData c; memset(p, 0, sizeof *p); memset(&c, 128, sizeof c); c.buttons = 0; if (!scripted()) sceCtrlPeekBufferPositive(0, &c, 1);
@@ -558,6 +566,7 @@ static int pack_part(void);
 #include "replay.inc"
 #include "race.inc"
 #include "guard_watch.inc"
+#include "dirt.inc"
 int rx_vita_gate(struct rx_session* s, float out[16]); extern int rx_vita_zone;
 static int props_moved(struct rx_session* s, moved* out) {
     static rx_prop* now; static int16_t* at; static uint8_t* off; static float (*was)[16]; static int cap, gate[8], ngate; static float unrest[16]; int n = 0;
@@ -632,7 +641,7 @@ static void* game(void* unused) {
     g_loader_id = sceKernelGetThreadId();
     sceKernelChangeThreadCpuAffinityMask(sceKernelGetThreadId(), SCE_KERNEL_CPU_MASK_USER_1); __asm__ volatile("vmsr fpscr, %0" ::"r"(g_fpscr));
     int mine = 0; if (g_lot.on) rx_vita_leaving = lot_no_event; pre_behind(); struct rx_session* s = rx_session_create(DIR "game"); rx_vita_leaving = NULL; if (s) lot_event_begun(); /* before anything is told to it: the lot's core shares what both have alike */ if (g_pre.on) { say("preload: the event's core %s after %.1f s", s ? "is up" : "failed", now_ms() / 1000); if (!s) PRE_SET(failed, 1); else pre_up(); pre_wait(); } rx_event_spec ev; rx_session_event_default(&ev); static rx_camera cam; const ev_choice* c = &g_choice.ev;
-    snprintf(ev.location, sizeof ev.location, "%s", c->level); snprintf(ev.event_type, sizeof ev.event_type, "%s", c->activity); snprintf(ev.duration_type, sizeof ev.duration_type, "%s", c->duration_type); g_bar = 0.35f;
+    snprintf(ev.location, sizeof ev.location, "%s", c->level); snprintf(ev.event_type, sizeof ev.event_type, "%s", c->activity); snprintf(ev.duration_type, sizeof ev.duration_type, "%s", c->duration_type); g_reads_from = g_reads; g_bar = 0.35f;
     ev.event_type_id = c->type_id; ev.location_id = c->location_id; ev.track_id = c->track_id; ev.duration = c->duration; ev.vehicle_class = c->vehicle_class; ev.riders = 1; ev.ai_difficulty = 0;
     if (!s) { files_say("when the core could not start"); say("no session: %s", rx_session_last_error(NULL)); goto fail; }
     if (RP.on) rx_vita_seed(RP.h.seed); medals_begin(s, &ev); if (g_choice.ncells && rx_session_profile_import(s, g_cells, g_choice.ncells)) say("profile not taken: %s", rx_session_last_error(s));
@@ -668,6 +677,7 @@ static void* game(void* unused) {
         memset(rx_stage_us, 0, sizeof rx_stage_us); rx_texels = 0;
         if (g_clock || rx_session_get_state(s) == RX_SESSION_RACING) g_clock += dt * 0.06f; if (bumped) { rx_session_bump(s, g_bump.dv, g_bump.crash); __atomic_store_n(&g_bump.due, 0, __ATOMIC_RELEASE); }
         if (left) { rx_vita_left(s, g_left.left, g_left.out); g_left.due = 0; }
+        { static const solid_core solids = {rx_session_solids, rx_session_body, rx_session_solid_body, rx_session_solid_like, rx_session_solid_hit, rx_session_bike_pose}; static uint32_t steps; if (rx_session_get_state(s) == RX_SESSION_RACING) solids_step(&solids, s, 0, steps++); }
         rx_session_set_input(s, NULL, pad, 1); replay_confirm(s); rx_vita_party_step(s); if (rx_session_advance_dt(s, fdt)) { say("step %d: %s", tick, rx_session_last_error(s)); goto fail; }
         g_sound_dt = dt / 1000; party_after(s, g_sound_dt); slower(t0); hand_over(s, &mine); tick++; g_game_us += (uint32_t)(dt * 1000);
         const uint32_t us = (uint32_t)((now_ms() - t0) * 1000); g_step_us += us; g_steps++; g_slow_steps += us > 16667;
@@ -729,14 +739,14 @@ soft_first(); vita2d_init_advanced(1 << 20); vita2d_set_clear_color(0xff000000);
     if (race) { if (!again) g_log_name = DIR "view.txt", sceIoRemove(DIR "view-before.txt"), sceIoRename(DIR "view.txt", DIR "view-before.txt"); /* what a crash left is there for one more race */ const uint32_t no = 0; a = fopen(DIR "choice.bin", "r+b"); if (a) { fseek(a, offsetof(choice_file, go), SEEK_SET); fwrite(&no, 4, 1, a); fclose(a); } } /* asked for once: whatever happens, the next start is the menus */
     if (!race) soft_begin(), net_wake(), start_picture(); /* the network's module while there is room for it */
     settings_read(DIR "settings.txt"); int want_lot = g_set.lot; /* apart: the setting itself is saved from the pause menu */ a = fopen(DIR "auto", "r"); if (a) { fclose(a); want_lot = 0; } if (again) want_lot = 1; else if (!race) sound_in_heap = g_set.lot && g_set.preload; { FILE* l = fopen(DIR "less", "r"); int v = 0, m = 0, u = 0, h = 0; void* b; if (l) { int any = 0; fscanf(l, "%d %d %d %d %d %d %d", &v, &m, &g_heap_left, &u, &h, &g_jitter, &any); if (any) g_lot_least = 0; fclose(l); if (race && u) sceKernelAllocMemBlock("less", SCE_KERNEL_MEMBLOCK_TYPE_USER_RW, u << 20, NULL); for (; race && h > 0; h--) if (!(b = malloc(1 << 20)) || !memset(b, 1, 1 << 20)) break; if (race && v) sceKernelAllocMemBlock("less", SCE_KERNEL_MEMBLOCK_TYPE_USER_CDRAM_RW, v << 20, NULL); if (race && m) sceKernelAllocMemBlock("less", SCE_KERNEL_MEMBLOCK_TYPE_USER_MAIN_PHYCONT_RW, m << 20, NULL); } } /* testing: so many MB of video memory and of the memory apart are taken */
-    files_limit(); memory_say("at the start"); if (race) guard_loading(); if (g_fell && race) want_lot = 0, g_lot_why = "Practice lot: left out, the last loading stopped"; if (g_fell > 1 && race) g_art_after += 12u << 20; if (race && want_lot && !again && !lot_room()) want_lot = 0; if (again) sound_volumes(&g_set.sound); if (g_set.sound.on && !sound_open(DIR "sound/", &g_set.sound)) say("no sound: its files are missing (sound/)"); if (!race) { sound_first(); say("menu music from %.0f ms on", now_ms()); } if ((!again && !programs()) || !room_setup()) { say("no drawing programs"); goto stop; }
+    files_limit(); memory_say("at the start"); if (race) guard_loading(); if (g_fell && race) want_lot = 0, g_lot_why = "Practice lot: left out, the last loading failed"; if (g_fell > 1 && race) g_art_after += 12u << 20; if (race && want_lot && !again && !lot_room()) want_lot = 0; if (again) sound_volumes(&g_set.sound); if (g_set.sound.on && !sound_open(DIR "sound/", &g_set.sound)) say("no sound: its files are missing (sound/)"); if (!race) { sound_first(); say("menu music from %.0f ms on", now_ms()); } if ((!again && !programs()) || !room_setup()) { say("no drawing programs"); goto stop; }
     if (!race) { menus(); goto stop; }
     a = fopen(DIR "auto", "r"); if (a) { if (fscanf(a, "%f %f", &g_secs, &g_as_slow) < 1) g_secs = 15; fclose(a); } a = fopen(DIR "slow", "r"); if (a) { fscanf(a, "%f", &g_as_slow); fclose(a); }
     g_ui = ui_load_race(&g_choice); bar(0); *g_said = 0; track_art track; const int lot = want_lot && lot_art(); memory_say("before the art");
     net_parts own = {g_choice.model, g_choice.nparts < 0 || g_choice.nparts > 32 ? 0 : g_choice.nparts}; memcpy(own.part, g_choice.part, sizeof own.part); gfx_parts(g_choice.look.vehicle, own.model, own.part, own.n);
     if (!body_load(&g_me, &g_choice.look, 0, &g_vram)) say("no bike or rider to draw"); { static uint8_t node[2][96]; const uint8_t* const p[2] = {node[0], node[1]}; int n[2] = {0}; online_nodes(&g_choice.look, node, n); g_online = net_race(DIR, APP_ID_TOO, NULL, &g_choice.look, &own, (const uint8_t**)p, n, say); }
     if (g_online) { online_line(&g_choice.ev); rx_vita_zone = net_slot(); ui_online(); say("a race of %d online, gate %d", g_online, rx_vita_zone); } else { replay_open(); if (RP.on == 2 && g_fell > 1) g_fell = 1; riders_open(&g_choice.ev); }
-    if (g_online) g_art_after += 14u << 20; /* the others' */
+    if (g_online) g_art_after += (g_online - 1) * (3u << 19); /* the others': 0.3 to 0.8 MB each (body_need) */
     if (!lot && !pack_open(track_path(), &track, &g_vram, &g_ram, 1)) { if (!*g_said) say("cannot read all of the track's pack"); goto stop; }
     if (!extras_setup() || !party_art()) goto stop; if (!lot) { lot_room_free(); art_use(&track); }
     __asm__ volatile("vmrs %0, fpscr" : "=r"(g_fpscr)); pthread_t th; pthread_attr_t at; pthread_attr_init(&at); pthread_attr_setstacksize(&at, 1 << 20); /* uses 76 KB (tools/checked.sh) */
@@ -753,7 +763,7 @@ soft_first(); vita2d_init_advanced(1 << 20); vita2d_set_clear_color(0xff000000);
         if (__atomic_load_n(&g_wait, __ATOMIC_ACQUIRE) & 4) mine = __atomic_exchange_n(&g_wait, mine, __ATOMIC_ACQ_REL) & 3;
         shot* o = &g_shot[mine]; if (RP.on == 2) o = tape_show(o); const int timed = n_pics == 5; if (timed) vita2d_wait_rendering_done(); /* one picture every 2 seconds is timed on the graphics chip */
         const double t1 = now_ms(); float vp[16]; const rx_camera eye = inside_eye(o); memcpy(g_eye, eye.position, 12); view_projection(&eye, vp); g_draws = g_tris = 0;
-        online_load(NET_RIDERS, ~0u); guard_watch(); begin_picture();
+        online_load(NET_RIDERS, ~0u); guard_watch(); sharp_next(g_eye, o->b.position[0], o->b.velocity); begin_picture();
         { static int shots; if (shots != g_shots) { shots = g_shots; say("  at the shot: state %d, %d + %d bones, bike %.0f %.0f %.0f, rider %.0f %.0f %.0f, wrecked %d", o->state, o->nb, o->nr, o->bike[0][12], o->bike[0][13], o->bike[0][14], o->rider[0][12], o->rider[0][13], o->rider[0][14], o->wrecked); for (int i = 0; i < A.n; i++) say("  rider %d at %.0f %.0f %.0f, drawn %d", i, A.v[i].bike[12], A.v[i].bike[13], A.v[i].bike[14], A.v[i].shown); } }
         const double t2 = now_ms(); ground_draw(vp, g_eye); const double t3 = now_ms(); g_headless = o->inside ? g_set.inside_back ? 2 : 1 : 0; body_draw(&g_me, o->bike, o->nb, o->rider, o->nr, vp); g_headless = 0; const double tr = now_ms(); static int nr; nr = 0; if (g_online || o->state == RX_SESSION_COUNTDOWN || o->state == RX_SESSION_RACING) riders_pose(o, vp), nr = riders_draw(vp); const double t4 = now_ms(); n_riders += t4 - tr; party_who(o); party_props(o); party_lay(); scenery_draw(o->live, o->nl, vp);
         if (o->nb) { static double at; const double now = now_ms(); extras_draw(o->bike[0], o->b.velocity, o->roost, fminf(at ? (now - at) / 1000 : 0, 0.1f), vp); at = now; n_extra += now_ms() - now; }
@@ -770,6 +780,7 @@ soft_first(); vita2d_init_advanced(1 << 20); vita2d_set_clear_color(0xff000000);
             snprintf(note, sizeof note, "%.0f fps  speed %.0f%%  step %.1f  draw %.1f  gpu %.1f  worst %.0f", n_pics * 1000 / span, (game1 - game0) / 10.0 / span, n ? (us1 - us0) / 1000.0 / n : 0, n_cpu / n_pics, chip, n_worst);
             if (t6 - logged >= 10000 || g_secs) { say("%s | state %d, worst step %.1f, ground %.2f, body %.2f, shadow and dirt %.3f, display %.2f, riders %.2f (%d seen), draws %d, %d k triangles, at %.0f %.0f %.0f", note, o->state, g_step_worst / 1000.0, n_ground / n_pics, n_body / n_pics, n_extra / n_pics, n_ui / n_pics, n_riders / n_pics, nr, draws, g_tris / 1000, o->b.position[0][0], o->b.position[0][1], o->b.position[0][2]); 
                 char l[400]; int at = 0; const uint32_t ln = s1 - ls0 ? s1 - ls0 : 1; for (unsigned k = 0; k < STAGES; k++) { const uint32_t v = g_stage_sum[k]; at += snprintf(l + at, sizeof l - at, " %s %.1f/%.1f", STAGE[k], (v - st0[k]) / 1000.0 / ln, g_slow[k] / 1000.0); st0[k] = v; }
+                sharp_say();
                 say("   steps over 16.7 ms: %u of %u; stages, mean/in the worst step:%s; %u points dug in it", (unsigned)(g_slow_steps - slow0), (unsigned)ln, l, (unsigned)g_slow_texels); { static uint32_t su, mu, mb; const uint32_t blocks = snd_blocks - mb ? snd_blocks - mb : 1; say("   sound: %.2f ms a step, mixing %.2f ms of every 11.6 (worst %.2f), %u voices at most, %u cut off", (g_sound_us - su) / 1000.0 / ln, (snd_us - mu) / 1000.0 / blocks, snd_worst / 1000.0, (unsigned)snd_most, (unsigned)snd_over); su = g_sound_us; mu = snd_us; mb = snd_blocks; snd_worst = 0; } slow0 = g_slow_steps; ls0 = s1; g_step_worst = 0; logged = now_ms(); }
             s0 = s1; us0 = us1; game0 = game1; n_cpu = n_ground = n_body = n_extra = n_ui = n_riders = n_worst = 0; n_pics = 0; n_began = shown = now_ms();
         }
@@ -777,6 +788,7 @@ soft_first(); vita2d_init_advanced(1 << 20); vita2d_set_clear_color(0xff000000);
     }
     g_quit = 1; pthread_join(th, NULL); screenshot(); *g_said = 0;
 stop:
+    if (race && !g_ready && RP.on != 2) guard_failed();
     if (race && !g_ready && g_fell < 2 && g_set.limit && !g_online && RP.on != 2) { say("again, with less"); vita2d_wait_rendering_done(); net_stop(); sound_close(); go_to(1); }
     { char why[256]; snprintf(why, sizeof why, "%s", g_said); say("end"); if (g_log) fclose(g_log);
       if (!g_secs) { vita2d_wait_rendering_done(); vita2d_start_drawing(); vita2d_clear_screen(); text(40, 240, 1, "Reflex stopped:"); text(40, 280, 1, why); vita2d_end_drawing(); vita2d_swap_buffers(); sceKernelDelayThread(20000000); } }

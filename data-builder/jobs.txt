@@ -52,6 +52,47 @@ track	6	tracks/TRX_Lynchburg-Terracross.pack	bake TRX_Lynchburg Terracross
 track	6	tracks/TRX_LynchburgBW-Terracross.pack	bake TRX_LynchburgBW Terracross
 track	6	tracks/TRX_Verde-Terracross.pack	bake TRX_Verde Terracross
 track	6	tracks/TRX_VerdeBW-Terracross.pack	bake TRX_VerdeBW Terracross
+dirt	4	dirt/FMX_BuenaVista.dirt	bake FMX_BuenaVista Freestyle dirt
+dirt	4	dirt/FMX_BuenaVistaB.dirt	bake FMX_BuenaVistaB Freestyle dirt
+dirt	4	dirt/FMX_DLC03_FunFactory.dirt	bake FMX_DLC03_FunFactory Freestyle dirt
+dirt	4	dirt/FMX_DLC04_FunFactoryB.dirt	bake FMX_DLC04_FunFactoryB Freestyle dirt
+dirt	4	dirt/FMX_Dover.dirt	bake FMX_Dover Freestyle dirt
+dirt	4	dirt/FMX_DoverB.dirt	bake FMX_DoverB Freestyle dirt
+dirt	4	dirt/FMX_Springfield.dirt	bake FMX_Springfield Freestyle dirt
+dirt	4	dirt/FMX_SpringfieldB.dirt	bake FMX_SpringfieldB Freestyle dirt
+dirt	4	dirt/FR_Alpine.dirt	bake FR_Alpine FreeRide dirt
+dirt	4	dirt/FR_Cheyenne.dirt	bake FR_Cheyenne FreeRide dirt
+dirt	4	dirt/FR_Gibson.dirt	bake FR_Gibson FreeRide dirt
+dirt	4	dirt/NAT_Bedford.dirt	bake NAT_Bedford National dirt
+dirt	4	dirt/NAT_BedfordB.dirt	bake NAT_BedfordB National dirt
+dirt	4	dirt/NAT_Concord.dirt	bake NAT_Concord National dirt
+dirt	4	dirt/NAT_ConcordB.dirt	bake NAT_ConcordB National dirt
+dirt	4	dirt/NAT_DLC05_Dalton.dirt	bake NAT_DLC05_Dalton National dirt
+dirt	4	dirt/NAT_DLC06_DaltonB.dirt	bake NAT_DLC06_DaltonB National dirt
+dirt	4	dirt/NAT_Renne.dirt	bake NAT_Renne National dirt
+dirt	4	dirt/NAT_RenneB.dirt	bake NAT_RenneB National dirt
+dirt	4	dirt/NAT_Stillwater.dirt	bake NAT_Stillwater National dirt
+dirt	4	dirt/NAT_StillwaterB.dirt	bake NAT_StillwaterB National dirt
+dirt	4	dirt/PX_Laguna.dirt	bake PX_Laguna Powercross dirt
+dirt	4	dirt/PX_LagunaB.dirt	bake PX_LagunaB Powercross dirt
+dirt	4	dirt/PX_LagunaB_BW.dirt	bake PX_LagunaB_BW Powercross dirt
+dirt	4	dirt/PX_Laguna_BW.dirt	bake PX_Laguna_BW Powercross dirt
+dirt	4	dirt/SX_DLC01_FreightYard.dirt	bake SX_DLC01_FreightYard Supercross dirt
+dirt	4	dirt/SX_DLC02_FreightYardB.dirt	bake SX_DLC02_FreightYardB Supercross dirt
+dirt	4	dirt/SX_FortDodge.dirt	bake SX_FortDodge Supercross dirt
+dirt	4	dirt/SX_FortDodgeB.dirt	bake SX_FortDodgeB Supercross dirt
+dirt	4	dirt/SX_Kingston.dirt	bake SX_Kingston Supercross dirt
+dirt	4	dirt/SX_KingstonB.dirt	bake SX_KingstonB Supercross dirt
+dirt	4	dirt/SX_Manchester.dirt	bake SX_Manchester SectionRace dirt
+dirt	4	dirt/SX_ManchesterB.dirt	bake SX_ManchesterB Supercross dirt
+dirt	4	dirt/SX_Springfield.dirt	bake SX_Springfield SectionRace dirt
+dirt	4	dirt/SX_SpringfieldB.dirt	bake SX_SpringfieldB Supercross dirt
+dirt	4	dirt/TRX_Halifax.dirt	bake TRX_Halifax Terracross dirt
+dirt	4	dirt/TRX_HalifaxBW.dirt	bake TRX_HalifaxBW Terracross dirt
+dirt	4	dirt/TRX_Lynchburg.dirt	bake TRX_Lynchburg Terracross dirt
+dirt	4	dirt/TRX_LynchburgBW.dirt	bake TRX_LynchburgBW Terracross dirt
+dirt	4	dirt/TRX_Verde.dirt	bake TRX_Verde Terracross dirt
+dirt	4	dirt/TRX_VerdeBW.dirt	bake TRX_VerdeBW Terracross dirt
 sound0	90	sound/common.dat	snd_bake common
 sound	4	sound/music/MUS_INGAME_01.adp	snd_bake song MUS_INGAME_01
 sound	4	sound/music/MUS_INGAME_02.adp	snd_bake song MUS_INGAME_02

@@ -11,8 +11,8 @@ HERE = getattr(sys, "_MEIPASS", None) or os.path.dirname(os.path.abspath(__file_
 WINDOWS, MAC = os.name == "nt", sys.platform == "darwin"
 QUIET = {"creationflags": 0x08000000 | 0x00004000} if WINDOWS else {}   # no window, below normal priority
 RIDERS = {"all": ("career", "arcade"), "career": ("career",), "none": ()}
-KINDS = {"game": "Game files", "base": "Menus and bikes", "track": "Tracks", "sound0": "Sounds", "sound": "Sounds", "career": "Career riders", "arcade": "Arcade riders"}
-ROOM = {"none": 5.0, "career": 7.0, "all": 9.0}   # GB, with some to spare
+KINDS = {"game": "Game files", "base": "Menus and bikes", "track": "Tracks", "dirt": "Sharp dirt", "sound0": "Sounds", "sound": "Sounds", "career": "Career riders", "arcade": "Arcade riders"}
+ROOM = {"none": 5.6, "career": 7.6, "all": 9.6}   # GB, with some to spare
 APP_ID = re.compile(r"[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
 
 
@@ -220,7 +220,7 @@ class Builder:
             if self.short:
                 raise ValueError("%d of the game's files are missing, for example %s. In Steam: Properties, Installed Files, Verify integrity" % (len(self.short), self.short[0]))
             try:
-                for d in ("", "game", "tracks", "ai", "sound", "sound/music"):
+                for d in ("", "game", "tracks", "dirt", "ai", "sound", "sound/music"):
                     os.makedirs(self.data(d), exist_ok=True)
                 os.makedirs(self.path("builder-log"), exist_ok=True)
             except OSError as e:
@@ -231,7 +231,7 @@ class Builder:
                 room, need = shutil.disk_usage(self.out).free / 1e9, max(0.5, ROOM[self.riders] * (1 if any(j["kind"] in ("game", "track") for j in todo) else share))
                 if room < need:
                     raise ValueError("Not enough room there: about %.0f GB are needed, %.1f GB are free" % (need, room))
-            for d, half in (("", r".+\.pack\.new"), ("tracks", r".+\.new"), ("ai", r".+\.new"), ("sound", r"\.\d+\.(mp3|raw)|.+\.snd\.\d+")):   # left by a run that was ended
+            for d, half in (("", r".+\.pack\.new"), ("tracks", r".+\.new"), ("dirt", r".+\.new"), ("ai", r".+\.new"), ("sound", r"\.\d+\.(mp3|raw)|.+\.snd\.\d+")):   # left by a run that was ended
                 for n in os.listdir(self.data(d)):
                     if re.fullmatch(half, n):
                         os.remove(os.path.join(self.data(d), n))
@@ -246,7 +246,7 @@ class Builder:
     def work(self, todo):
         try:
             n = at_once()
-            for part in (("game", "base", "sound0"), ("track", "sound"), ("career",), ("arcade",)):   # the riders need bodies.pack, the levels' sounds the common ones first
+            for part in (("game", "base", "sound0"), ("track", "dirt", "sound"), ("career",), ("arcade",)):   # the riders need bodies.pack, the levels' sounds the common ones first
                 queue = sorted((j for j in todo if j["kind"] in part), key=lambda j: -j["weight"])
                 if part[0] in ("career", "arcade") and queue and "bodies.pack" not in self.done:
                     break
