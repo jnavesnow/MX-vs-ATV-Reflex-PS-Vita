@@ -3,6 +3,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
+#include <pthread.h>
 #include "bake.h"
 #include "rx_api.h"
 #include "exposure.h"
@@ -16,18 +17,36 @@ float g_expo = 1;
 static FILE *g_ft, *g_fm, *g_fp, *g_fq; static pack_head H;
 static long g_texbytes, g_meshbytes, g_tris;
 
-void texel(unsigned tex, int level, float u, float v, int wrap, float out[4]) {
-    const gl_tex* x = &g_gltex[tex]; if (level >= x->levels) level = x->levels - 1;
-    out[0] = out[1] = out[2] = out[3] = 1; if (level < 0) return;
+/* four numbers at once, each worked out in the order the plain C had it: the same bytes come out */
+typedef float v4 __attribute__((vector_size(16))); typedef int32_t i4 __attribute__((vector_size(16))); typedef uint8_t u4 __attribute__((vector_size(4)));
+static inline v4 rgba4(const uint8_t* p) { u4 q; memcpy(&q, p, 4); return __builtin_convertvector(q, v4); }
+static inline v4 all4(float f) { return (v4){f, f, f, f}; }
+static inline v4 pick4(i4 m, v4 a, v4 b) { return (v4)((m & (i4)a) | (~m & (i4)b)); }
+static inline int around(int a, int w) { return w & (w - 1) ? ((a % w) + w) % w : a & (w - 1); }
+static inline v4 texel4(const gl_tex* x, int level, float u, float v, int wrap) {
+    if (level >= x->levels) level = x->levels - 1;
+    if (level < 0) return all4(1);
     const int w = x->w >> level > 1 ? x->w >> level : 1, h = x->h >> level > 1 ? x->h >> level : 1;
     u = u * w - 0.5f; v = v * h - 0.5f; const float fu = floorf(u), fv = floorf(v); u -= fu; v -= fv;
-    int a[2] = {(int)fu, (int)fu + 1}, b[2] = {(int)fv, (int)fv + 1};
-    for (int i = 0; i < 2; i++) if (wrap) { a[i] = ((a[i] % w) + w) % w; b[i] = ((b[i] % h) + h) % h; }
-        else { a[i] = a[i] < 0 ? 0 : a[i] >= w ? w - 1 : a[i]; b[i] = b[i] < 0 ? 0 : b[i] >= h ? h - 1 : b[i]; }
-    for (int k = 0; k < 4; k++) {
-        #define P(i, j) x->px[level][(b[j] * w + a[i]) * 4 + k]
-        out[k] = ((P(0, 0) * (1 - u) + P(1, 0) * u) * (1 - v) + (P(0, 1) * (1 - u) + P(1, 1) * u) * v) / 255.0f;
-    }
+    int a0 = (int)fu, a1 = a0 + 1, b0 = (int)fv, b1 = b0 + 1;
+    if (wrap) { a0 = around(a0, w); a1 = around(a1, w); b0 = around(b0, h); b1 = around(b1, h); }
+    else { a0 = a0 < 0 ? 0 : a0 >= w ? w - 1 : a0; a1 = a1 < 0 ? 0 : a1 >= w ? w - 1 : a1; b0 = b0 < 0 ? 0 : b0 >= h ? h - 1 : b0; b1 = b1 < 0 ? 0 : b1 >= h ? h - 1 : b1; }
+    const uint8_t *p = x->px[level] + (size_t)(b0 * w) * 4, *q = x->px[level] + (size_t)(b1 * w) * 4; const v4 U = all4(u), V = all4(v), Ui = all4(1 - u), Vi = all4(1 - v);
+    return ((rgba4(p + a0 * 4) * Ui + rgba4(p + a1 * 4) * U) * Vi + (rgba4(q + a0 * 4) * Ui + rgba4(q + a1 * 4) * U) * V) / all4(255.0f);
+}
+void texel(unsigned tex, int level, float u, float v, int wrap, float out[4]) { const v4 r = texel4(&g_gltex[tex], level, u, v, wrap); memcpy(out, &r, 16); }
+/* ---- the same work on many rows: RX_THREADS threads that wait between pictures ---- */
+static struct { pthread_mutex_t m; pthread_cond_t go, end; void (*f)(void*, int); void* x; int rows, busy, threads; unsigned turn; _Atomic int next; } J = {PTHREAD_MUTEX_INITIALIZER, PTHREAD_COND_INITIALIZER, PTHREAD_COND_INITIALIZER};
+static void rows_do(void) { for (int i; (i = J.next++) < J.rows;) J.f(J.x, i); }
+static void* rows_hand(void* a) {
+    for (unsigned seen = 0;;) { pthread_mutex_lock(&J.m); while (J.turn == seen) pthread_cond_wait(&J.go, &J.m); seen = J.turn; pthread_mutex_unlock(&J.m); rows_do(); pthread_mutex_lock(&J.m); if (!--J.busy) pthread_cond_signal(&J.end); pthread_mutex_unlock(&J.m); }
+    return a;
+}
+static void rows(void (*f)(void*, int), void* x, int n, long work) { /* work: pixels in all; a small picture is not worth waking anyone */
+    if (!J.threads) { const char* e = getenv("RX_THREADS"); J.threads = e ? atoi(e) : 4; if (J.threads < 1) J.threads = 1; if (J.threads > 16) J.threads = 16; for (int i = 1; i < J.threads; i++) { pthread_t t; if (pthread_create(&t, NULL, rows_hand, NULL)) { J.threads = i; break; } pthread_detach(t); } }
+    if (J.threads == 1 || n < 2 || work < 16384) { for (int i = 0; i < n; i++) f(x, i); return; }
+    pthread_mutex_lock(&J.m); J.f = f; J.x = x; J.rows = n; J.next = 0; J.busy = J.threads - 1; J.turn++; pthread_cond_broadcast(&J.go); pthread_mutex_unlock(&J.m); rows_do();
+    pthread_mutex_lock(&J.m); while (J.busy) pthread_cond_wait(&J.end, &J.m); pthread_mutex_unlock(&J.m);
 }
 /* ---- block compression: the two ends of each block's own colour line ---- */
 static unsigned to565(const float c[3]) {
@@ -43,16 +62,19 @@ static void block(const uint8_t px[16][4], int dxt5, uint8_t* out) {
         for (int i = 0; i < 6; i++) out[2 + i] = bits >> (8 * i);
         out += 8;
     }
-    float mean[3] = {0}, cov[6] = {0}, d[3] = {1, 1, 1};
-    for (int i = 0; i < 16; i++) for (int k = 0; k < 3; k++) mean[k] += px[i][k] / 16.0f;
-    for (int i = 0; i < 16; i++) { const float r = px[i][0] - mean[0], g = px[i][1] - mean[1], b = px[i][2] - mean[2]; cov[0] += r * r; cov[1] += r * g; cov[2] += r * b; cov[3] += g * g; cov[4] += g * b; cov[5] += b * b; }
+    v4 P[16], mean = {0}, A3 = {0}, B3 = {0}; float cov[6], d[3] = {1, 1, 1};
+    for (int i = 0; i < 16; i++) { P[i] = rgba4(px[i]); mean += P[i] / all4(16.0f); }
+    for (int i = 0; i < 16; i++) { const v4 q = P[i] - mean; A3 += all4(q[0]) * q; B3 += (v4){q[1], q[1], q[2], 0} * (v4){q[1], q[2], q[2], 0}; }
+    cov[0] = A3[0]; cov[1] = A3[1]; cov[2] = A3[2]; cov[3] = B3[0]; cov[4] = B3[1]; cov[5] = B3[2];
     for (int n = 0; n < 6; n++) {
         const float e[3] = {cov[0] * d[0] + cov[1] * d[1] + cov[2] * d[2], cov[1] * d[0] + cov[3] * d[1] + cov[4] * d[2], cov[2] * d[0] + cov[4] * d[1] + cov[5] * d[2]};
         const float l = sqrtf(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]); if (l < 1e-3f) break; for (int k = 0; k < 3; k++) d[k] = e[k] / l;
     }
     const float dl = sqrtf(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]); for (int k = 0; k < 3; k++) d[k] /= dl;
     float lo = 1e9f, hi = -1e9f;
-    for (int i = 0; i < 16; i++) { float t = 0; for (int k = 0; k < 3; k++) t += (px[i][k] - mean[k]) * d[k]; if (t < lo) lo = t; if (t > hi) hi = t; }
+    v4 C[4][3]; /* the pixels by colour, four together */
+    for (int i = 0; i < 4; i++) for (int k = 0; k < 3; k++) C[i][k] = (v4){P[i * 4][k], P[i * 4 + 1][k], P[i * 4 + 2][k], P[i * 4 + 3][k]};
+    for (int i = 0; i < 4; i++) { v4 t = {0}; for (int k = 0; k < 3; k++) t += (C[i][k] - all4(mean[k])) * all4(d[k]); for (int j = 0; j < 4; j++) { if (t[j] < lo) lo = t[j]; if (t[j] > hi) hi = t[j]; } }
     const float in = (hi - lo) / 32; lo += in; hi -= in; float A[3], B[3];
     for (int k = 0; k < 3; k++) { A[k] = mean[k] + d[k] * hi; B[k] = mean[k] + d[k] * lo; }
     unsigned a = to565(A), b = to565(B); if (a < b) { const unsigned t = a; a = b; b = t; }
@@ -61,9 +83,9 @@ static void block(const uint8_t px[16][4], int dxt5, uint8_t* out) {
         float c[4][3];
         for (int j = 0; j < 2; j++) { const unsigned q = j ? b : a; c[j][0] = (q >> 11) * 255 / 31.0f; c[j][1] = (q >> 5 & 63) * 255 / 63.0f; c[j][2] = (q & 31) * 255 / 31.0f; }
         for (int k = 0; k < 3; k++) { c[2][k] = (2 * c[0][k] + c[1][k]) / 3; c[3][k] = (c[0][k] + 2 * c[1][k]) / 3; }
-        for (int i = 0; i < 16; i++) { int best = 0; float bd = 1e9f;
-            for (int j = 0; j < 4; j++) { float e = 0; for (int k = 0; k < 3; k++) e += (px[i][k] - c[j][k]) * (px[i][k] - c[j][k]); if (e < bd) { bd = e; best = j; } }
-            bits |= (uint32_t)best << (2 * i); }
+        for (int i = 0; i < 4; i++) { i4 best = {0}; v4 bd = all4(1e9f);
+            for (int j = 0; j < 4; j++) { v4 e = {0}; for (int k = 0; k < 3; k++) { const v4 q = C[i][k] - all4(c[j][k]); e += q * q; } const i4 m = e < bd; bd = pick4(m, e, bd); best = (m & j) | (~m & best); }
+            bits |= (uint32_t)(best[0] | best[1] << 2 | best[2] << 4 | best[3] << 6) << (8 * i); }
     }
     out[0] = a; out[1] = a >> 8; out[2] = b; out[3] = b >> 8; memcpy(out + 4, &bits, 4);
 }
@@ -73,20 +95,32 @@ static unsigned order(unsigned x, unsigned y, unsigned w, unsigned h) { /* the c
     return out | ((w > h ? x : y) >> s) << (2 * s);
 }
 unsigned (*g_pixels_known)(const uint8_t* d, unsigned n); /* bodies.c: the same picture once */
+typedef struct { const uint8_t* from; uint8_t* to; int lw, bw, bh, bs, alpha; } squares;
+static void square_row(void* a, int y) { const squares* q = a; for (int x = 0; x < q->bw; x++) { uint8_t px[16][4]; for (int j = 0; j < 4; j++) memcpy(px[j * 4], q->from + ((y * 4 + j) * q->lw + x * 4) * 4, 16); block(px, q->alpha, q->to + order(x, y, q->bw, q->bh) * q->bs); } }
 unsigned pack_pixels(int w, int h, uint8_t* const* rgba, int levels, int alpha) {
     if (getenv("BAKE_DUMP")) { static int n; char f[256]; snprintf(f, sizeof f, "%s/%03d.ppm", getenv("BAKE_DUMP"), n++); FILE* o = fopen(f, "wb"); if (o) { fprintf(o, "P6 %d %d 255\n", w, h); for (int i = 0; i < w * h; i++) { const int a8 = rgba[0][i * 4 + 3]; for (int k = 0; k < 3; k++) fputc(rgba[0][i * 4 + k] * a8 / 255 + (k == 2 ? (255 - a8) / 2 : 0), o); } fclose(o); } } /* looking at what is packed: see-through is dark blue */
     static uint8_t buf[4 << 20]; uint32_t n = 0; const int bs = alpha ? 16 : 8;
     for (int l = 0; l < levels; l++) {
         const int lw = w >> l, lh = h >> l, bw = lw / 4, bh = lh / 4;
-        for (int y = 0; y < bh; y++) for (int x = 0; x < bw; x++) {
-            uint8_t px[16][4]; for (int j = 0; j < 4; j++) memcpy(px[j * 4], rgba[l] + ((y * 4 + j) * lw + x * 4) * 4, 16);
-            block(px, alpha, buf + n + order(x, y, bw, bh) * bs);
-        }
+        squares q = {rgba[l], buf + n, lw, bw, bh, bs, alpha}; rows(square_row, &q, bh, (long)lw * lh);
         n += bw * bh * bs;
     }
     if (g_pixels_known) { const unsigned k = g_pixels_known(buf, n); if (k != ~0u) return k; }
     const pack_tex t = {w, h, levels, alpha, n}; fwrite(&t, sizeof t, 1, g_ft); fwrite(buf, 1, n, g_ft);
     g_texbytes += n; return H.ntex++;
+}
+typedef struct { const gl_tex* x; const float* tint; float gain; uint8_t* to; int first, w, h, k, m, square; _Atomic int alpha; } picture;
+static void picture_row(void* a, int y) {
+    picture* p = a; const int k = p->k, m = p->m, w = p->w, h = p->h; const v4 tint = {p->tint[0], p->tint[1], p->tint[2], 0}, some = all4(p->tint[3]), gain = all4(p->gain), one = all4(1), none = {0}, part = all4((float)(k * m)); int alpha = 0; uint8_t* o = p->to + (size_t)y * w * 4;
+    for (int c = 0; c < w; c++, o += 4) {
+        v4 t = {0}; /* a picture without its own smaller levels is averaged down */
+        for (int j = 0; j < m; j++) for (int i = 0; i < k; i++) t += texel4(p->x, p->first, (c + (i + 0.5f) / k) / w, (y + (j + 0.5f) / m) / h, 1) / part;
+        v4 q = t + (tint * all4(t[0]) - t) * some; if (p->square) q = q * q * all4(2); q *= gain;
+        const i4 big = q >= one, low = q <= none; const i4 b = __builtin_convertvector(pick4(big | low, none, q) * all4(255) + all4(0.5f), i4);
+        for (int e = 0; e < 3; e++) o[e] = big[e] ? 255 : low[e] ? 0 : b[e];
+        o[3] = t[3] * 255 + 0.5f; alpha |= o[3] < 250;
+    }
+    if (alpha) p->alpha = 1;
 }
 unsigned pack_texture(unsigned gl, const float* tint, float gain, int square) {
     static struct { unsigned gl; float t[4], gain; int sq; unsigned id; } seen[65536]; static int n;
@@ -97,14 +131,7 @@ unsigned pack_texture(unsigned gl, const float* tint, float gain, int square) {
     const int sw = x->w >> first, sh = x->h >> first;
     while (w < sw && w < CAP) w *= 2; while (h < sh && h < CAP) h *= 2;
     uint8_t* lv[12]; int levels = 0, alpha = 0; lv[0] = malloc((size_t)w * h * 4);
-    for (int y = 0; y < h; y++) for (int c = 0; c < w; c++) {
-        float t[4] = {0}; uint8_t* o = lv[0] + (y * w + c) * 4; /* a picture without its own smaller levels is averaged down */
-        const int k = sw > w ? sw / w : 1, m = sh > h ? sh / h : 1;
-        for (int j = 0; j < m; j++) for (int i = 0; i < k; i++) { float q[4]; texel(gl, first, (c + (i + 0.5f) / k) / w, (y + (j + 0.5f) / m) / h, 1, q); for (int e = 0; e < 4; e++) t[e] += q[e] / (k * m); }
-        const float r = t[0];
-        for (int e = 0; e < 3; e++) { float q = t[e] + (tint[e] * r - t[e]) * tint[3]; if (square) q = q * q * 2; q *= gain; o[e] = q >= 1 ? 255 : q <= 0 ? 0 : q * 255 + 0.5f; }
-        o[3] = t[3] * 255 + 0.5f; alpha |= o[3] < 250;
-    }
+    picture pic = {x, tint, gain, lv[0], first, w, h, sw > w ? sw / w : 1, sh > h ? sh / h : 1, square}; rows(picture_row, &pic, h, (long)w * h); alpha = pic.alpha;
     for (levels = 1; (w >> levels) >= 8 && (h >> levels) >= 8; levels++) {
         const int lw = w >> levels, lh = h >> levels, pw = lw * 2; lv[levels] = malloc((size_t)lw * lh * 4);
         for (int y = 0; y < lh; y++) for (int c = 0; c < lw; c++) for (int e = 0; e < 4; e++) { const uint8_t* p = lv[levels - 1] + (y * 2 * pw + c * 2) * 4 + e; lv[levels][(y * lw + c) * 4 + e] = (p[0] + p[4] + p[pw * 4] + p[pw * 4 + 4] + 2) / 4; }

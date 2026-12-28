@@ -19,5 +19,7 @@ static inline int rx_mkdir(const char* p) { return _mkdir(p); }
 #define mkdir(p, mode) rx_mkdir(p)
 static inline int rx_rename(const char* a, const char* b) { return MoveFileExA(a, b, 1) ? 0 : -1; } /* over what is there, as elsewhere */
 #define rename rx_rename
-static inline FILE* rx_tmpfile(void) { static int k; char n[64]; snprintf(n, sizeof n, "baker-%d-%d.tmp", _getpid(), k++); return fopen(n, "w+bTD"); } /* here, not in the disk's root; gone when closed */
+static inline FILE* rx_tmpfile(void) { static int k; const char* d = getenv("TEMP"); char n[600]; snprintf(n, sizeof n, "%s/baker-%d-%d.tmp", d ? d : ".", _getpid(), k++); return fopen(n, "w+bTD"); } /* not in the disk's root, nor where the data goes: that may be a slow card; gone when closed */
 #define tmpfile rx_tmpfile
+static inline int rx_fclose(FILE* f) { const int bad = ferror(f); if (fclose(f) || bad) { printf("a file could not be written whole; is the disk full?\n"); fflush(stdout); _exit(3); } return 0; } /* a full disk is no finished file */
+#define fclose rx_fclose

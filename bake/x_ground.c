@@ -14,14 +14,15 @@ static pack_head* H; static const float* Z; static int N; static float SP; stati
 static int lot; /* the practice lot is drawn while an event's art loads beside it: 512 pixels a tile only where it is ridden */
 static int first_level(int t) { if (!lot) return 0; const int nt = H->tiles, x = t % nt, y = t / nt, d = abs(2 * x + 1 - nt) > abs(2 * y + 1 - nt) ? abs(2 * x + 1 - nt) : abs(2 * y + 1 - nt); return d < 6 ? 0 : d < 10 ? 1 : 2; }
 static float mixf(float a, float b, float t) { return a + (b - a) * t; }
-static void shade(float u, float v, float px_world, int detail, float o[3]) {
+static void layers(float px_world, int lv[5]) { /* detail texels one pixel covers picks the level */
+    const float rep = px_world / H->world; for (int k = 1; k < 5; k++) { const gl_tex* x = &g_gltex[g_tex[k]]; const float n = rep * g_tile[k - 1] * x->w * 0.63f; int l = n > 1 ? (int)(log2f(n) + 0.5f) : 0; if (l >= x->levels) l = x->levels - 1; lv[k] = l; }
+}
+static void shade(float u, float v, const int* lv, int detail, float o[3]) {
     float top[4], w[4], a[4], b[4], cl[4];
     texel(g_tex[0], 0, u, v, 0, top);
     if (detail) {
         float det[3], red[3];
-        const float rep = px_world / H->world; /* detail texels one pixel covers picks the level */
-        #define DET(k, out) do { const gl_tex* x = &g_gltex[g_tex[k]]; const float n = rep * g_tile[(k) - 1] * x->w * 0.63f; int l = n > 1 ? (int)(log2f(n) + 0.5f) : 0; if (l >= x->levels) l = x->levels - 1; \
-            texel(g_tex[k], l, u * g_tile[(k) - 1], v * g_tile[(k) - 1], 1, out); } while (0)
+        #define DET(k, out) texel(g_tex[k], lv[k], u * g_tile[(k) - 1], v * g_tile[(k) - 1], 1, out)
         texel(g_tex[5], 0, u, v, 0, w); texel(g_tex[6], 0, u, v, 0, cl);
         DET(2, b); memcpy(red, b, 12); DET(1, a); for (int k = 0; k < 3; k++) det[k] = mixf(a[k], red[k], w[0]);
         DET(3, b); for (int k = 0; k < 3; k++) det[k] = mixf(det[k], b[k], w[1]);
@@ -38,10 +39,10 @@ static void* work(void* a) {
     const int nt = H->tiles;
     for (int t; (t = next_tile++) < nt * nt;)
         for (int l = first_level(t); l < 4; l++) { /* the far levels take the top-down map alone, as the game does at a distance */
-            const int s = T >> l; uint8_t* o = OUT[l][t] = malloc((size_t)s * s * 4);
+            const int s = T >> l; int lv[5]; layers(H->world / nt / s, lv); uint8_t* o = OUT[l][t] = malloc((size_t)s * s * 4);
             for (int y = 0; y < s; y++) for (int x = 0; x < s; x++, o += 4) {
                 const float u = (t % nt + (x + 0.5f) / s) / nt, v = (t / nt + (y + 0.5f) / s) / nt; float c[3];
-                shade(u, v, H->world / nt / s, l < 3, c);
+                shade(u, v, lv, l < 3, c);
                 for (int k = 0; k < 3; k++) o[k] = c[k] >= 1 ? 255 : c[k] <= 0 ? 0 : c[k] * 255 + 0.5f;
                 o[3] = 255;
             }
@@ -63,11 +64,14 @@ static void dirt_raw(int t, uint8_t* o) { /* a patch's bytes, before the differe
     const int px = t % D.side, pz = t / D.side, n = N - 1;
     for (int z = -1; z <= CELLS; z++) for (int x = -1; x <= CELLS; x++, o += 9) { int c = px * CELLS + x, r = pz * CELLS + z; c = c < 0 ? 0 : c >= n ? n - 1 : c; r = r < 0 ? 0 : r >= n ? n - 1 : r; memcpy(o, CELL + ((size_t)r * n + c) * 9, 9); }
 }
+#ifndef PACK /* how hard zlib tries: 7 takes a seventh of the time of 9, for a hundredth more bytes */
+#define PACK 9
+#endif
 static void* dirt_patches(void* a) {
     enum { W = (CELLS + 2) * 9 }; static __thread uint8_t raw[W * (CELLS + 2)];
     for (uint32_t t; (t = next_tile++) < D.side * D.side;) {
         dirt_raw(t, raw); for (int y = 0; y < CELLS + 2; y++) for (int i = W - 1; i >= 9; i--) raw[y * W + i] -= raw[y * W + i - 9];
-        uLongf n = compressBound(sizeof raw); Q[t] = malloc(n); compress2(Q[t], &n, raw, sizeof raw, 9); QN[t] = n;
+        uLongf n = compressBound(sizeof raw); Q[t] = malloc(n); compress2(Q[t], &n, raw, sizeof raw, PACK); QN[t] = n;
     }
     return a;
 }
@@ -93,7 +97,7 @@ static void dirt_write(const char* path) {
             for (int l = 0, at = 0, down = 0; S >> l >= 8; at += (S >> l) * (S >> l) / 2, down += l ? S >> l : 0, l++) for (int y = 0; y < S >> l; y++) for (int x = 0; x < S >> l; x++) {
                 const uint8_t* b = to + at + dirt_order(x / 4, y / 4) * 8; const int c0 = b[0] | b[1] << 8, c1 = b[2] | b[3] << 8, i = b[4 + y % 4] >> (x % 4 * 2) & 3; const int A[3] = {(c0 >> 11) * 255 / 31, (c0 >> 5 & 63) * 255 / 63, (c0 & 31) * 255 / 31}, B[3] = {(c1 >> 11) * 255 / 31, (c1 >> 5 & 63) * 255 / 63, (c1 & 31) * 255 / 31};
                 uint8_t* p = im + (l ? (y + down) * (S * 5 / 2) + S * 2 + x : y * (S * 5 / 2) + x) * 3; for (int q = 0; q < 3; q++) p[q] = i == 0 ? A[q] : i == 1 ? B[q] : i == 2 ? (2 * A[q] + B[q]) / 3 : (A[q] + 2 * B[q]) / 3;
-                if (!l) { float c[3]; const float u = (px + (x + 0.5f) / S) * CELLS / (N - 1), v = (pz + (y + 0.5f) / S) * CELLS / (N - 1); shade(u, v, SP * CELLS / S, 1, c); for (int q = 0; q < 3; q++) { const int e = c[q] >= 1 ? 255 : c[q] <= 0 ? 0 : c[q] * 255 + 0.5f; p[S * 3 + q] = e; off += abs(e - p[q]); mean[0] += p[q]; mean[1] += e; } }
+                if (!l) { float c[3]; const float u = (px + (x + 0.5f) / S) * CELLS / (N - 1), v = (pz + (y + 0.5f) / S) * CELLS / (N - 1); int lv[5]; layers(SP * CELLS / S, lv); shade(u, v, lv, 1, c); for (int q = 0; q < 3; q++) { const int e = c[q] >= 1 ? 255 : c[q] <= 0 ? 0 : c[q] * 255 + 0.5f; p[S * 3 + q] = e; off += abs(e - p[q]); mean[0] += p[q]; mean[1] += e; } }
             }
             fwrite(im, 1, (S * 5 / 2) * S * 3, o); fclose(o); printf("LOOK %d: %.1f ms, off by %.2f of 255 on average, mean %.1f, exact %.1f\n", S, took, off / S / S / 3, mean[0] / S / S / 3, mean[1] / S / S / 3);
         }

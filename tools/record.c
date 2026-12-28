@@ -17,6 +17,9 @@ const char* rider_name(int id);
 #include "../app/pack.h"
 #include "../app/along.h"
 #define MAXR 16
+#ifndef PACK /* how hard zlib tries: 7 takes a seventh of the time of 9, for a hundredth more bytes */
+#define PACK 9
+#endif
 static uint64_t g_replay;
 static void confirm(struct rx_session* s) { for (int i = 0; g_replay && i < 16; i++) { rx_replay_request r; memset(&r, 0, sizeof r); r.size = sizeof r; r.version = RX_REPLAY_API_VERSION; if (rx_session_replay_next(s, g_replay, &r) || rx_session_replay_ack(s, g_replay, &r, RX_REPLAY_APPLIED) || rx_session_replay_ack(s, g_replay, &r, RX_REPLAY_PAINTED)) return; } }
 static void self_ride(struct rx_session* s, rx_pad* pad, long tick) {
@@ -107,7 +110,7 @@ int main(int c, char** v) { char** v0 = v;
         where[i * (H.blocks + 1) + b] = ftell(f); if (b == H.blocks) break; const uint32_t f0 = b * AI_BLOCK, nf = H.frames - f0 < AI_BLOCK ? H.frames - f0 : AI_BLOCK, c = 7 * (R[i].nb + R[i].nr); uint8_t *raw = malloc(nf * (24 + 2 * c)), *o = raw, *z; uLongf nz = compressBound(nf * (24 + 2 * c)); z = malloc(nz);
         for (uint32_t k = 0; k < nf; k++, o += 24) memcpy(o, at[f0 + k][P[i]], 24);
         for (uint32_t j = 0; j < c; j++) { int16_t last = 0; for (uint32_t k = 0; k < nf; k++) { const int16_t x = data[P[i]][(f0 + k) * c + j]; const uint16_t d = x - last; last = x; o[j * nf + k] = d; o[(c + j) * nf + k] = d >> 8; } }
-        compress2(z, &nz, raw, nf * (24 + 2 * c), 9); fwrite(z, 1, nz, f); free(raw); free(z);
+        compress2(z, &nz, raw, nf * (24 + 2 * c), PACK); fwrite(z, 1, nz, f); free(raw); free(z);
     }
     if (notes || jam) { const uint32_t tail[2] = {notes, AI_MAGIC_NOTES}; fwrite(note, sizeof *note, notes, f); fwrite(J, sizeof *J, H.riders, f); fwrite(tail, 4, 2, f); }
     const long total = ftell(f); fseek(f, index, SEEK_SET); fwrite(where, 4, posed * (H.blocks + 1), f); fclose(f);

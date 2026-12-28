@@ -20,9 +20,10 @@ void glTexImage2D(GLenum t, GLint l, GLint in, GLsizei w, GLsizei h, GLint b, GL
     const int c = f == GL_RGBA ? 4 : f == GL_RGB ? 3 : f == GL_LUMINANCE_ALPHA ? 2 : 1;
     if (!l) { x->w = w; x->h = h; }
     x->px[l] = realloc(x->px[l], (size_t)w * h * 4);
-    for (int i = 0; i < w * h; i++) {
+    if (c == 4) memcpy(x->px[l], px, (size_t)w * h * 4);
+    else for (int i = 0; i < w * h; i++) {
         const uint8_t* s = (const uint8_t*)px + i * c; uint8_t* o = x->px[l] + i * 4;
-        if (c >= 3) { memcpy(o, s, 3); o[3] = c == 4 ? s[3] : 255; }
+        if (c == 3) { memcpy(o, s, 3); o[3] = 255; }
         else { o[0] = o[1] = o[2] = f == GL_ALPHA ? 0 : s[0]; o[3] = c == 2 ? s[1] : f == GL_ALPHA ? s[0] : 255; }
     }
     if (l + 1 > x->levels) x->levels = l + 1;

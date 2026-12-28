@@ -8,6 +8,5 @@ for f in ("bake/bake.c", "bake/bodies.c", "bake/parts.c", "bake/ui_bake.c", "bak
     assert "DATA_DIR" not in s, f
     s = s.replace('#include "../app/', '#include "app/').replace('#include "../ui/', '#include "ui/').replace('#include "../sound/', '#include "sound/')
     if f.endswith("snd_bake.c"):
-        assert s.count("'%s'") == 2; s = s.replace("'%s'", '\\"%s\\"').replace("-af 'atrim", '-af \\"atrim').replace("%d%s' -f s16le", '%d%s\\" -f s16le')
         s = s.replace("SND_TABLES\n", 'static FILE* rx_registry(void) { char p[1200]; snprintf(p, sizeof p, "%s/UIRegistry.xml", rx_game()); return fopen(p, "r"); }\nSND_TABLES\n', 1)
     open(os.path.join(out, os.path.basename(f)), "w", encoding="utf-8").write(HEAD + s)

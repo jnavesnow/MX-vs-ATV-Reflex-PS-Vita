@@ -6,6 +6,13 @@
 #include <strings.h>
 #include <unistd.h>
 #include <sys/stat.h>
+#ifdef _WIN32
+#include <process.h>
+#else
+#include <spawn.h>
+#include <sys/wait.h>
+extern char** environ;
+#endif
 #include "fmt_db.h"
 #include "fmt_scene.h"
 #include "bank.h"
@@ -17,18 +24,36 @@ static void lower(char* s) { for (; *s; s++) if (*s >= 'A' && *s <= 'Z') *s += 3
 /* ---- samples ---- */
 /* the first 529 samples a decoder gives are its own delay (MPEG layer III); the bank says how many follow */
 /* loop: a sample that is one with its own beginning: what the decoder still owes at the end comes from its first frame again, so the second of three rounds is kept */
+typedef struct { const uint8_t* raw; size_t n; int frames, ch, rate, to, loop, start, got, ask; int16_t* pcm; } take; /* ask: ffmpeg has it to do; got, pcm: what came of it, for the caller to free */
 static int g_wrapped, g_unwrapped;
-static int16_t* decode(const uint8_t* raw, size_t n, int frames, int ch, int rate, int to, int loop, int* got) {
-    char a[256], b[256], cmd[1024]; snprintf(a, sizeof a, "%s/.%d.mp3", g_out, getpid()); snprintf(b, sizeof b, "%s/.%d.raw", g_out, getpid());
-    uint8_t* clean = malloc(n + 1); int r, c; const size_t len = mpeg_clean(raw, n, clean, &r, &c); FILE* f = fopen(a, "wb"); int whole = 0, start = 529; for (size_t q = 0; q < len;) { int r2, c2; const size_t z = mpeg_frame(clean + q, len - q, &r2, &c2); if (!z) break; whole += r2 < 32000 ? 576 : 1152; q += z; } if (loop && whole != frames) { loop = 0; g_unwrapped++; } if (loop) start += frames, g_wrapped++;
-    for (int i = 0; i < (loop ? 3 : 1); i++) fwrite(clean, 1, len, f); fclose(f); free(clean);
-    if (len && whole <= 1152) { printf("  one empty frame for %d samples: silence\n", frames); unlink(a); *got = frames; return calloc(frames + 1, 2 * ch); } /* the encoder's own frame alone */
-    if (!len) return NULL; if (r != rate || c != ch) printf("  stream %d Hz %d, bank %d Hz %d\n", r, c, rate, ch);
-    char more[64] = ""; if (to && to != rate) snprintf(more, sizeof more, ",aresample=%d", to);
-    snprintf(cmd, sizeof cmd, "ffmpeg -v error -y -f mp3 -i '%s' -af 'atrim=start_sample=%d:end_sample=%d%s' -f s16le '%s'", a, start, start + frames, more, b); if (system(cmd)) die("ffmpeg");
-    f = fopen(b, "rb"); fseek(f, 0, SEEK_END); const long z = ftell(f); rewind(f); if (to && to != rate) frames = (int)((int64_t)frames * to / rate);
-    int16_t* p = calloc(frames + 1, 2 * ch); *got = z / 2 / ch; if (*got > frames) *got = frames; fread(p, 2 * ch, *got, f); fclose(f); unlink(a); unlink(b);
-    if (*got < frames - 1200) printf("  short: %d of %d\n", *got, frames); *got = frames; return p;
+static void aside(char* out, size_t max, int i, const char* kind) { const char* d = getenv("TMPDIR"); if (!d) d = getenv("TEMP"); snprintf(out, max, "%s/.reflex-%d-%d.%s", d ? d : g_out, (int)getpid(), i, kind); }
+static int run(char** v) {
+#ifdef _WIN32
+    static char q[2048][600]; static char* w[2049]; int k = 0; for (; v[k] && k < 2048; k++) { snprintf(q[k], 600, strchr(v[k], ' ') ? "\"%s\"" : "%s", v[k]); w[k] = q[k]; } w[k] = NULL; return (int)_spawnvp(_P_WAIT, v[0], (const char* const*)w); /* it joins them with spaces and no more */
+#else
+    pid_t p; int st = 1; return posix_spawnp(&p, v[0], NULL, NULL, v, environ) || waitpid(p, &st, 0) < 0 ? 1 : st;
+#endif
+}
+/* all of them with as few starts of ffmpeg as there can be: a start takes longer than most samples */
+static void decode(take* t, int n) {
+    enum { MOST = 40 }; int at[MOST];
+    for (int i = 0, m = 0; i <= n; i++) {
+        if (i < n) { take* k = &t[i]; k->ask = 0; k->pcm = NULL; k->got = 0; k->start = 529; uint8_t* clean = malloc(k->n + 1); int r, c, whole = 0; const size_t len = mpeg_clean(k->raw, k->n, clean, &r, &c);
+            for (size_t q = 0; q < len;) { int r2, c2; const size_t z = mpeg_frame(clean + q, len - q, &r2, &c2); if (!z) break; whole += r2 < 32000 ? 576 : 1152; q += z; }
+            if (k->loop && whole != k->frames) { k->loop = 0; g_unwrapped++; } if (k->loop) k->start += k->frames, g_wrapped++;
+            if (len && whole <= 1152) { printf("  one empty frame for %d samples: silence\n", k->frames); k->got = k->frames; k->pcm = calloc(k->frames + 1, 2 * k->ch); } /* the encoder's own frame alone */
+            else if (len) { if (r != k->rate || c != k->ch) printf("  stream %d Hz %d, bank %d Hz %d\n", r, c, k->rate, k->ch); char a[512]; aside(a, sizeof a, m, "mp3"); FILE* f = fopen(a, "wb"); if (!f) die("cannot write %s", a); for (int q = 0; q < (k->loop ? 3 : 1); q++) fwrite(clean, 1, len, f); if (fclose(f)) die("no room for %s", a); k->ask = 1; at[m++] = i; }
+            free(clean); if (m < MOST && i < n - 1) continue; }
+        if (!m) continue;
+        static char text[MOST][4][512]; char* v[MOST * 14 + 8]; int c = 0; v[c++] = "ffmpeg"; v[c++] = "-v"; v[c++] = "error"; v[c++] = "-nostdin"; v[c++] = "-y";
+        for (int q = 0; q < m; q++) { aside(text[q][0], 512, q, "mp3"); v[c++] = "-f"; v[c++] = "mp3"; v[c++] = "-i"; v[c++] = text[q][0]; }
+        for (int q = 0; q < m; q++) { const take* k = &t[at[q]]; char more[64] = ""; if (k->to && k->to != k->rate) snprintf(more, sizeof more, ",aresample=%d", k->to); aside(text[q][1], 512, q, "raw"); snprintf(text[q][2], 512, "%d:a", q); snprintf(text[q][3], 512, "atrim=start_sample=%d:end_sample=%d%s", k->start, k->start + k->frames, more);
+            v[c++] = "-map"; v[c++] = text[q][2]; v[c++] = "-af"; v[c++] = text[q][3]; v[c++] = "-f"; v[c++] = "s16le"; v[c++] = text[q][1]; }
+        v[c] = NULL; fflush(stdout); const int bad = run(v);
+        for (int q = 0; q < m; q++) { take* k = &t[at[q]]; unlink(text[q][0]); FILE* f = bad ? NULL : fopen(text[q][1], "rb"); if (!f) { unlink(text[q][1]); continue; } if (k->to && k->to != k->rate) k->frames = (int)((int64_t)k->frames * k->to / k->rate);
+            k->pcm = calloc(k->frames + 1, 2 * k->ch); k->got = (int)fread(k->pcm, 2 * k->ch, k->frames, f); fclose(f); unlink(text[q][1]); if (k->got < k->frames - 1200) printf("  short: %d of %d\n", k->got, k->frames); k->got = k->frames; }
+        if (bad) die("ffmpeg"); m = 0;
+    }
 }
 static int step(int* pred, int* idx, int want) {
     const int s = snd_steps[*idx]; int d = want - *pred, q = 0; if (d < 0) q = 8, d = -d; int m = d * 4 / s; if (m > 7) m = 7; q |= m;
@@ -72,13 +97,17 @@ static int project(const char* db, const fmt_package* pk, const char* asset, cha
     { list E = {.z = sizeof(snd_event)}, L = {.z = sizeof(snd_layer)}, I = {.z = sizeof(snd_inst)}, V = {.z = sizeof(snd_env)}, P = {.z = sizeof(snd_point)}, A = {.z = sizeof(snd_param)}, D = {.z = sizeof(snd_def)}, W = {.z = sizeof(snd_wave)}, S = {.z = sizeof(snd_sample)};
       static uint8_t* data; static size_t room; size_t at = 0; int* sample_of[8]; for (int k = 0; k < nbank; k++) { sample_of[k] = malloc((bank[k].k.n + 1) * 4); for (int i = 0; i < bank[k].k.n; i++) sample_of[k][i] = -1; }
       char *used = calloc(f->ndefs + 1, 1), *looped = calloc(f->ndefs + 1, 1); for (int i = 0; i < f->nevents; i++) for (int l = 0; l < f->events[i].nlayers; l++) for (int k = 0; k < f->events[i].layers[l].ninstances; k++) { const int d = f->events[i].layers[l].instances[k].def; if (d < f->ndefs) { used[d] = 1; if (!f->events[i].layers[l].instances[k].oneshot && f->defs[d].nwaves == 1) looped[d] = 1; } }
-      for (int i = 0; i < f->ndefs; i++) { const fev_sounddef* s = &f->defs[i]; const int first = W.n;
-        for (int w = 0; w < s->nwaves && used[i]; w++) { const fev_wave* q = &s->waves[w]; int n = -1;
+      list T = {.z = sizeof(take)}; int *wave_of = NULL, waves = 0; for (int i = 0; i < f->ndefs; i++) waves += f->defs[i].nwaves; wave_of = malloc((waves + 1) * 4); waves = 0;
+      for (int i = 0; i < f->ndefs; i++) { const fev_sounddef* s = &f->defs[i];
+        for (int w = 0; w < s->nwaves; w++) { const fev_wave* q = &s->waves[w]; int* n = &wave_of[waves++]; *n = -1; if (!used[i]) continue;
             if (q->index >= 0) { int k = 0; while (strcmp(bank[k].name, q->bank)) k++; int x = q->index; char want[64], have[64]; stem(q->wave, want);
                 if (x < bank[k].k.n) { stem(bank[k].k.samples[x].name, have); if (strncmp(want, have, strlen(have))) x = -1; } else x = -1;
                 for (int j = 0; x < 0 && j < bank[k].k.n; j++) { stem(bank[k].k.samples[j].name, have); if (!strcmp(want, have)) x = j; }
-                if (x < 0) printf("%s: no sample %s\n", asset, want); else if ((n = sample_of[k][x]) < 0) { const fsb_sample* m = &bank[k].k.samples[x]; int got = 0; int16_t* pcm = decode(bank[k].k.data + m->offset, m->bytes, m->samples, m->channels, m->rate, 0, looped[i], &got);
-                    if (pcm && got > 0) { n = sample_of[k][x] = S.n; snd_sample* o = add(&S); o->rate = m->rate; o->channels = m->channels; o->frames = got; o->at = at; if (at + got + 16 > room) { room = (at + got + 16) * 2; data = realloc(data, room); } at += encode(pcm, got, m->channels, o->first, o->index, data + at); at = (at + 3) & ~(size_t)3; } free(pcm); } }
+                if (x < 0) printf("%s: no sample %s\n", asset, want); else { if (sample_of[k][x] < 0) { const fsb_sample* m = &bank[k].k.samples[x]; sample_of[k][x] = T.n; take* o = add(&T); o->raw = bank[k].k.data + m->offset; o->n = m->bytes; o->frames = m->samples; o->ch = m->channels; o->rate = m->rate; o->loop = looped[i]; } *n = sample_of[k][x]; } } } }
+      take* all_of = T.p; decode(all_of, T.n); waves = 0;
+      for (int i = 0; i < T.n; i++) { take* t = &all_of[i]; t->ask = -1; if (t->pcm && t->got > 0) { t->ask = S.n; snd_sample* o = add(&S); o->rate = t->rate; o->channels = t->ch; o->frames = t->got; o->at = at; if (at + t->got + 16 > room) { room = (at + t->got + 16) * 2; data = realloc(data, room); } at += encode(t->pcm, t->got, t->ch, o->first, o->index, data + at); at = (at + 3) & ~(size_t)3; } free(t->pcm); }
+      for (int i = 0; i < f->ndefs; i++) { const fev_sounddef* s = &f->defs[i]; const int first = W.n;
+        for (int w = 0; w < s->nwaves; w++) { const fev_wave* q = &s->waves[w]; const int z = wave_of[waves++]; if (!used[i]) continue; const int n = z < 0 ? -1 : all_of[z].ask;
             snd_wave* o = add(&W); o->sample = n; o->weight = q->weight ? q->weight : 100; }
         snd_def* d = add(&D); d->mode = s->play_mode & 7; d->most = s->most ? s->most : 1; d->spawn_min = s->spawn_min; d->spawn_max = s->spawn_max; d->volume = s->volume; d->volume_least = s->volume_random; d->octaves = 4 * s->pitch; d->octaves_rand = 4 * s->pitch_random; d->wave = first; d->nwaves = W.n - first; }
       for (int i = 0; i < f->nevents; i++) { const fev_event* s = &f->events[i]; snd_event* e = add(&E); if (snprintf(e->path, SND_PATH, "%s/%s", f->name, s->path) >= SND_PATH) die("path %s", s->path); lower(e->path);
@@ -92,7 +121,7 @@ static int project(const char* db, const fmt_package* pk, const char* asset, cha
             snd_layer* o = add(&L); o->param = y->control < s->nparameters ? y->control : -1; o->inst = i0; o->ninsts = I.n - i0; o->env = v0; o->nenvs = V.n - v0; } }
       snd_head H = {SND_MAGIC, E.n, L.n, I.n, V.n, P.n, A.n, D.n, W.n, S.n, at}; snprintf(H.name, sizeof H.name, "%s", f->name); lower(H.name);
       char tmp[600]; snprintf(tmp, sizeof tmp, "%s.%d", path, getpid()); FILE* o = fopen(tmp, "wb"); fwrite(&H, sizeof H, 1, o); list* all[] = {&E, &L, &I, &V, &P, &A, &D, &W, &S}; for (int i = 0; i < 9; i++) { fwrite(all[i]->p, all[i]->z, all[i]->n, o); free(all[i]->p); } fwrite(data, 1, at, o); fclose(o); rename(tmp, path);
-      printf("%s: %d events, %d samples, %zu KB, noise %.1f dB\n", file, H.events, H.samples, at >> 10, 10 * log10(g_sig / (g_err + 1e-9))); g_sig = g_err = 0; if (g_unwrapped) printf("  %d loops wrapped, %d not whole frames\n", g_wrapped, g_unwrapped); g_wrapped = g_unwrapped = 0; for (int k = 0; k < nbank; k++) free(sample_of[k]); free(used); }
+      printf("%s: %d events, %d samples, %zu KB, noise %.1f dB\n", file, H.events, H.samples, at >> 10, 10 * log10(g_sig / (g_err + 1e-9))); g_sig = g_err = 0; if (g_unwrapped) printf("  %d loops wrapped, %d not whole frames\n", g_wrapped, g_unwrapped); g_wrapped = g_unwrapped = 0; for (int k = 0; k < nbank; k++) free(sample_of[k]); free(used); free(wave_of); free(T.p); }
 done:
     for (int k = 0; k < nbank; k++) fmt_buf_free(&bank[k].b); fmt_buf_free(&b); return 1;
 }
@@ -153,7 +182,7 @@ static void music_map(void) {
 }
 static void song(const char* bank) {
     const fmt_asset* a = fmt_db_find(fmt_install_db(g_in, "Music"), bank, "soundbnk"); fmt_buf b = {0}; fsb k; if (!a || fmt_install_read(g_in, a, &b) || !fsb_parse(b.data, b.size, &k)) { printf("no song %s\n", bank); return; }
-    const fsb_sample* m = &k.samples[0]; int got = 0; int16_t* pcm = decode(k.data + m->offset, m->bytes, m->samples, m->channels, m->rate, 44100, !strncmp(bank, "UI_MUS", 6), &got); if (!pcm) { printf("no song in %s\n", bank); return; } snd_song h = {SND_SONG, 44100, m->channels, got}; uint8_t* o = malloc(got + 16); g_sig = g_err = 0; const size_t n = encode(pcm, got, m->channels, h.first, h.index, o);
+    const fsb_sample* m = &k.samples[0]; take one = {.raw = k.data + m->offset, .n = m->bytes, .frames = m->samples, .ch = m->channels, .rate = m->rate, .to = 44100, .loop = !strncmp(bank, "UI_MUS", 6)}; decode(&one, 1); const int got = one.got; int16_t* pcm = one.pcm; if (!pcm) { printf("no song in %s\n", bank); return; } snd_song h = {SND_SONG, 44100, m->channels, got}; uint8_t* o = malloc(got + 16); g_sig = g_err = 0; const size_t n = encode(pcm, got, m->channels, h.first, h.index, o);
     char path[512]; snprintf(path, sizeof path, "%s/music/%s.adp", g_out, bank); FILE* f = fopen(path, "wb"); fwrite(&h, sizeof h, 1, f); fwrite(o, 1, n, f); fclose(f); printf("%s: %d s, %d Hz %d, %zu KB, noise %.1f dB\n", bank, got / 44100, m->rate, m->channels, n >> 10, 10 * log10(g_sig / (g_err + 1e-9))); free(o); free(pcm); free(k.samples); fmt_buf_free(&b);
 }
 static void common(void) {

@@ -35,6 +35,25 @@ int rx_vita_keep_pixels(const char* name) {
 
 /* Unmapped pages all read this block. The core follows values that only look like pointers, which in the flat 4 GB arena
  * reads untouched zeros. It must stay zero: a nonzero byte means a write went to an unmapped address. */
+#ifdef RX_FLAT /* Windows: the addresses are only reserved; a piece nobody mapped is there, and zero, from the first time something looks at it */
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#define FLAT_SIZE ((1ull << 32) + 65536)
+static uint32_t g_blank[4096]; static volatile LONG g_blanks;
+static LONG CALLBACK blank(EXCEPTION_POINTERS* e) {
+    const EXCEPTION_RECORD* r = e->ExceptionRecord; if (r->ExceptionCode != EXCEPTION_ACCESS_VIOLATION || r->NumberParameters < 2) return EXCEPTION_CONTINUE_SEARCH;
+    const uint64_t at = r->ExceptionInformation[1] - RX_FLAT_AT; if (at >= FLAT_SIZE || !VirtualAlloc((void*)(RX_FLAT_AT + (at & ~65535ull)), 65536, MEM_COMMIT, PAGE_READWRITE)) return EXCEPTION_CONTINUE_SEARCH;
+    const LONG k = InterlockedIncrement(&g_blanks) - 1; if (k < 4096) g_blank[k] = (uint32_t)(at >> 16); return EXCEPTION_CONTINUE_EXECUTION;
+}
+static uint8_t* flat(uint32_t lo, uint32_t size) {
+    static int there; if (!there) { if (VirtualAlloc((void*)RX_FLAT_AT, FLAT_SIZE, MEM_RESERVE, PAGE_READWRITE) != (void*)RX_FLAT_AT) return NULL; AddVectoredExceptionHandler(1, blank); there = 1; }
+    return VirtualAlloc((void*)(RX_FLAT_AT + lo), size, MEM_COMMIT, PAGE_READWRITE);
+}
+uint32_t rx_vita_stray_bytes(void) { uint32_t n = 0; for (LONG k = 0; k < g_blanks && k < 4096; k++) { const uint8_t* p = (uint8_t*)RX_FLAT_AT + ((uint64_t)g_blank[k] << 16); for (int i = 0; i < 65536; i++) n += p[i] != 0; } return n; }
+static void unmap_all(void) { for (LONG k = 0; k < g_blanks && k < 4096; k++) VirtualFree((uint8_t*)RX_FLAT_AT + ((uint64_t)g_blank[k] << 16), 65536, MEM_DECOMMIT); g_blanks = 0; }
+#define calloc(one, size) flat(r->lo, size)
+#define free(p) ((p) ? (void)VirtualFree(p, g_regions[i].size, MEM_DECOMMIT) : (void)0)
+#else
 static uint8_t g_sink[(1u << 20) + 16];
 
 uint32_t rx_vita_stray_bytes(void) {
@@ -46,11 +65,14 @@ uint32_t rx_vita_stray_bytes(void) {
 static void unmap_all(void) {
     for (uint32_t p = 0; p < 4096; p++) rx_vita_page[p] = (uintptr_t)g_sink - ((uintptr_t)p << 20);
 }
+#endif
 
 int rx_mem_init(void) {
     if (rx_base) return 1;
     unmap_all();
+#ifndef RX_FLAT
     memset(g_sink, 0, sizeof g_sink);
+#endif
     for (size_t i = 0; i < NREGIONS; i++) {
         region* r = &g_regions[i];
         r->host = (uint8_t*)calloc(1, r->size);
@@ -75,6 +97,8 @@ void rx_mem_shutdown(void) {
     unmap_all();
     rx_base = NULL;
 }
+#undef calloc
+#undef free
 
 /* ---- rx_vita_big.h ---- */
 _Thread_local int rx_vita_spare; uint32_t rx_vita_lent; unsigned rx_vita_unlent; static int g_lent;

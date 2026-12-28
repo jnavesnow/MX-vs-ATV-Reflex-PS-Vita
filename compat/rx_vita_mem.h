@@ -34,7 +34,12 @@ int rx_vita_keep_pixels(const char* name);   /* the terrain deformation reads th
 /* page[a >> RX_VITA_PAGE] + a = host address. Unmapped pages translate into a zero block (rx_vita_mem.c). */
 extern uintptr_t rx_vita_page[1u << (32 - RX_VITA_PAGE)];
 uint32_t rx_vita_stray_bytes(void); /* nonzero: something wrote to an unmapped address */
+#ifdef RX_FLAT /* a computer: all 4 GB of the game's addresses in one piece at a place that is always the same, so there is nothing to look up (rx_vita_mem.c) */
+#define RX_FLAT_AT 0x400000000000ull
+static inline uint8_t* rx_host(uint32_t a) { return (uint8_t*)(RX_FLAT_AT + a); }
+#else
 static inline uint8_t* rx_host(uint32_t a) { return (uint8_t*)(rx_vita_page[a >> RX_VITA_PAGE] + a); }
+#endif
 
 uint8_t* rx_vita_range(uint32_t at);
 #ifdef __cplusplus

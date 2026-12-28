@@ -15,12 +15,12 @@ A fan-made port of MX vs. ATV Reflex (2009) to the PlayStation Vita: the game's 
 | File | What it is |
 |---|---|
 | [reflex-vita.vpk](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/reflex-vita.vpk) | the game's program for the Vita (version 01.27) |
-| [reflex-data-builder.exe](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/reflex-data-builder.exe) | makes the data files from your own Steam copy, for 64-bit Windows 10 or 11 (so far only tested in Wine) |
+| [reflex-data-builder.exe](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/reflex-data-builder.exe) | makes the data files from your own Steam copy, for 64-bit Windows 10 or 11 |
 | [reflex-data-builder.dmg](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/reflex-data-builder.dmg) | the same for Macs with an Apple chip and macOS 26 or newer |
 | [replay-exporter.dmg](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/replay-exporter.dmg) | turns replays into films, for Macs with an Apple chip and macOS 26 or newer |
 | [replay-exporter.exe](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/replay-exporter.exe) | the same for 64-bit Windows 10 or 11 (so far only tested in Wine) |
 
-All of them are under [Releases](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases), with their checksums in `SHA256SUMS.txt`. The programs for Windows and Mac are not signed by a registered developer, so macOS and Windows warn about them.
+All of them are under [Releases](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases), with their checksums in `SHA256SUMS.txt`. The programs for Windows and Mac are not signed by a registered developer, so macOS and Windows warn about them. On Windows it says "Windows protected your PC" the first time: click More info, then Run anyway. Some newer Windows 11 PCs have Smart App Control turned on, which refuses unsigned programs altogether; Windows Security, App & browser control says whether it is on.
 
 ## Installing
 
@@ -37,12 +37,11 @@ Start the replay exporter and choose the folder with the data files. On the Vita
 ## Known limits
 
 - Online races have been ridden between a real Vita and an emulator. The collisions of 01.27 have only been tested between two emulators.
-- The data builder for Windows was tested in Wine, not on a Windows PC.
 - Sending replays has been tested from Vita3K, not yet from a real Vita.
 
 ## Building
 
-`build.sh` makes the Vita program with [VitaSDK](https://vitasdk.org). It needs OpenReflex beside this folder as `../OpenReflex-main`. The replay exporter is built by `replay-app/build.sh` and `pack-mac.sh`, or `build-win.sh` and `pack-win.sh`; the data builder likewise in `data-builder/`. Details: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+`build.sh` makes the Vita program with [VitaSDK](https://vitasdk.org). It needs OpenReflex beside this folder as `../OpenReflex-main`. The replay exporter is built by `replay-app/build.sh` and `pack-mac.sh`, or `build-win.sh` and `pack-win.sh`; the data builder likewise in `data-builder/`, where the two for Windows run on Windows. Details: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## License
 
