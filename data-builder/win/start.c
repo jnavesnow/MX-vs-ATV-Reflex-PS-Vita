@@ -1,5 +1,5 @@
 /* The one file people start on Windows: a small window that is there at once, unpacks the app beside it the first time, runs it and says what it is doing.
- * pack-win.sh appends the app: every file deflated, then a table of them, then a foot (pack.py has the same layout). NAME, FOLDER and APP come from there.
+ * pack-win.sh appends the app: every file deflated, then a table of them, then a foot (pack.py has the same layout). NAME, FOLDER, ASK and APP come from there.
  *   the app says, a line each:  at <address>   |   work <0 or 1> <0..1000> <ready: 0 or 1> <words>     anything else is kept, and shown if it ends badly
  *   the app hears:              quit; and the end of its input when this window is gone, however that came about */
 #define _WIN32_WINNT 0x0A00
@@ -16,6 +16,7 @@
 #ifndef NAME
 #define NAME "Reflex Data Builder"
 #define FOLDER "Reflex Data Builder"
+#define ASK "Stop the work and quit?\nIt goes on from there next time."
 #define APP "python.exe" /* the signed one of the Python Software Foundation (python.py), which runs app.py beside it */
 #endif
 #define WIDE_(s) L##s
@@ -99,7 +100,7 @@ static LRESULT CALLBACK proc(HWND w, UINT m, WPARAM a, LPARAM b) {
     case M_LINE: line((const char*)b); return 0;
     case M_ENDED: if (g_code && !g_asked) { static wchar_t t[4200]; const char* s = g_said; const size_t n = strlen(s); if (n > 1500) s += n - 1500; wcscpy(t, L"The program ended with an error.\n\n"); const size_t k = wcslen(t); MultiByteToWideChar(CP_UTF8, 0, s, -1, t + k, 4000); t[4199] = 0; MessageBoxW(w, t, TITLE, MB_ICONERROR | MB_SETFOREGROUND); } DestroyWindow(w); return 0;
     case WM_COMMAND: if (LOWORD(a) == B_OPEN) open_page(); else if (LOWORD(a) == B_QUIT) SendMessageW(w, WM_CLOSE, 0, 0); return 0;
-    case WM_CLOSE: if (!g_app) { DestroyWindow(w); ExitProcess(0); } if (g_asked) return 0; if (g_working && MessageBoxW(w, L"Stop the work and quit?\nIt goes on from there next time.", TITLE, MB_ICONQUESTION | MB_YESNO) != IDYES) return 0; g_asked = 1; EnableWindow(QUIT, FALSE); EnableWindow(OPEN, FALSE); SetWindowTextW(SAY, L"Ending"); say("quit\n"); SetTimer(w, 1, 15000, NULL); return 0;
+    case WM_CLOSE: if (!g_app) { DestroyWindow(w); ExitProcess(0); } if (g_asked) return 0; if (g_working && MessageBoxW(w, WIDE(ASK), TITLE, MB_ICONQUESTION | MB_YESNO) != IDYES) return 0; g_asked = 1; EnableWindow(QUIT, FALSE); EnableWindow(OPEN, FALSE); SetWindowTextW(SAY, L"Ending"); say("quit\n"); SetTimer(w, 1, 15000, NULL); return 0;
     case WM_TIMER: TerminateProcess(g_app, 0); return 0;
     case WM_QUERYENDSESSION: return TRUE; /* the app hears of it by the end of its input */
     case WM_CTLCOLORSTATIC: SetBkMode((HDC)a, TRANSPARENT); return (LRESULT)GetSysColorBrush(COLOR_WINDOW);

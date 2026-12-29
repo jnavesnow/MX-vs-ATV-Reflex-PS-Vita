@@ -15,7 +15,9 @@ progress{width:100%;height:8px;accent-color:var(--red);margin-top:8px}.err{color
 <form class="box warn" id="files" hidden><p><b>Where are the game's files?</b></p><p class="dim">The folder with ui.pack in it: the same files as on the Vita in ux0:data/reflex. Any copy on this computer will do.</p><div class="opts" style="margin-top:10px"><button type="button" class="main" id="pick">Choose folder</button><label style="flex:1 1 260px">or type it <input id="path" style="flex:1;min-width:0;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:inherit"></label><button>Use it</button></div></form>
 <div class="box"><div class="opts">
 <label>Size <select id="size"></select></label><label>Camera <select id="camera"></select></label>
-<label><input type="checkbox" id="hud"> Race display</label><label><input type="checkbox" id="sound"> Sound</label><label><input type="checkbox" id="auto"> Make films by itself when a replay arrives</label></div></div>
+<label><input type="checkbox" id="hud"> Race display</label><label><input type="checkbox" id="sound"> Sound</label><label><input type="checkbox" id="auto"> Make films by itself when a replay arrives</label></div>
+<div class="opts" style="margin-top:10px"><span class="dim" style="flex:1 1 260px;min-width:0;overflow-wrap:anywhere">Films go to <span id="where"></span></span><button id="films">Change</button></div></div>
+<p class="box dim" id="wall" hidden>If the Vita does not find this computer: both have to be on the same network, and Windows has to let this program receive. When Windows asks whether <b>Python</b> may use the network, choose Allow. If it no longer asks: Windows Security, Firewall &amp; network protection, Allow an app through firewall, and tick Python for the kind of network you are on.</p>
 <div id="list"></div></main>
 <script>
 const KEY="%KEY%",CAMERAS=%CAMERAS%,SIZES=%SIZES%,$=i=>document.getElementById(i);let shown="";
@@ -26,11 +28,11 @@ let note="";const tell=m=>{note=m;draw()};let S=null;
 const send=()=>call("/choose",{size:$("size").value,camera:+$("camera").value,hud:$("hud").checked,sound:$("sound").checked,auto:$("auto").checked}).catch(e=>tell(e.message));
 for(const i of["size","camera","hud","sound","auto"])$(i).onchange=send;
 const files=p=>call("/packs",p).then(()=>{tell("");look()}).catch(e=>tell(e.message));$("pick").onclick=()=>files({});$("files").onsubmit=e=>{e.preventDefault();if($("path").value.trim())files({path:$("path").value})};$("quit").onclick=()=>{const busy=S&&S.replays.some(r=>r.job&&r.job.state!=="failed");if(!busy||confirm("A film is being made. Quit anyway?"))call("/quit",{}).then(look)};
-$("open").onclick=()=>$("file").click();$("folder").onclick=()=>call("/folder",{});
+$("open").onclick=()=>$("file").click();$("folder").onclick=()=>call("/folder",{}).catch(e=>tell(e.message));$("films").onclick=()=>call("/films",{}).then(()=>{tell("");look()}).catch(e=>tell(e.message));
 const add=async fs=>{for(const f of fs)try{await call("/add",f);tell("")}catch(e){tell(f.name+": "+e.message)}look()};
 $("file").onchange=e=>{add([...e.target.files]);e.target.value=""};document.ondragover=e=>e.preventDefault();document.ondrop=e=>{e.preventDefault();add([...e.dataTransfer.files])};
 const long=s=>s?Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0"):"";
-function draw(){if(!S)return;$("state").textContent=note||S.last||`Waiting for the Vita as "${S.listening}". On the Vita: Replays, then Triangle.`;
+function draw(){if(!S)return;$("state").textContent=note||S.last||(S.listening?`Waiting for the Vita as "${S.listening}". On the Vita: Replays, then Triangle.`:"Open a replay file, or drop it here.");$("where").textContent=S.folder;$("wall").hidden=!S.wall;
  $("files").hidden=!!S.packs;const key=JSON.stringify([S.replays,S.need]);if(key===shown)return;shown=key;
  $("need").replaceChildren(...S.need.map(n=>el("p","box warn",n)));
  const focus=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.k:null;

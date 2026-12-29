@@ -2,7 +2,7 @@
 import json, os, re, socket, struct, subprocess, sys, time, urllib.request, zlib
 folder, packs, rpl, secs, cmd = sys.argv[1], sys.argv[2], sys.argv[3], float(sys.argv[4]), sys.argv[5:]
 port, web = 47910, 47911
-p = subprocess.Popen(cmd + ["--port", str(port), "--page", str(web), "--no-browser", "--folder", folder], stdin=subprocess.DEVNULL)
+p = subprocess.Popen(cmd + ["--port", str(port), "--address", "127.0.0.1", "--page", str(web), "--no-browser", "--folder", folder], stdin=subprocess.DEVNULL)
 base, t0 = "http://127.0.0.1:%d" % web, time.time()
 def ask(path, body=None, key=None):
     r = urllib.request.Request(base + path, data=None if body is None else body if isinstance(body, bytes) else json.dumps(body).encode(), headers={"X-Key": key} if key else {})
@@ -25,5 +25,5 @@ while time.time() - t1 < secs:
     r = json.loads(ask("/state", key=key))["replays"][0]
     if r["film"] or (r["job"] or {}).get("state") == "failed": break
     time.sleep(0.5)
-print("%.0f s:" % (time.time() - t1), {k: r[k] for k in ("title", "seconds", "film", "job")}); q = subprocess.run(cmd + ["--port", str(port), "--page", str(web), "--no-browser", "--folder", folder], timeout=60); print("started twice: ends with", q.returncode)
+print("%.0f s:" % (time.time() - t1), {k: r[k] for k in ("title", "seconds", "film", "job")}); q = subprocess.run(cmd + ["--port", str(port), "--address", "127.0.0.1", "--page", str(web), "--no-browser", "--folder", folder], timeout=60); print("started twice: ends with", q.returncode)
 print("quit:", ask("/quit", {}, key)); print("ended with", p.wait(20))

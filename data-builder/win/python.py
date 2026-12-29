@@ -3,6 +3,11 @@ python.exe is the Python Software Foundation's own and has their signature. PyIn
 import importlib.util, marshal, os, shutil, sys, zipfile
 to, home = sys.argv[1], sys.base_prefix; name = "python%d%d" % sys.version_info[:2]
 os.makedirs(to, exist_ok=True)
+if not os.path.isdir(os.path.join(home, "DLLs")):   # it is such a folder already
+    for f in os.listdir(home):
+        if f.endswith((".exe", ".dll", ".pyd", ".zip", "._pth", ".txt")):
+            shutil.copyfile(os.path.join(home, f), os.path.join(to, f))
+    sys.exit(print("Python %s, laid out before" % sys.version.split()[0]))
 for f in ["python.exe", name + ".dll", "vcruntime140.dll", "vcruntime140_1.dll"] + ["DLLs/" + f for f in ("_ctypes.pyd", "_queue.pyd", "_socket.pyd", "_uuid.pyd", "_wmi.pyd", "libffi-8.dll", "select.pyd", "unicodedata.pyd")]:
     shutil.copyfile(os.path.join(home, f), os.path.join(to, os.path.basename(f)))
 shutil.copyfile(os.path.join(home, "LICENSE.txt"), os.path.join(to, "python-license.txt"))

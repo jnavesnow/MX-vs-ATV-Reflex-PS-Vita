@@ -127,6 +127,7 @@ void vita2d_set_clear_color(unsigned c); void vita2d_start_drawing(void); void v
 /* ---- and from render.c: the picture's size, and a finished picture, its lowest row first ---- */
 int vita_open(int w, int h, int samples); /* 0: there is no OpenGL here; vita_why says more */
 extern char vita_why[256];
+int vita_nv12(void); /* after vita_open: pictures as films keep them; 0: not here, they stay as they were */
 const uint8_t* vita_read(void); /* 4 bytes a point: the picture of two calls ago, NULL at the first two; after the last picture twice more, for the last two */
 #ifndef VITA_SOFT /* what only the change from the menus to the race asks for (app/soft.inc) */
 #define VITA_SOFT

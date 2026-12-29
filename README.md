@@ -18,7 +18,7 @@ A fan-made port of MX vs. ATV Reflex (2009) to the PlayStation Vita: the game's 
 | [reflex-data-builder.exe](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/reflex-data-builder.exe) | makes the data files from your own Steam copy, for 64-bit Windows 10 or 11 |
 | [reflex-data-builder.dmg](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/reflex-data-builder.dmg) | the same for Macs with an Apple chip and macOS 26 or newer |
 | [replay-exporter.dmg](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/replay-exporter.dmg) | turns replays into films, for Macs with an Apple chip and macOS 26 or newer |
-| [replay-exporter.exe](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/replay-exporter.exe) | the same for 64-bit Windows 10 or 11 (so far only tested in Wine) |
+| [replay-exporter.exe](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases/latest/download/replay-exporter.exe) | the same for 64-bit Windows 10 or 11 |
 
 All of them are under [Releases](https://github.com/jnavesnow/MX-vs-ATV-Reflex-PS-Vita/releases), with their checksums in `SHA256SUMS.txt`. The programs for Windows and Mac are not signed by a registered developer, so macOS and Windows warn about them. On Windows it says "Windows protected your PC" the first time: click More info, then Run anyway. Some newer Windows 11 PCs have Smart App Control turned on, which refuses unsigned programs altogether; Windows Security, App & browser control says whether it is on.
 
@@ -32,12 +32,15 @@ All of them are under [Releases](https://github.com/jnavesnow/MX-vs-ATV-Reflex-P
 
 ## Replays to films
 
-Start the replay exporter and choose the folder with the data files. On the Vita, open Replays and press Triangle. Both have to be on the same network. Films go to `Reflex Replays` in Movies or Videos.
+Start the replay exporter and choose the folder with the data files. On the Vita, open Replays and press Triangle. Both have to be on the same network. Films go to `Reflex Replays` in Movies or Videos; on Windows the page can change that.
+
+On Windows the firewall asks once whether Python, which the exporter runs on, may use the network: choose Allow, or the Vita will not find the computer. Replay files can also be dropped on the page.
 
 ## Known limits
 
 - Online races have been ridden between a real Vita and an emulator. The collisions of 01.27 have only been tested between two emulators.
 - Sending replays has been tested from Vita3K, not yet from a real Vita.
+- The replay exporter for the Mac is still that of 1.21. It refuses some good replays as "from another version of the game", mostly when the sound was off on the Vita; the one for Windows no longer does.
 
 ## Building
 

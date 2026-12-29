@@ -6,6 +6,7 @@
 #include <zlib.h>
 #include "rpl.h"
 #include "rx_replay_api.h"
+#include "rx_mem.h"
 int rx_vita_seed(uint32_t); int rx_session_skip_scenario(struct rx_session*); int rx_session_set_vehicle(struct rx_session*, int, int); int rx_session_bump(struct rx_session*, const float*, int); int rx_vita_left(struct rx_session*, int, int);
 extern int rx_trim, rx_trim_early, rx_vita_mode, rx_vita_others, rx_vita_forest;
 #define FAIL(...) return snprintf(r->error, sizeof r->error, __VA_ARGS__), 1
@@ -40,6 +41,8 @@ void as_the_vita(void) {
 #error "say here how this processor takes denormal floats as 0"
 #endif
 }
+/* The game's own random numbers go on as if n more of them had been drawn, or fewer (render.c, drawn) */
+void drawn_more(int n) { uint32_t s = U32(0, 0x009cb860); for (; n > 0; n--) s = s * 0x41c64e6du + 0x3039u; for (; n < 0; n++) s = (s - 0x3039u) * 0xeeb9eb65u; SU32(0, 0x009cb860, s); }
 int rpl_start(rpl* r, const char* game, int others) {
     as_the_vita(); setenv("RX_JOB_THREADS", "0", 1);
     const ev_choice* c = &r->choice.ev; struct rx_session* s = r->s = rx_session_create(game); if (!s) FAIL("no session: %s", rx_session_last_error(NULL)); rx_event_spec ev; rx_session_event_default(&ev);
