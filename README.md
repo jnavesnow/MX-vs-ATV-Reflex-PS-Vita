@@ -40,7 +40,6 @@ On Windows the firewall asks once whether Python, which the exporter runs on, ma
 
 - Online races have been ridden between a real Vita and an emulator. The collisions of 01.27 have only been tested between two emulators.
 - Sending replays has been tested from Vita3K, not yet from a real Vita.
-- The replay exporter for the Mac is still that of 1.21. It refuses some good replays as "from another version of the game", mostly when the sound was off on the Vita; the one for Windows no longer does.
 
 ## Building
 

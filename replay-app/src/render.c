@@ -65,6 +65,7 @@ int main(int argc, char** argv) {
     if (!programs() || !room_setup()) STOP("%s", vita_why[0] ? vita_why : "no drawing programs"); g_ui = ui_load_race(&g_choice);
     gfx_parts(g_choice.look.vehicle, g_choice.model, g_choice.part, g_choice.nparts < 0 ? 0 : g_choice.nparts); if (!body_load(&g_me, &g_choice.look, 0, &g_vram)) fprintf(stderr, "@note no bike or rider to draw\n");
     riders_open(&g_choice.ev); if (!pack_open(track_path(), &track, &g_vram, &g_ram, 0)) STOP("the art of this track is not here (%s)", track_path() + sizeof DIR - 1); if (!extras_setup()) STOP("no memory"); art_use(&track); vita2d_set_clear_color(0xffd0b090); }
+    else riders_open(&g_choice.ev); /* the computer riders can be run into: without them the race goes another way */
     /* game()'s */
     char game[1100]; snprintf(game, sizeof game, "%s/game", vita_data); struct rx_session* s = rx_session_create(game); if (!s) STOP("the game's files: %s", rx_session_last_error(NULL)); rx_event_spec ev; rx_session_event_default(&ev); static rx_camera cam; const ev_choice* c = &g_choice.ev;
     snprintf(ev.location, sizeof ev.location, "%s", c->level); snprintf(ev.event_type, sizeof ev.event_type, "%s", c->activity); snprintf(ev.duration_type, sizeof ev.duration_type, "%s", c->duration_type);
